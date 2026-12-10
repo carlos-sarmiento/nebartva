@@ -1,0 +1,3374 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "authorization-decision",
+  "description": "Validate a /v1/request-authorize answer for a non-discovery request and map it to an outcome.",
+  "defaults": {
+    "now": 1788100000,
+    "request": {
+      "method": "POST",
+      "target": "/mcp",
+      "path": "/mcp",
+      "headers": [
+        [
+          "nebartva-request",
+          "synthetic.request.attestation"
+        ],
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": {
+        "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "allow-standing-agent-grant",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "allow-session-grant-finite",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788103600,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "session",
+          "expires_at": 1788103600
+        }
+      }
+    },
+    {
+      "name": "allow-relayed-principal",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "allow-issuer-principal",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "ilekun.clover-laptop",
+              "runtime_id": "ilekun",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "ilekun.clover-laptop",
+          "principal": {
+            "agent_id": "ilekun.clover-laptop",
+            "runtime_id": "ilekun",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "allow-ignores-correlation-id",
+      "description": "Unknown or unrequested members are ignored; they never grant anything.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "correlation_id": "synthetic-correlation-id-0001"
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "allow-empty-reason",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "reason": ""
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "allow-exact-size-limit",
+      "description": "The decision body may be exactly 64 KiB (padded with trailing spaces).",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          },
+          "pad_to_bytes": 65536
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "deny-no-matching-grant",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "scope": "session",
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "no_matching_grant",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "no_matching_grant"
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-retry-true",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "scope": "session",
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required"
+        }
+      }
+    },
+    {
+      "name": "deny-without-scope",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required"
+        }
+      }
+    },
+    {
+      "name": "deny-with-principal",
+      "description": "A denial never carries a principal; one that does is malformed.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "scope": "session",
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "oversized-decision",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          },
+          "pad_to_bytes": 65537
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-retry-true",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null,
+          "body": {
+            "error": "replay_detected"
+          }
+        }
+      },
+      "description": "An exact replay: the authority repeats its recorded allow with retry true. That is a non-retryable 401 replay_detected, not an outage."
+    },
+    {
+      "name": "allow-retry-true-invalid",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "description": "A retry flag never rescues an otherwise invalid allow."
+    },
+    {
+      "name": "allow-retry-true-before-policy",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "refuse_standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null,
+          "body": {
+            "error": "replay_detected"
+          }
+        }
+      },
+      "description": "A replay is refused before any decision policy runs.",
+      "requires": [
+        "decision_policy"
+      ]
+    },
+    {
+      "name": "allow-nonempty-reason",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "reason": "agent_scope_deprecated"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-missing-grant-id",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-empty-grant-id",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-grant-id-not-string",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": 7,
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-unknown-scope",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "global",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-missing-scope",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-missing-expires-at",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-expires-at-string",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": "1788100060",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-expires-at-bool",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": true,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-expires-at-fraction",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": 1788100060.5,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-expires-at-now",
+      "description": "An allow that expires at or before the local clock is refused.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788100000,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-expired",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788099999,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-without-principal",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allow-invalid-principal",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "Fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "wrong-version",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v2",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "allowed-not-bool",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": "true",
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "retry-missing",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "not-json",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body_text": "<html>bad gateway</html>"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "json-array",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": [
+            {
+              "version": "nebartva.request-authorization.v1",
+              "allowed": true,
+              "grant_id": "synthetic-grant",
+              "scope": "agent",
+              "expires_at": null,
+              "retry": false,
+              "principal": {
+                "agent_id": "fossil",
+                "runtime_id": "agent-host",
+                "session_fingerprint": "synthetic-session-fingerprint"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "json-null",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body_text": "null"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "http-400",
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "reason": "request_attestation_invalid",
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "http-401-service-token",
+      "input": {
+        "authority_response": {
+          "status": 401,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "reason": "service_token_invalid",
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "http-503",
+      "input": {
+        "authority_response": {
+          "status": 503,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "reason": "authority_unavailable",
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "http-302-not-followed",
+      "description": "Redirects are never followed; a 3xx is a failed call.",
+      "input": {
+        "authority_response": {
+          "status": 302,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "duplicate-member",
+      "requires": [
+        "strict_json"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body_text": "{\"version\":\"nebartva.request-authorization.v1\",\"allowed\":false,\"allowed\":true,\"grant_id\":\"g\",\"scope\":\"agent\",\"expires_at\":null,\"retry\":false,\"principal\":{\"agent_id\":\"fossil\",\"runtime_id\":\"agent-host\",\"session_fingerprint\":\"f\"}}"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "require-session-scope-agent-grant",
+      "description": "A route that refuses agent coverage maps an agent-scoped allow to 403, not 503.",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "require_session_scope": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "session_scope_required",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "session_scope_required"
+          }
+        }
+      }
+    },
+    {
+      "name": "require-session-scope-session-grant",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788100600,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "require_session_scope": true
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "session",
+          "expires_at": 1788100600
+        }
+      }
+    },
+    {
+      "name": "max-remaining-ttl-standing",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "max_remaining_ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "remaining_ttl_exceeded",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "remaining_ttl_exceeded"
+          }
+        }
+      }
+    },
+    {
+      "name": "max-remaining-ttl-too-long",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788107200,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "max_remaining_ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "remaining_ttl_exceeded",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "remaining_ttl_exceeded"
+          }
+        }
+      }
+    },
+    {
+      "name": "max-remaining-ttl-within",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "session",
+            "expires_at": 1788103600,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "max_remaining_ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "session",
+          "expires_at": 1788103600
+        }
+      }
+    },
+    {
+      "name": "refuse-standing",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "refuse_standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "standing_refused",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "standing_refused"
+          }
+        }
+      }
+    },
+    {
+      "name": "request-channel-returned",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "ikat:7d2c4e0a-0000-4000-8000-000000000001"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null,
+          "request_channel": "ikat:7d2c4e0a-0000-4000-8000-000000000001"
+        }
+      }
+    },
+    {
+      "name": "request-channel-malformed",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "ikat 7d2c"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "request-channel-not-requested",
+      "description": "Without the opt-in an unexpected request_channel is ignored like any unknown member.",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "ikat:7d2c"
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "session-id-returned",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "session-id-missing",
+      "description": "An allow for a request that asked for the session ID must carry it.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "session-id-not-requested",
+      "description": "A principal carrying a session ID that was not requested is invalid.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "session-id-refused",
+      "description": "The authority refuses include_session_id for a service whose registration does not permit it.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "session_id_not_permitted",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 500,
+          "category": "session_id_not_permitted"
+        }
+      }
+    },
+    {
+      "name": "session-id-refusal-not-requested",
+      "description": "The refusal means nothing for a request that did not ask for the session ID.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "session_id_not_permitted",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "session-id-refusal-other-reason",
+      "description": "Any other 400 answer stays an authority failure.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "request_attestation_invalid",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "session-id-refusal-wrong-version",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "session_id_not_permitted",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "request-channel-null",
+      "description": "An explicit null request_channel is the same as an absent one: the authority omits the member, and its strict decoder reads null as empty.",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": null
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "deny-principal-on-denial",
+      "description": "With include_principal_on_denial a denial may carry the verified principal; it is surfaced on the 403.",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun"
+            }
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun"
+          },
+          "reason": "no_matching_grant",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "no_matching_grant"
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-principal-on-denial-absent",
+      "description": "A denial before verification carries no principal even with the opt-in.",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "request_attestation_invalid",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required"
+        }
+      }
+    },
+    {
+      "name": "deny-principal-on-denial-invalid",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false,
+            "principal": {
+              "agent_id": "Fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "deny-principal-on-denial-session-id",
+      "requires": [
+        "principal_on_denial",
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true,
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+          }
+        }
+      }
+    },
+    {
+      "name": "principal-on-denial-refused",
+      "description": "The authority refuses include_principal_on_denial for a service that is not a permitted relay.",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "principal_on_denial_not_permitted",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 500,
+          "category": "principal_on_denial_not_permitted"
+        }
+      }
+    },
+    {
+      "name": "principal-on-denial-refusal-not-requested",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "principal_on_denial_not_permitted",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "decision-policy-max-ttl-negative",
+      "description": "max_remaining_ttl_seconds is at least 1 when set; anything else is a usage error and the authority is not called.",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "max_remaining_ttl_seconds": -1
+          }
+        }
+      },
+      "expect": {
+        "usage_error": true
+      }
+    },
+    {
+      "name": "refuse-standing-ignores-coverage",
+      "description": "Standing means expires_at is null; coverage detail does not change it.",
+      "requires": [
+        "decision_policy",
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": 1788103600,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "agent",
+            "standing": true,
+            "overridden": false
+          }
+        },
+        "options": {
+          "policy": {
+            "refuse_standing": true
+          },
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": 1788103600,
+          "coverage": {
+            "covered_by": "agent",
+            "standing": true,
+            "overridden": false
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-reason-not-a-code",
+      "description": "Only a reason of 1 to 64 lowercase letters, digits, and underscores is echoed.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "Grant Missing",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": null,
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-reason-65",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": null,
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-reason-64",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "reason": "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-reason-not-string",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": 7,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": null,
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "deny-without-reason",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": null,
+          "body": {
+            "error": "grant_required",
+            "service": "example",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coverage-returned",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "agent",
+            "standing": true,
+            "overridden": false
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null,
+          "coverage": {
+            "covered_by": "agent",
+            "standing": true,
+            "overridden": false
+          }
+        }
+      }
+    },
+    {
+      "name": "coverage-absent",
+      "description": "An authority that predates coverage omits all three members.",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "coverage-null",
+      "description": "Null members count as absent.",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": null,
+            "standing": null,
+            "overridden": null
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "coverage-partial",
+      "description": "Coverage is all three members or none.",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "session"
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "coverage-missing-covered-by",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "standing": false,
+            "overridden": false
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "coverage-covered-by-invalid",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "global",
+            "standing": false,
+            "overridden": false
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "coverage-standing-not-bool",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "agent",
+            "standing": "yes",
+            "overridden": false
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "coverage-not-requested",
+      "description": "Unrequested coverage members are ignored.",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "covered_by": "agent",
+            "standing": true,
+            "overridden": false
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "request-channel-hyphenated-source",
+      "description": "The request channel grammar is the authority's: a source of 1 to 32 lowercase letters and digits, optionally followed by -subagent.",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "web-app:k"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "request-channel-source-33",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "request-channel-source-32",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null,
+          "request_channel": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:k"
+        }
+      }
+    },
+    {
+      "name": "request-channel-subagent",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "ikat-subagent:00000000"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null,
+          "request_channel": "ikat-subagent:00000000"
+        }
+      }
+    },
+    {
+      "name": "request-channel-key-129",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "request_channel": "ikat:kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mcp",
+      "description": "A service identity's allow on an MCP path is refused: MCP is for agents, a service identity uses the service's HTTP API.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mcp-before-policy",
+      "description": "The MCP refusal comes before any decision policy.",
+      "requires": [
+        "decision_policy"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "refuse_standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-configured-mcp-path",
+      "description": "The MCP paths are the discovery paths, so a service that moves MCP moves the refusal with it.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "discovery_options": {
+            "paths": [
+              "/mcp",
+              "/mcp/read"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-allowed-off-mcp",
+      "description": "Off the MCP paths a service identity is authorized like any principal.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "discovery_options": {
+            "paths": [
+              "/rpc"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "service.binder",
+          "principal": {
+            "agent_id": "service.binder",
+            "runtime_id": "service",
+            "session_fingerprint": "synthetic-service-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "service-identity-session-refusal",
+      "description": "The authority's 400 refusal of include_session_id for a verified service identity is the MCP refusal: 403 with no reason and no grant fields.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "service_identity_http_only",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-session-refusal-off-mcp",
+      "description": "Off the MCP paths too: a service identity has no session to expose wherever it is asked, so the answer is the same 403.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "service_identity_http_only",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true,
+          "discovery_options": {
+            "paths": [
+              "/rpc"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-session-refusal-on-mounted-mcp",
+      "description": "The authority refusal of include_session_id is path-independent: behind a mount prefix the answer is still the plain 403, not the routing-path check and not a grant hint.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp",
+          "path": "/ops/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "service_identity_http_only",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-session-refusal-not-requested",
+      "description": "A request that never asked for the session ID has no reason to accept that refusal, so it stays an authority failure.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "service_identity_http_only",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "service-identity-session-refusal-with-principal",
+      "description": "The authority's refusal carries no principal; one that does is not a refusal and stays an authority failure.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "service_identity_http_only",
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "service-identity-denial-on-mcp-stays-grant-required",
+      "description": "An authority denial carries no principal, so it stays a plain 403 grant_required.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "reason": "no_matching_grant",
+            "expires_at": null,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "grant_required",
+          "reason": "no_matching_grant"
+        }
+      }
+    },
+    {
+      "name": "service-identity-replay-on-mcp-is-replay",
+      "description": "A replayed allow is replay_detected before the MCP refusal.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "agent-issuer-id-allowed-on-mcp",
+      "description": "Only the service. prefix is a service identity; other issuer IDs are agents.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "ilekun.clover-laptop",
+              "runtime_id": "ilekun",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "ilekun.clover-laptop",
+          "principal": {
+            "agent_id": "ilekun.clover-laptop",
+            "runtime_id": "ilekun",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "service-identity-direct-authorize-uses-default-mcp-paths",
+      "description": "A direct authorize call ignores discovery options: the same input that service-identity-allowed-off-mcp allows through verify is refused on the default MCP paths.",
+      "input": {
+        "call": "authorize",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "discovery_options": {
+            "paths": [
+              "/rpc"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mounted-mcp",
+      "description": "A mounted MCP path is an MCP path: the service identity is refused.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp",
+          "path": "/ops/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mounted-mcp-trailing-slash",
+      "description": "The mounted refusal covers the trailing slash as well.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp/",
+          "path": "/ops/mcp/",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-allowed-on-mounted-http-path",
+      "description": "Prefix removal leaves the service's own HTTP paths allowed.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/api/orders",
+          "path": "/ops/api/orders",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "service.binder",
+          "principal": {
+            "agent_id": "service.binder",
+            "runtime_id": "service",
+            "session_fingerprint": "synthetic-service-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    },
+    {
+      "name": "service-identity-allowed-on-prefixed-path-without-a-mount",
+      "description": "With no mount configured the full path is the routing path, and it is not MCP.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp",
+          "path": "/ops/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "allow": {
+          "agent_id": "service.binder",
+          "principal": {
+            "agent_id": "service.binder",
+            "runtime_id": "service",
+            "session_fingerprint": "synthetic-service-fingerprint"
+          },
+          "grant_id": "synthetic-grant",
+          "scope": "agent",
+          "expires_at": null
+        }
+      }
+    }
+  ]
+}

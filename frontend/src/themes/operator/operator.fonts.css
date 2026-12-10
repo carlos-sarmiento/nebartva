@@ -1,0 +1,45 @@
+/* Figtree is bundled locally for the operator Content Security Policy. */
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/figtree/files/figtree-latin-400-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/figtree/files/figtree-latin-500-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../../node_modules/@fontsource/figtree/files/figtree-latin-700-normal.woff2")
+    format("woff2");
+}
+@font-face {
+  font-family: "Apple Color Emoji";
+  src: local("Apple Color Emoji");
+}
+@font-face {
+  font-family: "Segoe UI Emoji";
+  src: local("Segoe UI Emoji");
+}
+@font-face {
+  font-family: "Noto Color Emoji";
+  src: local("Noto Color Emoji");
+}

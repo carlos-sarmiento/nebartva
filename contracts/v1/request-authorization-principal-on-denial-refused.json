@@ -1,0 +1,7 @@
+{
+  "version": "nebartva.request-authorization.v1",
+  "allowed": false,
+  "expires_at": null,
+  "reason": "principal_on_denial_not_permitted",
+  "retry": false
+}

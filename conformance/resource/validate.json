@@ -1,0 +1,786 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "validate",
+  "description": "The standard standing-access validation callback for <service_id>.access. Every refusal carries a rejection code: malformed bodies are request_invalid.",
+  "defaults": {
+    "config": {
+      "service_id": "example",
+      "validation_token": "synthetic-validation-token-0000000000000"
+    },
+    "summary": "Use the example service."
+  },
+  "cases": [
+    {
+      "name": "standing-access",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "example access",
+            "summary": "Use the example service."
+          }
+        }
+      }
+    },
+    {
+      "name": "standing-access-issuer-agent",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "ilekun.clover-laptop",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "example access",
+            "summary": "Use the example service."
+          }
+        }
+      }
+    },
+    {
+      "name": "session-scope-request",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "scope_unsupported"
+        }
+      }
+    },
+    {
+      "name": "finite-agent-request",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "standing-as-number",
+      "description": "standing must be the JSON boolean true.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": 1
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "standing-with-ttl",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true,
+            "ttl_seconds": 60
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "other-type",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.admin",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "other-resource",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "other"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "extra-payload-member",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example",
+            "x": 1
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "extra-top-level-member",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          },
+          "purpose": "x"
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "missing-session-fingerprint",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "empty-session-fingerprint",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "invalid-agent",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "Fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "not-object",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": [
+          {
+            "agent_id": "fossil",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "type": "example.access",
+            "payload": {
+              "resource": "example"
+            },
+            "requested": {
+              "scope": "agent",
+              "standing": true
+            }
+          }
+        ]
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "finite-without-ttl",
+      "description": "standing false with no ttl_seconds is not a valid option: malformed.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "requested-extra-member",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true,
+            "label": "x"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "missing-requested",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "not-json",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body_text": "agent_id=fossil"
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "duplicate-member",
+      "description": "Duplicate members are malformed at any depth.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body_text": "{\"agent_id\":\"fossil\",\"session_fingerprint\":\"f\",\"type\":\"example.admin\",\"type\":\"example.access\",\"payload\":{\"resource\":\"example\"},\"requested\":{\"scope\":\"agent\",\"standing\":true}}"
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "size-limit",
+      "description": "A body of exactly 64 KiB is read.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "pad_to_bytes": 65536
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "example access",
+            "summary": "Use the example service."
+          }
+        }
+      }
+    },
+    {
+      "name": "too-large",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "pad_to_bytes": 65537
+      },
+      "expect": {
+        "error": {
+          "status": 413,
+          "category": "request_too_large"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "input": {
+        "headers": [],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "service-token",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-service-token-000000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated-before-size",
+      "description": "The credential is checked before the body is read.",
+      "input": {
+        "headers": [],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "pad_to_bytes": 65537
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "wrong-method",
+      "input": {
+        "method": "GET",
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 405,
+          "category": "method_not_allowed"
+        }
+      }
+    },
+    {
+      "name": "policy-failure",
+      "description": "A policy that fails (for example, live state unavailable) answers 503 so the authority reports the callback unavailable.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ],
+        "body": {
+          "agent_id": "fossil",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "policy": "fail"
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "validation_unavailable"
+        }
+      }
+    }
+  ]
+}

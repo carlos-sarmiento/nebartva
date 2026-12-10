@@ -1,0 +1,45 @@
+{
+  "interaction_id": "synthetic-interaction",
+  "channel_id": "synthetic-channel",
+  "message_id": "synthetic-message",
+  "user_id": "synthetic-approver",
+  "bot_id": "synthetic-nebartva-bot",
+  "type": "button",
+  "data": {
+    "custom_id": "neb:synthetic-request:synthetic-nonce:approve:0:v1",
+    "component_type": "button",
+    "component_label": "Approve · standing agent access",
+    "component_style": "success",
+    "owner_bot_id": "synthetic-nebartva-bot",
+    "intended_user_ids": [
+      "synthetic-approver"
+    ],
+    "expires_at": "2026-08-28T18:00:00Z",
+    "state": "pending",
+    "metadata": {
+      "action": "approve",
+      "request_id": "synthetic-request",
+      "option_index": 0,
+      "response_mode": "plugin_managed"
+    }
+  },
+  "component": {
+    "type": "button",
+    "custom_id": "neb:synthetic-request:synthetic-nonce:approve:0:v1",
+    "owner_bot_id": "synthetic-nebartva-bot",
+    "message_id": "synthetic-message",
+    "intended_user_ids": [
+      "synthetic-approver"
+    ],
+    "expires_at": "2026-08-28T18:00:00Z",
+    "state": "pending",
+    "metadata": {
+      "action": "approve",
+      "request_id": "synthetic-request",
+      "option_index": 0,
+      "response_mode": "plugin_managed"
+    }
+  },
+  "created_at": "2026-08-28T17:00:00Z",
+  "command_id": "synthetic-nebartva-bot"
+}

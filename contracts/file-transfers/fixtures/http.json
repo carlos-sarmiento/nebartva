@@ -1,0 +1,609 @@
+{
+  "provenance": "Synthetic contract conformance data; not captured traffic or system-test evidence.",
+  "cases": [
+    {
+      "name": "state-reserved",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-receiving",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "receiving",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-preparing",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "preparing",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-ready",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "ready",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-claimed",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "claimed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-consumed",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "consumed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-released",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "released",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-expired",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "expired",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "state-failed",
+      "transport": "mcp",
+      "request": {
+        "tool": "files_transfer_status",
+        "arguments": {
+          "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+        }
+      },
+      "response": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "failed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "error": {
+          "code": "unavailable",
+          "message": "Synthetic producer failure",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "error-invalid_argument",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "invalid_argument",
+            "message": "Invalid argument",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-unauthenticated",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "unauthenticated",
+            "message": "Unauthenticated",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-permission_denied",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "permission_denied",
+            "message": "Permission denied",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-not_found",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "not_found",
+            "message": "Not found",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-transfer_not_ready",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Cache-Control": "no-store",
+          "Retry-After": "2"
+        },
+        "body": {
+          "error": {
+            "code": "transfer_not_ready",
+            "message": "Transfer not ready",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-transfer_in_use",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "transfer_in_use",
+            "message": "Transfer in use",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-conflict",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "conflict",
+            "message": "Conflict",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-transfer_expired",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 410,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "transfer_expired",
+            "message": "Transfer expired",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-too_large",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 413,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "too_large",
+            "message": "Too large",
+            "retryable": false
+          }
+        }
+      }
+    },
+    {
+      "name": "error-quota_exceeded",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "quota_exceeded",
+            "message": "Quota exceeded",
+            "retryable": true
+          }
+        }
+      }
+    },
+    {
+      "name": "error-unavailable",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "error": {
+            "code": "unavailable",
+            "message": "Unavailable",
+            "retryable": true
+          }
+        }
+      }
+    },
+    {
+      "name": "whole-upload",
+      "transport": "https",
+      "request": {
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_size_bytes": 1,
+        "body_sha256": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body_kind": "descriptor"
+      }
+    },
+    {
+      "name": "chunk-upload",
+      "transport": "https",
+      "request": {
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/chunks/0",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_size_bytes": 256,
+        "body_sha256": "QK_y6dLYki5Hr9RkjmlnSXFYeF-9Hahw5xECZr-USIA"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body_kind": "descriptor"
+      }
+    },
+    {
+      "name": "complete",
+      "transport": "https",
+      "request": {
+        "method": "POST",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/complete",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_size_bytes": 0,
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body_kind": "descriptor"
+      }
+    },
+    {
+      "name": "whole-download",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_size_bytes": 0,
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body_kind": "raw-file-bytes"
+      }
+    },
+    {
+      "name": "interval-download",
+      "transport": "https",
+      "request": {
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=1",
+        "headers": {
+          "Content-Type": "application/octet-stream",
+          "Nebartva-Request": "<synthetic-redacted>"
+        },
+        "body_size_bytes": 0,
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Cache-Control": "no-store"
+        },
+        "body_kind": "raw-file-bytes"
+      }
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/skills": {},
+      "pw.oripoto/file-transfers": {
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "download": true,
+        "maxFileBytes": 2147483648,
+        "role": "resource",
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "release": "files_release_transfer",
+          "status": "files_transfer_status"
+        },
+        "upload": true
+      }
+    },
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "framework": "go-sdk-v1.8.0",
+  "protocol": "2025-11-25",
+  "provenance": "Actual installed SDK serialization over local TLS with synthetic registration and authority; not production system-test evidence.",
+  "readonly": false,
+  "tools": [
+    {
+      "_meta": {
+        "pw.oripoto/file-transfers": {
+          "kind": "prepare-upload"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Reserve an authorized file upload. Hash the source with canonical unpadded base64url SHA-256, then use nebartva-http upload --metadata transfer.json --file source with your configured signing mode. No file bytes in MCP.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "context": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "account"
+                ],
+                "additionalProperties": false
+              },
+              "operation": {
+                "const": "fixture.import"
+              }
+            },
+            "required": [
+              "operation",
+              "context"
+            ]
+          }
+        ],
+        "properties": {
+          "context": {
+            "type": "object"
+          },
+          "filename": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "mime_type": {
+            "type": "string"
+          },
+          "operation": {
+            "enum": [
+              "fixture.import"
+            ],
+            "type": "string"
+          },
+          "sha256": {
+            "maxLength": 43,
+            "minLength": 43,
+            "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+            "type": "string"
+          },
+          "size_bytes": {
+            "maximum": 2147483648,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operation",
+          "context",
+          "filename",
+          "mime_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "name": "files_prepare_upload"
+    },
+    {
+      "_meta": {
+        "pw.oripoto/file-transfers": {
+          "kind": "release"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Release owned file staging. Does not delete provider content. Allowed for owned downloads through read-only access.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "transfer_id"
+        ],
+        "additionalProperties": false
+      },
+      "name": "files_release_transfer"
+    },
+    {
+      "_meta": {
+        "pw.oripoto/file-transfers": {
+          "kind": "status"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the current owned transfer state. File bytes move with nebartva-http; this tool returns metadata only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "transfer_id"
+        ],
+        "additionalProperties": false
+      },
+      "name": "files_transfer_status"
+    }
+  ]
+}

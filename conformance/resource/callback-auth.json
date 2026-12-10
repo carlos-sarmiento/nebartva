@@ -1,0 +1,229 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "callback-auth",
+  "description": "Authenticate a grant callback with the dedicated validation token (constant-time comparison).",
+  "defaults": {
+    "config": {
+      "service_id": "example",
+      "validation_token": "synthetic-validation-token-0000000000000"
+    }
+  },
+  "cases": [
+    {
+      "name": "exact-bearer",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "authorized": true
+      }
+    },
+    {
+      "name": "header-name-case-insensitive",
+      "input": {
+        "headers": [
+          [
+            "Authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "authorized": true
+      }
+    },
+    {
+      "name": "missing",
+      "input": {
+        "headers": []
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "lowercase-scheme",
+      "description": "The scheme is compared exactly; the authority always sends 'Bearer'.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "bearer synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "service-token",
+      "description": "The service token never authenticates a callback.",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-service-token-000000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "token-prefix",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "token-extended",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-00000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "double-space",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer  synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "scheme-only",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "raw-token",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "duplicate",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "padded",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000 "
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            ""
+          ]
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    }
+  ]
+}

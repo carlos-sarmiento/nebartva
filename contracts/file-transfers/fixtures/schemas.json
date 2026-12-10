@@ -1,0 +1,2282 @@
+{
+  "provenance": "Synthetic contract conformance data; not captured traffic or system-test evidence.",
+  "cases": [
+    {
+      "name": "upload-reserved",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-receiving",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "receiving",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-ready",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "ready",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-claimed",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "claimed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-consumed",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "consumed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-released",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "released",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-expired",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "expired",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-preparing",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "preparing",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-ready",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "ready",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "unfinalized-download-released",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "released",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "unfinalized-download-expired",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "expired",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "unfinalized-download-failed",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "failed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "error": {
+          "code": "unavailable",
+          "message": "Producer did not finalize",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "failed",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "failed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "error": {
+          "code": "unavailable",
+          "message": "Storage unavailable",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "unicode-filename",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "résumé-写真.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "raw-configured-origin",
+      "schema": "descriptor",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://FILES.example.test:443/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "unknown-field",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "bearer": "synthetic-rejected-field"
+      }
+    },
+    {
+      "name": "wrong-chunk-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 67108864
+      }
+    },
+    {
+      "name": "unknown-state",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "complete",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "ready-null-hash",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "ready",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "ready-null-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "ready",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": null,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "upload-preparing",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "preparing",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "uppercase-uuid",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-AABBCCDDEEFF",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "path-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "../fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "backslash-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "dir\\fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "dot-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": ".",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "empty-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "control-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "bad\n.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "long-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "mime-parameters",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "text/plain; charset=utf-8",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "negative-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": -1,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "fractional-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0.5,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "unsafe-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 9007199254740992,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "boolean-size",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": true,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "http-url",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "http://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "userinfo-url",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://user@files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "query-url",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?token=invalid",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "fragment-url",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content#invalid",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "nonfailed-error",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "error": {
+          "code": "conflict",
+          "message": "Conflict",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "failed-missing-error",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "failed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-invalid-state-reserved",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-invalid-state-receiving",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "receiving",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-invalid-state-claimed",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "claimed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "download-invalid-state-consumed",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "download",
+        "status": "consumed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "alternate-case-filename",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "FILENAME": "fixture.bin"
+      }
+    },
+    {
+      "name": "alternate-case-service_id",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "SERVICE_ID": "synthetic-files"
+      }
+    },
+    {
+      "name": "nested-alternate-case",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "failed",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608,
+        "error": {
+          "Code": "unavailable",
+          "Message": "Unavailable",
+          "Retryable": true
+        }
+      }
+    },
+    {
+      "name": "invalid-port",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test:65536/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "control-service-id",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "fixture\nservice",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-hex",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-padded",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU=",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-standard-alphabet",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-too-short",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuF",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-too-long",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFUA",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-noncanonical-trailing-bits",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFV",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-double-encoded",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "NDdERVFwajhIQlNhLV9USW1XLTVKQ2V1UWVSa201Tk1wSldaRzNoU3VGVQ",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-leading-space",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": " 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-trailing-newline",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\n",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-empty-string",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-null",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": null,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "digest-number",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "service_id": "synthetic-files",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": 123,
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "missing-required",
+      "schema": "descriptor",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "direction": "upload",
+        "status": "reserved",
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "expires_at": 1793838600,
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "chunk_size_bytes": 8388608
+      }
+    },
+    {
+      "name": "resource",
+      "schema": "capability",
+      "valid": true,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "readonly-resource",
+      "schema": "capability",
+      "valid": true,
+      "value": {
+        "role": "resource",
+        "upload": false,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "status": "docsread__files_transfer_status",
+          "release": "docsread__files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "gateway",
+      "schema": "capability",
+      "valid": true,
+      "value": {
+        "role": "gateway",
+        "discoveryTool": "ilekun__file_services",
+        "signerTool": "ilekun__sign_http_request"
+      }
+    },
+    {
+      "name": "wrong-auth",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "bearer",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "wrong-chunk-size",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 67108864,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "readonly-exposes-upload",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": false,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "unknown-field",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        },
+        "version": 1
+      }
+    },
+    {
+      "name": "negative-limit",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": -1,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "unsafe-limit",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 9007199254740992,
+        "tools": {
+          "prepareUpload": "files_prepare_upload",
+          "status": "files_transfer_status",
+          "release": "files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "upload-missing-tool",
+      "schema": "capability",
+      "valid": false,
+      "value": {
+        "role": "resource",
+        "upload": true,
+        "download": true,
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "maxFileBytes": 2147483648,
+        "tools": {
+          "status": "docsread__files_transfer_status",
+          "release": "docsread__files_release_transfer"
+        }
+      }
+    },
+    {
+      "name": "kind-prepare-upload",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": "prepare-upload"
+      }
+    },
+    {
+      "name": "kind-status",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": "status"
+      }
+    },
+    {
+      "name": "kind-release",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": "release"
+      }
+    },
+    {
+      "name": "kind-produces-download",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": "produces-download"
+      }
+    },
+    {
+      "name": "kind-consumes-upload",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": "consumes-upload"
+      }
+    },
+    {
+      "name": "kind-['produces-download', 'consumes-upload']",
+      "schema": "tool-metadata",
+      "valid": true,
+      "value": {
+        "kind": [
+          "produces-download",
+          "consumes-upload"
+        ]
+      }
+    },
+    {
+      "name": "invalid-kind-upload",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": "upload"
+      }
+    },
+    {
+      "name": "invalid-kind-['status']",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": [
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "invalid-kind-['consumes-upload', 'produces-download']",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": [
+          "consumes-upload",
+          "produces-download"
+        ]
+      }
+    },
+    {
+      "name": "invalid-kind-[]",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": []
+      }
+    },
+    {
+      "name": "invalid-kind-['produces-download', 'consumes-upload', 'status']",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": [
+          "produces-download",
+          "consumes-upload",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "unknown-field",
+      "schema": "tool-metadata",
+      "valid": false,
+      "value": {
+        "kind": "status",
+        "bearer": "invalid"
+      }
+    },
+    {
+      "name": "prepare",
+      "schema": "prepare-upload",
+      "valid": true,
+      "value": {
+        "operation": "synthetic.import",
+        "context": {
+          "account": "synthetic"
+        },
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "client-capability",
+      "schema": "prepare-upload",
+      "valid": false,
+      "value": {
+        "operation": "synthetic.import",
+        "context": {
+          "account": "synthetic"
+        },
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "capability": "untrusted"
+      }
+    },
+    {
+      "name": "context-array",
+      "schema": "prepare-upload",
+      "valid": false,
+      "value": {
+        "operation": "synthetic.import",
+        "context": [],
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "empty-operation",
+      "schema": "prepare-upload",
+      "valid": false,
+      "value": {
+        "operation": "",
+        "context": {
+          "account": "synthetic"
+        },
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "hex-digest",
+      "schema": "prepare-upload",
+      "valid": false,
+      "value": {
+        "operation": "synthetic.import",
+        "context": {
+          "account": "synthetic"
+        },
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "unsafe-size",
+      "schema": "prepare-upload",
+      "valid": false,
+      "value": {
+        "operation": "synthetic.import",
+        "context": {
+          "account": "synthetic"
+        },
+        "filename": "fixture.bin",
+        "mime_type": "application/octet-stream",
+        "size_bytes": 9007199254740992,
+        "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "transfer-id",
+      "schema": "lifecycle-input",
+      "valid": true,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff"
+      }
+    },
+    {
+      "name": "unknown-field",
+      "schema": "lifecycle-input",
+      "valid": false,
+      "value": {
+        "transfer_id": "00112233-4455-6677-8899-aabbccddeeff",
+        "account": "untrusted"
+      }
+    },
+    {
+      "name": "get",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "max-safe-chunk-index",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/chunks/9007199254740991",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "unsafe-chunk-index",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/chunks/9007199254740992",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "unsafe-offset",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=9007199254740992&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "unsafe-length",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=9007199254740992",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "alternate-case-method",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "METHOD": "GET"
+      }
+    },
+    {
+      "name": "key-256",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "key-257",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    },
+    {
+      "name": "key-internal-space",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "hello world"
+      }
+    },
+    {
+      "name": "key-leading-space",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": " x"
+      }
+    },
+    {
+      "name": "key-trailing-space",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "x "
+      }
+    },
+    {
+      "name": "key-unicode",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "café"
+      }
+    },
+    {
+      "name": "key-control",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "a\tb"
+      }
+    },
+    {
+      "name": "key-comma",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "idempotency_key": "a,b"
+      }
+    },
+    {
+      "name": "interval-get",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "whole-put",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"
+      }
+    },
+    {
+      "name": "chunk-put",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/chunks/0",
+        "content_type": "application/octet-stream",
+        "body_sha256": "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+        "idempotency_key": "synthetic-chunk"
+      }
+    },
+    {
+      "name": "complete",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "POST",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/complete",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "service-defined-content-type",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "text/plain",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "jpeg-content-type",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "image/jpeg",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "parameterized-content-type",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "text/plain; charset=utf-8",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "absent-content-type",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "opaque-content-type",
+      "schema": "sign-request",
+      "valid": true,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "service-defined",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "get-body",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"
+      }
+    },
+    {
+      "name": "absolute-url",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "unknown-route",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/api/admin",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "reversed-query",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?length=1&offset=0",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "duplicate-query",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=1&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "zero-length",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=0",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "leading-zero-offset",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=00&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "encoded-separator",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff%2fcontent",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "negative-offset",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=-1&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "unknown-method",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "DELETE",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "selected-audience",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+        "audience": "untrusted"
+      }
+    },
+    {
+      "name": "noncanonical-chunk-index",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/chunks/01",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "post-to-content",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "POST",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "put-with-query",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "PUT",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content?offset=0&length=1",
+        "content_type": "application/octet-stream",
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "null-content-type",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": null,
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "non-string-content-type",
+      "schema": "sign-request",
+      "valid": false,
+      "value": {
+        "server": "synthetic-files",
+        "method": "GET",
+        "path_query": "/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "content_type": 17,
+        "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+      }
+    },
+    {
+      "name": "signed-response",
+      "schema": "sign-response",
+      "valid": true,
+      "value": {
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "header_name": "Nebartva-Request",
+        "attestation": "synthetic-not-a-real-attestation",
+        "expires_at": 1793836830
+      }
+    },
+    {
+      "name": "bearer-header",
+      "schema": "sign-response",
+      "valid": false,
+      "value": {
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "header_name": "Authorization",
+        "attestation": "synthetic-not-a-real-attestation",
+        "expires_at": 1793836830
+      }
+    },
+    {
+      "name": "token-field",
+      "schema": "sign-response",
+      "valid": false,
+      "value": {
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "header_name": "Nebartva-Request",
+        "attestation": "synthetic-not-a-real-attestation",
+        "expires_at": 1793836830,
+        "token": "invalid"
+      }
+    },
+    {
+      "name": "empty-attestation",
+      "schema": "sign-response",
+      "valid": false,
+      "value": {
+        "url": "https://files.example.test/mcp/transfers/00112233-4455-6677-8899-aabbccddeeff/content",
+        "header_name": "Nebartva-Request",
+        "attestation": "",
+        "expires_at": 1793836830
+      }
+    },
+    {
+      "name": "invalid_argument",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "invalid_argument",
+          "message": "Invalid argument",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Unauthenticated",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "permission_denied",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "permission_denied",
+          "message": "Permission denied",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "not_found",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "not_found",
+          "message": "Not found",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "transfer_not_ready",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "transfer_not_ready",
+          "message": "Transfer not ready",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "transfer_in_use",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "transfer_in_use",
+          "message": "Transfer in use",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "conflict",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "conflict",
+          "message": "Conflict",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "transfer_expired",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "transfer_expired",
+          "message": "Transfer expired",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "too_large",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "too_large",
+          "message": "Too large",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "quota_exceeded",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "quota_exceeded",
+          "message": "Quota exceeded",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "unavailable",
+      "schema": "error",
+      "valid": true,
+      "value": {
+        "error": {
+          "code": "unavailable",
+          "message": "Unavailable",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "unknown-code",
+      "schema": "error",
+      "valid": false,
+      "value": {
+        "error": {
+          "code": "internal_error",
+          "message": "Unknown",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "retryable-auth",
+      "schema": "error",
+      "valid": false,
+      "value": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Denied",
+          "retryable": true
+        }
+      }
+    },
+    {
+      "name": "nonretryable-outage",
+      "schema": "error",
+      "valid": false,
+      "value": {
+        "error": {
+          "code": "unavailable",
+          "message": "Unavailable",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "assigned-services",
+      "schema": "file-services",
+      "valid": true,
+      "value": {
+        "services": [
+          {
+            "server": "synthetic-files",
+            "service_id": "synthetic-files",
+            "origin": "https://files.example.test",
+            "access": "read_write",
+            "capabilities": {
+              "role": "resource",
+              "upload": true,
+              "download": true,
+              "auth": "nebartva-request",
+              "chunkSizeBytes": 8388608,
+              "maxFileBytes": 2147483648,
+              "tools": {
+                "prepareUpload": "files_prepare_upload",
+                "status": "files_transfer_status",
+                "release": "files_release_transfer"
+              }
+            }
+          }
+        ],
+        "unavailable": [
+          "synthetic-offline"
+        ]
+      }
+    },
+    {
+      "name": "raw-configured-origin",
+      "schema": "file-services",
+      "valid": true,
+      "value": {
+        "services": [
+          {
+            "server": "synthetic-files",
+            "service_id": "synthetic-files",
+            "origin": "https://FILES.example.test:443",
+            "access": "read_write",
+            "capabilities": {
+              "role": "resource",
+              "upload": true,
+              "download": true,
+              "auth": "nebartva-request",
+              "chunkSizeBytes": 8388608,
+              "maxFileBytes": 2147483648,
+              "tools": {
+                "prepareUpload": "files_prepare_upload",
+                "status": "files_transfer_status",
+                "release": "files_release_transfer"
+              }
+            }
+          }
+        ],
+        "unavailable": []
+      }
+    },
+    {
+      "name": "no-services",
+      "schema": "file-services",
+      "valid": true,
+      "value": {
+        "services": [],
+        "unavailable": []
+      }
+    },
+    {
+      "name": "unknown-field",
+      "schema": "file-services",
+      "valid": false,
+      "value": {
+        "services": [],
+        "unavailable": [],
+        "tokens": []
+      }
+    }
+  ]
+}

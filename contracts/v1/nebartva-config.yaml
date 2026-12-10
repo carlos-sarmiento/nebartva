@@ -1,0 +1,91 @@
+server:
+  public_bind: "0.0.0.0:8680"
+  service_bind: "0.0.0.0:8681"
+  data_dir: "/var/lib/nebartva"
+  public_origin: "https://nebartva.example.test"
+identity:
+  token_max_age: "1h"
+  future_clock_skew: "30s"
+  session_fingerprint_key: "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY"
+request_attestation:
+  future_clock_skew: "5s"
+  replay_fingerprint_key: "cmVwbGF5LWZpbmdlcnByaW50LWtleS0zMi1ieXRlcy1taW5pbXVt"
+  signers:
+    - id: "local"
+      enabled: true
+      public_keys:
+        - "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA"
+      allowed_agents:
+        - "fossil"
+      allowed_runtimes:
+        - "openclaw"
+    # Ilekun signs for its token principals (see principal_issuers).
+    - id: "ilekun"
+      enabled: true
+      allow_relay: true
+      public_keys:
+        - "MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjI"
+      allowed_agents: []
+      allowed_runtimes:
+        - "ilekun"
+requests:
+  lifetime: "1d"
+  maximum_purpose_bytes: 1000
+  maximum_payload_bytes: 16384
+  maximum_payload_depth: 16
+  maximum_approval_options: 8
+audit:
+  authorization_retention: "90d"
+  prune_batch_size: 1000
+authorization:
+  reject_agent_scope_checks: false
+# Operator UI behind the auth gateway: trusted only from the
+# exact proxy peer, for this host and issuer, for members of allowed_groups.
+browser:
+  host: "nebartva.example.test"
+  issuer: "https://id.example.test"
+  trusted_proxy_ips:
+    - "127.0.0.1"
+  allowed_groups:
+    - "admins"
+channels:
+  ikat:
+    base_url: "https://ikat.example.test"
+    bot_user_id: "synthetic-nebartva-bot"
+    bot_token: "synthetic-ikat-token-32-bytes-minimum-value"
+    approver_user_ids:
+      - "synthetic-approver"
+# Legacy one-time import. Runtime agent registrations are database-owned.
+agents:
+  - id: "fossil"
+    enabled: true
+    public_keys:
+      - "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA"
+# Optional. An issuer signs proofs for every agent ID under its prefix and may
+# assert only its runtime. No agent ID may start with an issuer prefix.
+principal_issuers:
+  - id: "ilekun"
+    enabled: true
+    public_keys:
+      - "MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTE"
+    agent_id_prefix: "ilekun."
+    runtime_id: "ilekun"
+# Legacy one-time import. After the first successful startup, remove this
+# section and manage service registrations in the operator editor.
+services:
+  - id: "canary"
+    display_name: "Nebartva Canary"
+    enabled: true
+    service_tokens:
+      - "synthetic-canary-service-token-32-bytes-minimum"
+    # Nebartva derives POST {callback_origin}/.well-known/nebartva/validate
+    # and POST {callback_origin}/.well-known/nebartva/revocations.
+    callback_origin: "https://canary.example.test"
+    validation_callback_token: "synthetic-canary-callback-token-32-bytes-minimum"
+  - id: "ilekun"
+    display_name: "Ilekun MCP gateway"
+    enabled: true
+    service_tokens:
+      - "synthetic-ilekun-service-token-32-bytes-minimum"
+    callback_origin: "https://ilekun.example.test"
+    validation_callback_token: "synthetic-ilekun-callback-token-32-bytes-minimum"

@@ -1,0 +1,277 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "duration",
+  "description": "Parse a duration string.",
+  "cases": [
+    {
+      "name": "zero-seconds",
+      "input": {
+        "value": "0s"
+      },
+      "expect": {
+        "milliseconds": 0
+      }
+    },
+    {
+      "name": "zero-ms",
+      "input": {
+        "value": "0ms"
+      },
+      "expect": {
+        "milliseconds": 0
+      }
+    },
+    {
+      "name": "seconds",
+      "input": {
+        "value": "5s"
+      },
+      "expect": {
+        "milliseconds": 5000
+      }
+    },
+    {
+      "name": "milliseconds",
+      "input": {
+        "value": "250ms"
+      },
+      "expect": {
+        "milliseconds": 250
+      }
+    },
+    {
+      "name": "minutes",
+      "input": {
+        "value": "1m"
+      },
+      "expect": {
+        "milliseconds": 60000
+      }
+    },
+    {
+      "name": "hours",
+      "input": {
+        "value": "2h"
+      },
+      "expect": {
+        "milliseconds": 7200000
+      }
+    },
+    {
+      "name": "days",
+      "input": {
+        "value": "1d"
+      },
+      "expect": {
+        "milliseconds": 86400000
+      }
+    },
+    {
+      "name": "large-count",
+      "input": {
+        "value": "90000ms"
+      },
+      "expect": {
+        "milliseconds": 90000
+      }
+    },
+    {
+      "name": "leading-zero",
+      "input": {
+        "value": "05s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "bare-number",
+      "input": {
+        "value": "5"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "number-type",
+      "input": {
+        "value": 5
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "null",
+      "input": {
+        "value": null
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "empty",
+      "input": {
+        "value": ""
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "inner-space",
+      "input": {
+        "value": "5 s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "leading-space",
+      "input": {
+        "value": " 5s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "trailing-space",
+      "input": {
+        "value": "5s "
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "trailing-newline",
+      "input": {
+        "value": "5s\n"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "uppercase-unit",
+      "input": {
+        "value": "5S"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "compound",
+      "input": {
+        "value": "1h30m"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "fraction",
+      "input": {
+        "value": "1.5s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "negative",
+      "input": {
+        "value": "-1s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "plus-sign",
+      "input": {
+        "value": "+5s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "microseconds",
+      "input": {
+        "value": "5us"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "weeks",
+      "input": {
+        "value": "1w"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "long-unit",
+      "input": {
+        "value": "5sec"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    },
+    {
+      "name": "non-ascii-digit",
+      "input": {
+        "value": "٥s"
+      },
+      "expect": {
+        "error": {
+          "category": "duration_invalid"
+        }
+      }
+    }
+  ]
+}

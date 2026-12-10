@@ -1,0 +1,6 @@
+listen_address: "0.0.0.0:8683"
+authority_url: "https://nebartva.example.test"
+service_token: "synthetic-e2e-service-token-32-bytes-minimum"
+validation_callback_tokens:
+  - "synthetic-e2e-callback-token-32-bytes-minimum"
+timeout: "2s"

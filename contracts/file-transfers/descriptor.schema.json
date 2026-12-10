@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/descriptor.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "transfer_id",
+    "service_id",
+    "direction",
+    "status",
+    "filename",
+    "mime_type",
+    "size_bytes",
+    "sha256",
+    "expires_at",
+    "url",
+    "chunk_size_bytes"
+  ],
+  "properties": {
+    "transfer_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "service_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]+$"
+    },
+    "direction": {
+      "enum": [
+        "upload",
+        "download"
+      ]
+    },
+    "status": {
+      "enum": [
+        "reserved",
+        "receiving",
+        "preparing",
+        "ready",
+        "claimed",
+        "consumed",
+        "released",
+        "expired",
+        "failed"
+      ]
+    },
+    "filename": {
+      "$ref": "common.schema.json#/$defs/filename"
+    },
+    "mime_type": {
+      "$ref": "common.schema.json#/$defs/mimeType"
+    },
+    "size_bytes": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sha256": {
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/integer"
+    },
+    "url": {
+      "$ref": "common.schema.json#/$defs/contentURL"
+    },
+    "chunk_size_bytes": {
+      "const": 8388608
+    },
+    "error": {
+      "$ref": "common.schema.json#/$defs/error"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "direction": {
+            "const": "download"
+          },
+          "status": {
+            "enum": [
+              "preparing",
+              "failed",
+              "released",
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "direction",
+          "status"
+        ]
+      },
+      "else": {
+        "properties": {
+          "size_bytes": {
+            "$ref": "common.schema.json#/$defs/integer"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "error"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "direction": {
+            "const": "upload"
+          }
+        },
+        "required": [
+          "direction"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "preparing"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {
+            "not": {
+              "enum": [
+                "reserved",
+                "receiving",
+                "claimed",
+                "consumed"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "Runtime validation additionally requires URL transfer ID equality and a configured HTTPS origin, valid hostname/port, grant/owner/context checks and legal lifecycle transitions."
+}

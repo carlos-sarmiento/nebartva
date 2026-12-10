@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/lifecycle-input.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "transfer_id"
+  ],
+  "properties": {
+    "transfer_id": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    }
+  }
+}

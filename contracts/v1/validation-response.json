@@ -1,0 +1,27 @@
+{
+  "valid": true,
+  "canonical_type": "canary.read",
+  "canonical_payload": {
+    "resource": "status"
+  },
+  "additional_data": {
+    "resource_owner": "Operations",
+    "risk_score": 7
+  },
+  "requested_option": {
+    "scope": "agent",
+    "standing": true
+  },
+  "approval_options": [
+    {
+      "label": "1 hour",
+      "scope": "agent",
+      "standing": false,
+      "ttl_seconds": 3600
+    }
+  ],
+  "display": {
+    "title": "Canary status read",
+    "summary": "Read the fixed, non-secret Canary status value"
+  }
+}

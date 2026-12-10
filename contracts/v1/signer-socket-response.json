@@ -1,0 +1,6 @@
+{
+  "version": "nebartva.signer.v1",
+  "attestation": "synthetic.request.attestation",
+  "correlation_id": "synthetic-correlation-id-0001",
+  "expires_at": 1788100045
+}

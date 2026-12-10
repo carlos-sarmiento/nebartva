@@ -1,0 +1,716 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "revocation",
+  "description": "Authenticate and leniently parse a revocation push; acknowledge with 204.",
+  "defaults": {
+    "config": {
+      "service_id": "example",
+      "validation_token": "synthetic-validation-token-0000000000000"
+    }
+  },
+  "cases": [
+    {
+      "name": "authority-push",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": 1787881200,
+          "reason": "release_approved"
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": {
+            "unix": 1787881200
+          },
+          "reason": "release_approved"
+        }
+      }
+    },
+    {
+      "name": "rfc3339-revoked-at",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": "2026-08-28T00:20:00Z"
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": {
+            "unix": 1787876400
+          },
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "rfc3339-offset",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": "2026-08-28T02:20:00+02:00"
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": {
+            "unix": 1787876400
+          },
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "null-revoked-at",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": null
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": null,
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "absent-revoked-at",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": null,
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "unknown-members-ignored",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": 1,
+          "service": "x",
+          "extra": {
+            "a": 1
+          }
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": {
+            "unix": 1
+          },
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "operator-reason-text",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": 5,
+          "reason": "Operator: rotated credentials"
+        }
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": {
+            "unix": 5
+          },
+          "reason": "Operator: rotated credentials"
+        }
+      }
+    },
+    {
+      "name": "missing-grant-id",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "revoked_at": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "empty-grant-id",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "grant-id-not-string",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": 7
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "revoked-at-fraction",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": 1.5
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "revoked-at-bool",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "revoked-at-date-only",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": "2026-08-28"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "revoked-at-text",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": "yesterday"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "reason-not-string",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "reason": 3
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "not-object",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": [
+          "g-1"
+        ]
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "not-json",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body_text": "grant_id=g-1"
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    },
+    {
+      "name": "too-large",
+      "requires": [
+        "revocation"
+      ],
+      "description": "Bodies above 16 KiB are refused (here a valid notice padded with trailing spaces).",
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        },
+        "pad_to_bytes": 16385
+      },
+      "expect": {
+        "error": {
+          "status": 413,
+          "category": "revocation_too_large"
+        }
+      }
+    },
+    {
+      "name": "size-limit",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        },
+        "pad_to_bytes": 16384
+      },
+      "expect": {
+        "status": 204,
+        "notice": {
+          "grant_id": "g-1",
+          "revoked_at": null,
+          "reason": null
+        }
+      }
+    },
+    {
+      "name": "unauthenticated",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "wrong-token",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-service-token-000000000000000"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "unauthenticated-before-parse",
+      "requires": [
+        "revocation"
+      ],
+      "description": "Authentication is checked before the body is parsed.",
+      "input": {
+        "headers": [],
+        "body_text": "not json"
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "callback_unauthorized"
+        }
+      }
+    },
+    {
+      "name": "hook-failure",
+      "description": "A failing revocation hook answers 503 so the authority retries.",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1",
+          "revoked_at": 5
+        },
+        "hook": "fail"
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "revocation_unavailable"
+        }
+      }
+    },
+    {
+      "name": "wrong-method",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "method": "GET",
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body": {
+          "grant_id": "g-1"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 405,
+          "category": "method_not_allowed"
+        }
+      }
+    },
+    {
+      "name": "duplicate-member",
+      "requires": [
+        "revocation"
+      ],
+      "input": {
+        "headers": [
+          [
+            "authorization",
+            "Bearer synthetic-validation-token-0000000000000"
+          ],
+          [
+            "content-type",
+            "application/json"
+          ]
+        ],
+        "body_text": "{\"grant_id\":\"g-1\",\"grant_id\":\"g-2\"}"
+      },
+      "expect": {
+        "error": {
+          "status": 400,
+          "category": "revocation_invalid"
+        }
+      }
+    }
+  ]
+}

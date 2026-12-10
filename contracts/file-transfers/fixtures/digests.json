@@ -1,0 +1,89 @@
+{
+  "provenance": "Synthetic contract conformance data; not captured traffic or system-test evidence.",
+  "cases": [
+    {
+      "name": "empty",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "valid": true,
+      "hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "zero-byte",
+      "value": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0",
+      "valid": true,
+      "hex": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "name": "all-byte-values",
+      "value": "QK_y6dLYki5Hr9RkjmlnSXFYeF-9Hahw5xECZr-USIA",
+      "valid": true,
+      "hex": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+    },
+    {
+      "name": "abc",
+      "value": "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0",
+      "valid": true,
+      "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "hex",
+      "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "valid": false
+    },
+    {
+      "name": "padded",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU=",
+      "valid": false
+    },
+    {
+      "name": "standard-alphabet",
+      "value": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU",
+      "valid": false
+    },
+    {
+      "name": "too-short",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuF",
+      "valid": false
+    },
+    {
+      "name": "too-long",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFUA",
+      "valid": false
+    },
+    {
+      "name": "noncanonical-trailing-bits",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFV",
+      "valid": false
+    },
+    {
+      "name": "double-encoded",
+      "value": "NDdERVFwajhIQlNhLV9USW1XLTVKQ2V1UWVSa201Tk1wSldaRzNoU3VGVQ",
+      "valid": false
+    },
+    {
+      "name": "leading-space",
+      "value": " 47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "valid": false
+    },
+    {
+      "name": "trailing-newline",
+      "value": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU\n",
+      "valid": false
+    },
+    {
+      "name": "empty-string",
+      "value": "",
+      "valid": false
+    },
+    {
+      "name": "null",
+      "value": null,
+      "valid": false
+    },
+    {
+      "name": "number",
+      "value": 123,
+      "valid": false
+    }
+  ]
+}

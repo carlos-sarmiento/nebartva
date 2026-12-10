@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/tool-metadata.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind"
+  ],
+  "properties": {
+    "kind": {
+      "oneOf": [
+        {
+          "enum": [
+            "prepare-upload",
+            "status",
+            "release",
+            "produces-download",
+            "consumes-upload"
+          ]
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "produces-download"
+            },
+            {
+              "const": "consumes-upload"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    }
+  }
+}

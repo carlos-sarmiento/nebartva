@@ -1,0 +1,674 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "discovery",
+  "description": "Classify a request as grant-free MCP discovery (request-authenticate) or not (request-authorize).",
+  "cases": [
+    {
+      "name": "initialize",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{}}}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "server-discover",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"server/discover\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "tools-list",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "tools-list-trailing-slash",
+      "input": {
+        "method": "POST",
+        "path": "/mcp/",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "skills-list",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"skills/list\",\"params\":{}}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "ping-string-id",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":\"a\",\"method\":\"ping\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "notifications-initialized",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "resources-read-skill",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":\"skill://example/SKILL.md\"}}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "tools-call",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "resources-read-data",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":\"file:///etc/passwd\"}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "resources-read-uppercase-scheme",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":\"SKILL://example\"}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "resources-read-uri-not-string",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\",\"params\":{\"uri\":[\"skill://x\"]}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "resources-read-no-params",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/read\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "prompts-list-not-base",
+      "description": "prompts/list is grant-free only when a service adds it as an extra discovery method.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "resources-list-not-base",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "skills-get-not-base",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"skills/get\",\"params\":{\"name\":\"x\"}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "get-request",
+      "input": {
+        "method": "GET",
+        "path": "/mcp",
+        "body": {
+          "utf8": ""
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "put-request",
+      "input": {
+        "method": "PUT",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "other-path",
+      "input": {
+        "method": "POST",
+        "path": "/mcp/read",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "prefixed-path",
+      "input": {
+        "method": "POST",
+        "path": "/api/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "uppercase-path",
+      "input": {
+        "method": "POST",
+        "path": "/MCP",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "batch",
+      "description": "Batches always need a grant.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "[{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}]"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "empty-batch",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "[]"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "duplicate-top-level-member",
+      "description": "Duplicate members are rejected at every depth; parsers disagree on which value wins.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "duplicate-nested-member",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{\"a\":1,\"a\":2}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "extra-top-level-member",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"meta\":{}}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "params-array",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":[]}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "params-null",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":null}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "wrong-jsonrpc-version",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"1.0\",\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "missing-jsonrpc",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"id\":1,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "method-not-string",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":[\"tools/list\"]}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "invalid-json",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\""
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "invalid-utf8",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "base64url": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsIm1ldGhvZCI6InRvb2xzL2xpc3QiLCJ4Ijoi_yJ9"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "empty-body",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": ""
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "top-level-string",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "\"tools/list\""
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "extra-method-option",
+      "requires": [
+        "discovery_options"
+      ],
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"prompts/list\"}"
+        },
+        "options": {
+          "extra_methods": [
+            "prompts/list",
+            "resources/list",
+            "resources/templates/list"
+          ]
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "extra-method-option-other-method",
+      "requires": [
+        "discovery_options"
+      ],
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"x\"}}"
+        },
+        "options": {
+          "extra_methods": [
+            "prompts/list"
+          ]
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "extra-path-option",
+      "requires": [
+        "discovery_options"
+      ],
+      "input": {
+        "method": "POST",
+        "path": "/mcp/read",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        },
+        "options": {
+          "paths": [
+            "/mcp",
+            "/mcp/",
+            "/mcp/read",
+            "/mcp/read/"
+          ]
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "paths-option-replaces-default",
+      "requires": [
+        "discovery_options"
+      ],
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+        },
+        "options": {
+          "paths": [
+            "/mcp/read"
+          ]
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "mounted-tools-list",
+      "description": "A mounted app classifies tools/list on its own path.",
+      "input": {
+        "method": "POST",
+        "path": "/ops/mcp",
+        "mount_prefix": "/ops",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "mounted-tools-list-trailing-slash",
+      "description": "The mounted routing path keeps its trailing slash.",
+      "input": {
+        "method": "POST",
+        "path": "/ops/mcp/",
+        "mount_prefix": "/ops",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "mounted-prefix-trailing-slash",
+      "description": "A prefix is matched with its trailing slash removed.",
+      "input": {
+        "method": "POST",
+        "path": "/ops/mcp",
+        "mount_prefix": "/ops/",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "mounted-prefix-is-root",
+      "description": "A prefix of / names no mount.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "mount_prefix": "/",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "mounted-prefix-boundary",
+      "description": "A prefix that does not end at a segment boundary never strips.",
+      "input": {
+        "method": "POST",
+        "path": "/opsmcp",
+        "mount_prefix": "/ops",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "mounted-path-is-the-prefix",
+      "description": "The path equal to the prefix routes to /, not to an MCP path.",
+      "input": {
+        "method": "POST",
+        "path": "/ops",
+        "mount_prefix": "/ops",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": false
+      }
+    },
+    {
+      "name": "mounted-prefix-unmatched",
+      "description": "An unmatched prefix leaves the path alone.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "mount_prefix": "/ops",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    },
+    {
+      "name": "mounted-prefix-empty",
+      "description": "An empty prefix names no mount.",
+      "input": {
+        "method": "POST",
+        "path": "/mcp",
+        "mount_prefix": "",
+        "body": {
+          "utf8": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}"
+        }
+      },
+      "expect": {
+        "discovery": true
+      }
+    }
+  ]
+}

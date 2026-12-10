@@ -1,0 +1,17 @@
+*.db
+*.db-shm
+*.db-wal
+coverage.out
+dist/
+tmp/
+target/
+node_modules/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+
+frontend/test-results/
+frontend/playwright-report/
+
+# go build output of the consumer check
+/go/consumer-check/consumer-check

@@ -1,0 +1,13 @@
+{
+  "version": "nebartva.approval-session.v1",
+  "agent_id": "fossil",
+  "session_id": "synthetic-logical-session",
+  "runtime_id": "openclaw",
+  "iat": 1788100000,
+  "exp": 1788100300,
+  "aud": "nebartva-authority",
+  "approval_channel": {
+    "adapter": "ikat",
+    "target": "synthetic-channel"
+  }
+}

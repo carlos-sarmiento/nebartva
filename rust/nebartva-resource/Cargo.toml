@@ -1,0 +1,46 @@
+[package]
+name = "nebartva-resource"
+version = "1.5.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+description = "Fail-closed Nebartva resource-service authorization: per-request verification, grant callbacks, and an axum adapter"
+repository = "https://github.com/carlos-sarmiento/nebartva"
+readme = "README.md"
+keywords = ["nebartva", "authorization", "axum"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE"]
+
+[features]
+default = ["reqwest", "axum"]
+# The HTTPS transport to the authority (rustls trusting the pinned Mozilla roots).
+reqwest = ["dep:reqwest"]
+# The axum 0.8 adapter: a tower layer for agent requests and a callback router.
+axum = ["dep:axum", "dep:tower-layer", "dep:tower-service", "dep:http-body", "dep:http-body-util"]
+
+[dependencies]
+base64 = "0.22"
+bytes = "1"
+http = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+time = { version = "0.3", default-features = false, features = ["parsing"] }
+tokio = { version = "1", default-features = false, features = ["time"] }
+url = "2"
+
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-manual-roots"], optional = true }
+
+axum = { version = "0.8", default-features = false, features = ["original-uri"], optional = true }
+http-body = { version = "1", optional = true }
+http-body-util = { version = "0.1", optional = true }
+tower-layer = { version = "0.3", optional = true }
+tower-service = { version = "0.3", optional = true }
+
+[dev-dependencies]
+futures-core = "0.3"
+http-body = "1"
+axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json"] }
+http-body-util = "0.1"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "io-util"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+tower = { version = "0.5", features = ["util"] }

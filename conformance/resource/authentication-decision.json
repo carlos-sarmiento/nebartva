@@ -1,0 +1,778 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "authentication-decision",
+  "description": "Validate a /v1/request-authenticate answer for a discovery request.",
+  "defaults": {
+    "now": 1788100000,
+    "request": {
+      "method": "POST",
+      "target": "/mcp",
+      "path": "/mcp",
+      "headers": [
+        [
+          "nebartva-request",
+          "synthetic.request.attestation"
+        ],
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": {
+        "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "authenticated",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authenticated": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint"
+          }
+        }
+      }
+    },
+    {
+      "name": "authenticated-relayed",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authenticated": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun"
+          }
+        }
+      }
+    },
+    {
+      "name": "authenticated-issuer",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "ilekun.clover-laptop",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "ilekun.clover-laptop",
+              "runtime_id": "ilekun",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authenticated": {
+          "agent_id": "ilekun.clover-laptop",
+          "principal": {
+            "agent_id": "ilekun.clover-laptop",
+            "runtime_id": "ilekun",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun"
+          }
+        }
+      }
+    },
+    {
+      "name": "not-authenticated",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "request_attestation_invalid",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "identity_invalid",
+          "reason": "request_attestation_invalid",
+          "body": {
+            "error": "identity_invalid"
+          }
+        }
+      }
+    },
+    {
+      "name": "not-authenticated-replay",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "replay_detected",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null,
+          "body": {
+            "error": "replay_detected"
+          }
+        }
+      },
+      "description": "The authority's answer to a replayed attestation is 401 replay_detected, not identity_invalid."
+    },
+    {
+      "name": "not-authenticated-replay-retry",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "replay_detected",
+            "retry": true
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null,
+          "body": {
+            "error": "replay_detected"
+          }
+        }
+      },
+      "description": "The authority's actual replay shape carries retry true."
+    },
+    {
+      "name": "authenticated-missing-expires-at",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-expires-at-null",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-expired",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100000,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-principal-mismatch",
+      "description": "agent_id must equal the principal's agent_id.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "vega",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-missing-principal",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-retry-true",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "replay_detected",
+          "reason": null,
+          "body": {
+            "error": "replay_detected"
+          }
+        }
+      },
+      "description": "An exact replay of an authentication: 401 replay_detected."
+    },
+    {
+      "name": "authenticated-retry-true-invalid",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "Not An Agent",
+            "expires_at": 1788100030,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "description": "A retry flag never rescues an otherwise invalid authentication."
+    },
+    {
+      "name": "authenticated-with-reason",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            },
+            "reason": "x"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-invalid-agent",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "Fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "Fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-not-bool",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": 1,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authentication-wrong-version",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authentication-http-401",
+      "description": "A non-200 answer is an authority failure even when it carries a denial body.",
+      "input": {
+        "authority_response": {
+          "status": 401,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "request_attestation_invalid",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authenticated-session-id",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "relay_id": "ilekun",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "authenticated": {
+          "agent_id": "fossil",
+          "principal": {
+            "agent_id": "fossil",
+            "runtime_id": "agent-host",
+            "session_fingerprint": "synthetic-session-fingerprint",
+            "relay_id": "ilekun",
+            "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+          }
+        }
+      }
+    },
+    {
+      "name": "authenticated-session-id-missing",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "authentication-session-id-refused",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "session_id_not_permitted",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 500,
+          "category": "session_id_not_permitted"
+        }
+      }
+    },
+    {
+      "name": "authentication-service-identity-session-refusal",
+      "description": "The authentication endpoint refuses a verified service identity's include_session_id the same way, and the package answers the same 403.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "authority_response": {
+          "status": 400,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "service_identity_http_only",
+            "retry": false
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "not-authenticated-reason-not-a-code",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "Bad Token",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 401,
+          "category": "identity_invalid",
+          "reason": null,
+          "body": {
+            "error": "identity_invalid"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mcp-discovery",
+      "description": "MCP discovery by a service identity is refused too.",
+      "input": {
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "service.binder",
+            "expires_at": 1788100300,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-direct-authenticate-uses-default-mcp-paths",
+      "description": "A direct authenticate call ignores discovery options and refuses a service identity on the default MCP paths.",
+      "input": {
+        "call": "authenticate",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "service.binder",
+            "expires_at": 1788100300,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "discovery_options": {
+            "paths": [
+              "/rpc"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    },
+    {
+      "name": "service-identity-refused-on-mounted-mcp-discovery",
+      "description": "Grant-free discovery under a mount prefix still refuses a service identity.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp",
+          "path": "/ops/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "service.binder",
+            "expires_at": 1788100300,
+            "retry": false,
+            "principal": {
+              "agent_id": "service.binder",
+              "runtime_id": "service",
+              "session_fingerprint": "synthetic-service-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 403,
+          "category": "service_identity_http_only",
+          "reason": null,
+          "body": {
+            "error": "service_identity_http_only"
+          }
+        }
+      }
+    }
+  ]
+}

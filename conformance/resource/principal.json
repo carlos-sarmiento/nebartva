@@ -1,0 +1,599 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "principal",
+  "description": "Validate the verified principal in an allow or a successful authentication.",
+  "cases": [
+    {
+      "name": "minimal",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      }
+    },
+    {
+      "name": "relayed",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun"
+        }
+      }
+    },
+    {
+      "name": "issuer-agent",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.clover-laptop",
+          "runtime_id": "ilekun",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "ilekun.clover-laptop",
+          "runtime_id": "ilekun",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun"
+        }
+      }
+    },
+    {
+      "name": "agent-64-chars",
+      "input": {
+        "principal": {
+          "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      }
+    },
+    {
+      "name": "agent-65-chars",
+      "input": {
+        "principal": {
+          "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "agent-underscore-hyphen",
+      "input": {
+        "principal": {
+          "agent_id": "ci_runner-bot",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "ci_runner-bot",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      }
+    },
+    {
+      "name": "agent-uppercase",
+      "input": {
+        "principal": {
+          "agent_id": "Fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "agent-leading-hyphen",
+      "input": {
+        "principal": {
+          "agent_id": "-fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "agent-trailing-newline",
+      "input": {
+        "principal": {
+          "agent_id": "fossil\n",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "agent-empty",
+      "input": {
+        "principal": {
+          "agent_id": "",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "issuer-suffix-64",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      }
+    },
+    {
+      "name": "issuer-suffix-65",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "issuer-suffix-underscore",
+      "description": "Issuer suffixes allow lowercase letters, digits and hyphens only.",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.clover_laptop",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "issuer-two-dots",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.a.b",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "issuer-empty-suffix",
+      "input": {
+        "principal": {
+          "agent_id": "ilekun.",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "agent-not-string",
+      "input": {
+        "principal": {
+          "agent_id": 5,
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "runtime-invalid",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "Agent-Host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "runtime-missing",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "session_fingerprint": "f"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "fingerprint-empty",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "fingerprint-missing",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "fingerprint-not-string",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "relay-not-string",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": 1
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "unknown-member",
+      "description": "A principal never carries other members, and never a raw session ID that was not requested.",
+      "input": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "raw"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "not-object",
+      "input": {
+        "principal": "fossil"
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "null",
+      "input": {
+        "principal": null
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "absent",
+      "input": {},
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "session-id",
+      "description": "With include_session_id the principal carries the raw session ID.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+        }
+      }
+    },
+    {
+      "name": "session-id-relayed",
+      "description": "For a relayed attestation the session ID is the inbound session's.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun",
+          "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "relay_id": "ilekun",
+          "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+        }
+      }
+    },
+    {
+      "name": "session-id-512-bytes",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+        }
+      }
+    },
+    {
+      "name": "session-id-513-bytes",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "session-id-512-utf8-bytes",
+      "description": "The limit counts UTF-8 bytes: 256 two-byte characters.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      },
+      "expect": {
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      }
+    },
+    {
+      "name": "session-id-514-utf8-bytes",
+      "description": "257 two-byte characters are 514 UTF-8 bytes.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "session-id-empty",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "session-id-not-string",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint",
+          "session_id": 7
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    },
+    {
+      "name": "session-id-missing",
+      "description": "A requested session ID must be present.",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "include_session_id": true,
+        "principal": {
+          "agent_id": "fossil",
+          "runtime_id": "agent-host",
+          "session_fingerprint": "synthetic-session-fingerprint"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "principal_invalid"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/capability.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "upload",
+        "download",
+        "auth",
+        "chunkSizeBytes",
+        "maxFileBytes",
+        "tools"
+      ],
+      "properties": {
+        "role": {
+          "const": "resource"
+        },
+        "upload": {
+          "type": "boolean"
+        },
+        "download": {
+          "type": "boolean"
+        },
+        "auth": {
+          "const": "nebartva-request"
+        },
+        "chunkSizeBytes": {
+          "const": 8388608
+        },
+        "maxFileBytes": {
+          "$ref": "common.schema.json#/$defs/integer"
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "release"
+          ],
+          "properties": {
+            "prepareUpload": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            },
+            "release": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "upload": {
+                "const": true
+              }
+            },
+            "required": [
+              "upload"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "required": [
+                  "prepareUpload"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "tools": {
+                "not": {
+                  "required": [
+                    "prepareUpload"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "discoveryTool",
+        "signerTool"
+      ],
+      "properties": {
+        "role": {
+          "const": "gateway"
+        },
+        "discoveryTool": {
+          "const": "ilekun__file_services"
+        },
+        "signerTool": {
+          "const": "ilekun__sign_http_request"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "upload",
+        "download",
+        "auth",
+        "chunkSizeBytes",
+        "maxFileBytes",
+        "tools"
+      ],
+      "properties": {
+        "role": {
+          "const": "resource"
+        },
+        "upload": {
+          "type": "boolean"
+        },
+        "download": {
+          "type": "boolean"
+        },
+        "auth": {
+          "const": "nebartva-request"
+        },
+        "chunkSizeBytes": {
+          "const": 8388608
+        },
+        "maxFileBytes": {
+          "$ref": "common.schema.json#/$defs/integer"
+        },
+        "tools": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "release"
+          ],
+          "properties": {
+            "prepareUpload": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            },
+            "release": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "upload": {
+                "const": true
+              }
+            },
+            "required": [
+              "upload"
+            ]
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "required": [
+                  "prepareUpload"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "tools": {
+                "not": {
+                  "required": [
+                    "prepareUpload"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "gateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "discoveryTool",
+        "signerTool"
+      ],
+      "properties": {
+        "role": {
+          "const": "gateway"
+        },
+        "discoveryTool": {
+          "const": "ilekun__file_services"
+        },
+        "signerTool": {
+          "const": "ilekun__sign_http_request"
+        }
+      }
+    }
+  }
+}

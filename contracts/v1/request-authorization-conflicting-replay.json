@@ -1,0 +1,8 @@
+{
+  "version": "nebartva.request-authorization.v1",
+  "allowed": false,
+  "expires_at": null,
+  "reason": "replay_conflict",
+  "correlation_id": "synthetic-correlation-id-0001",
+  "retry": false
+}

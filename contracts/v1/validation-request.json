@@ -1,0 +1,12 @@
+{
+  "agent_id": "fossil",
+  "session_fingerprint": "synthetic-session-fingerprint",
+  "type": "canary.read",
+  "payload": {
+    "resource": "status"
+  },
+  "requested": {
+    "scope": "agent",
+    "standing": true
+  }
+}

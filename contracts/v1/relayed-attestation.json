@@ -1,0 +1,17 @@
+{
+  "version": "nebartva.relayed-attestation.v1",
+  "relay_id": "ilekun",
+  "aud": "canary",
+  "inbound": "synthetic.inbound.attestation",
+  "request": {
+    "method": "POST",
+    "path_query": "/mcp",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_sha256": "97rp5Eug34XMXmHmvIf15VWrX58ZwJm_ORxCQWogl-8"
+  },
+  "jti": "synthetic-relayed-id-0001",
+  "iat": 1788100001,
+  "exp": 1788100031
+}

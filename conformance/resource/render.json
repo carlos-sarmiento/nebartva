@@ -1,0 +1,809 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "render",
+  "description": "Rendering a refusal as the default JSON error body or a JSON-RPC error: status, headers, and body.",
+  "defaults": {
+    "now": 1788100000,
+    "request": {
+      "method": "POST",
+      "target": "/mcp",
+      "path": "/mcp",
+      "headers": [
+        [
+          "nebartva-request",
+          "synthetic.request.attestation"
+        ],
+        [
+          "content-type",
+          "application/json"
+        ]
+      ],
+      "body": {
+        "utf8": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "json-denial",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "reason": "no_matching_grant"
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-denial",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32001,
+            "message": "grant_required",
+            "data": {
+              "error": "grant_required",
+              "service": "example",
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "reason": "no_matching_grant"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-code-and-status",
+      "description": "The JSON-RPC renderer takes a code and an optional HTTP status override.",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc",
+          "code": -32003,
+          "http_status": 200
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32003,
+            "message": "grant_required",
+            "data": {
+              "error": "grant_required",
+              "service": "example",
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "reason": "no_matching_grant"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-notification",
+      "description": "A call without an id is answered with the plain JSON body.",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "reason": "no_matching_grant"
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-null-id",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": null,
+          "error": {
+            "code": -32001,
+            "message": "grant_required",
+            "data": {
+              "error": "grant_required",
+              "service": "example",
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "reason": "no_matching_grant"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-string-id",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":\"abc\",\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "abc",
+          "error": {
+            "code": -32001,
+            "message": "grant_required",
+            "data": {
+              "error": "grant_required",
+              "service": "example",
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "reason": "no_matching_grant"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-not-a-call",
+      "description": "A body that is not one JSON-RPC call gets the plain JSON body.",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/data",
+          "path": "/data",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"value\":1}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "reason": "no_matching_grant"
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "json-authority-unavailable",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 500,
+          "body_text": "x"
+        }
+      },
+      "expect": {
+        "status": 503,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-authority-unavailable",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "authority_response": {
+          "status": 500,
+          "body_text": "x"
+        }
+      },
+      "expect": {
+        "status": 503,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32001,
+            "message": "authority_unavailable",
+            "data": {
+              "error": "authority_unavailable"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "jsonrpc-attestation-required",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32001,
+            "message": "attestation_required",
+            "data": {
+              "error": "attestation_required"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "json-policy-refusal",
+      "requires": [
+        "renderers",
+        "decision_policy"
+      ],
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "policy": {
+            "refuse_standing": true
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "reason": "standing_refused"
+        }
+      }
+    },
+    {
+      "name": "json-denial-principal-not-rendered",
+      "requires": [
+        "renderers",
+        "principal_on_denial"
+      ],
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "no_matching_grant",
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "reason": "no_matching_grant"
+        }
+      }
+    },
+    {
+      "name": "json-denial-reason-not-rendered",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": false,
+            "expires_at": null,
+            "reason": "Grant Missing",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 403,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "grant_required",
+          "service": "example",
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "json-identity-invalid",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "request_binding_mismatch",
+            "retry": false
+          }
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "identity_invalid"
+        }
+      },
+      "requires": [
+        "renderers"
+      ]
+    },
+    {
+      "name": "json-replay-authenticate",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": false,
+            "reason": "replay_detected",
+            "retry": true
+          }
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "replay_detected"
+        }
+      },
+      "requires": [
+        "renderers"
+      ],
+      "description": "A replayed discovery request renders 401 replay_detected."
+    },
+    {
+      "name": "json-replay-authorize",
+      "input": {
+        "renderer": {
+          "kind": "json"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "error": "replay_detected"
+        }
+      },
+      "requires": [
+        "renderers"
+      ],
+      "description": "A replayed authorization renders 401 replay_detected."
+    },
+    {
+      "name": "jsonrpc-replay-authorize",
+      "input": {
+        "renderer": {
+          "kind": "jsonrpc"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": true,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "status": 401,
+        "headers": {
+          "content-type": "application/json",
+          "cache-control": "no-store"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "error": {
+            "code": -32001,
+            "message": "replay_detected",
+            "data": {
+              "error": "replay_detected"
+            }
+          }
+        }
+      },
+      "requires": [
+        "renderers"
+      ],
+      "description": "A replayed authorization renders as a JSON-RPC error with the 401 status."
+    }
+  ]
+}

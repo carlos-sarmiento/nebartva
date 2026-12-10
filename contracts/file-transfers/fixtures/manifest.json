@@ -1,0 +1,74 @@
+{
+  "provenance": "Synthetic contract conformance data; not captured traffic or system-test evidence.",
+  "generator": {
+    "algorithm": "byte-at-index = (index + seed) modulo 256",
+    "seed": 0
+  },
+  "chunk_size_bytes": 8388608,
+  "files": [
+    {
+      "size_bytes": 0,
+      "sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+      "chunks": []
+    },
+    {
+      "size_bytes": 1,
+      "sha256": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0",
+      "chunks": [
+        {
+          "index": 0,
+          "size_bytes": 1,
+          "sha256": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0"
+        }
+      ]
+    },
+    {
+      "size_bytes": 8388608,
+      "sha256": "fSErnIhPXHeJbelgrhfMNBzaQ7FNapcfNMop69S6338",
+      "chunks": [
+        {
+          "index": 0,
+          "size_bytes": 8388608,
+          "sha256": "fSErnIhPXHeJbelgrhfMNBzaQ7FNapcfNMop69S6338"
+        }
+      ]
+    },
+    {
+      "size_bytes": 8388609,
+      "sha256": "JBypqOUe9XjAbbHF7SfYAY62UV00J8qbmoTV6TvM4q4",
+      "chunks": [
+        {
+          "index": 0,
+          "size_bytes": 8388608,
+          "sha256": "fSErnIhPXHeJbelgrhfMNBzaQ7FNapcfNMop69S6338"
+        },
+        {
+          "index": 1,
+          "size_bytes": 1,
+          "sha256": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0"
+        }
+      ]
+    },
+    {
+      "size_bytes": 16777217,
+      "sha256": "lKi6E0F0fircgdbQtMwjBllQNL7ESZ7UZ0VirbrpQOg",
+      "chunks": [
+        {
+          "index": 0,
+          "size_bytes": 8388608,
+          "sha256": "fSErnIhPXHeJbelgrhfMNBzaQ7FNapcfNMop69S6338"
+        },
+        {
+          "index": 1,
+          "size_bytes": 8388608,
+          "sha256": "fSErnIhPXHeJbelgrhfMNBzaQ7FNapcfNMop69S6338"
+        },
+        {
+          "index": 2,
+          "size_bytes": 1,
+          "sha256": "bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB0"
+        }
+      ]
+    }
+  ]
+}

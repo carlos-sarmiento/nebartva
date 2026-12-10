@@ -1,0 +1,8 @@
+{
+  "type": "canary.read",
+  "payload": {
+    "resource": "status"
+  },
+  "correlation_id": "synthetic-operation",
+  "response_detail": "coverage"
+}

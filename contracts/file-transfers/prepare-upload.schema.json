@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/prepare-upload.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "context",
+    "filename",
+    "mime_type",
+    "size_bytes",
+    "sha256"
+  ],
+  "properties": {
+    "operation": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+    },
+    "context": {
+      "type": "object"
+    },
+    "filename": {
+      "$ref": "common.schema.json#/$defs/filename"
+    },
+    "mime_type": {
+      "$ref": "common.schema.json#/$defs/mimeType"
+    },
+    "size_bytes": {
+      "$ref": "common.schema.json#/$defs/integer"
+    },
+    "sha256": {
+      "$ref": "common.schema.json#/$defs/digest"
+    }
+  },
+  "$comment": "Service registration specializes operation into its exhaustive enum and context into a strict service-defined schema. Generic transport validation cannot authorize arbitrary operations or context."
+}

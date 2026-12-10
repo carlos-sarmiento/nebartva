@@ -1,0 +1,2000 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "grant-table",
+  "description": "grant_table_policy: per-type payload, scope, standing, and finite TTL bounds, answered through the validation answer builder.",
+  "defaults": {
+    "table": {
+      "example.run": {
+        "payload": {
+          "resource": "example"
+        },
+        "title": "Run example",
+        "summary": "Run the example job.",
+        "scopes": [
+          "session",
+          "agent"
+        ],
+        "standing": false,
+        "max_ttl_seconds": 3600,
+        "min_ttl_seconds": 600
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "ttl-within",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "ttl-at-minimum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 600
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "min_ttl_seconds is inclusive."
+    },
+    {
+      "name": "ttl-at-maximum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3600
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "ttl-below-minimum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 599
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "ttl_out_of_range",
+          "max_ttl_seconds": 3600
+        }
+      },
+      "description": "A finite request shorter than min_ttl_seconds is ttl_out_of_range with the policy's max_ttl_seconds, the authority's only TTL code."
+    },
+    {
+      "name": "ttl-one-second",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 1
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "ttl_out_of_range",
+          "max_ttl_seconds": 3600
+        }
+      }
+    },
+    {
+      "name": "ttl-above-maximum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3601
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "ttl_out_of_range",
+          "max_ttl_seconds": 3600
+        }
+      }
+    },
+    {
+      "name": "no-minimum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 1
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 1
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "Without min_ttl_seconds any finite TTL up to the maximum is accepted."
+    },
+    {
+      "name": "standing-ignores-minimum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": true,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "The minimum applies only to finite requests."
+    },
+    {
+      "name": "unknown-type",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.other",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "payload-mismatch",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "other"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "scope-unsupported",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "scope_unsupported"
+        }
+      }
+    },
+    {
+      "name": "standing-unsupported",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "standing_unsupported"
+        }
+      }
+    },
+    {
+      "name": "no-maximum-finite-request",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "agent"
+            ],
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      },
+      "description": "Without max_ttl_seconds the row offers no finite grant; a finite request is request_invalid."
+    },
+    {
+      "name": "no-maximum-standing-request",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "agent"
+            ],
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "no-maximum-and-no-standing",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      },
+      "description": "A row that accepts no grant at all is a construction error."
+    },
+    {
+      "name": "maximum-negative",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": -1
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "maximum-over-a-year",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 31536001
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "maximum-a-year",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 31536000
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 31536000
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 31536000
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "minimum-above-maximum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 3601
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      },
+      "description": "An invalid min_ttl_seconds is a construction error, never a clamp or a panic."
+    },
+    {
+      "name": "minimum-negative",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": -1
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "minimum-without-maximum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": true,
+            "min_ttl_seconds": 60
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "scopes-default-both",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "Omitted scopes accept both session and agent requests."
+    },
+    {
+      "name": "scopes-empty",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "payload-checked-before-scope",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "other"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      },
+      "description": "The payload is checked before scope, standing, and TTL."
+    },
+    {
+      "name": "canonical-type-override",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "canonical_type": "example.execute"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.execute",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "additional-data",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "additional_data": {
+              "queue": "default"
+            }
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          },
+          "additional_data": {
+            "queue": "default"
+          }
+        }
+      }
+    },
+    {
+      "name": "preset-equal-to-request-dropped",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "15 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 900
+              },
+              {
+                "label": "1 hour",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [
+            {
+              "label": "1 hour",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 3600
+            }
+          ],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "Presets are offered except the one equal to the requested option."
+    },
+    {
+      "name": "preset-over-maximum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "2 hours",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 7200
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      },
+      "description": "Every preset must satisfy the row's own rules; a preset that does not is a construction error."
+    },
+    {
+      "name": "preset-under-minimum",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "1 minute",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 60
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "preset-standing-not-allowed",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "Standing",
+                "scope": "agent",
+                "standing": true
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "preset-scope-not-allowed",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "1 hour",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "preset-duplicate",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "1 hour",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              },
+              {
+                "label": "One hour",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "preset-nine",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "10 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 600
+              },
+              {
+                "label": "11 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 660
+              },
+              {
+                "label": "12 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 720
+              },
+              {
+                "label": "13 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 780
+              },
+              {
+                "label": "14 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 840
+              },
+              {
+                "label": "15 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 900
+              },
+              {
+                "label": "16 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 960
+              },
+              {
+                "label": "17 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 1020
+              },
+              {
+                "label": "18 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 1080
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      },
+      "description": "At most 8 presets."
+    },
+    {
+      "name": "preset-eight",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3600
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "10 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 600
+              },
+              {
+                "label": "11 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 660
+              },
+              {
+                "label": "12 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 720
+              },
+              {
+                "label": "13 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 780
+              },
+              {
+                "label": "14 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 840
+              },
+              {
+                "label": "15 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 900
+              },
+              {
+                "label": "16 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 960
+              },
+              {
+                "label": "17 minutes",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 1020
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 3600
+          },
+          "approval_options": [
+            {
+              "label": "10 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 600
+            },
+            {
+              "label": "11 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 660
+            },
+            {
+              "label": "12 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 720
+            },
+            {
+              "label": "13 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 780
+            },
+            {
+              "label": "14 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 840
+            },
+            {
+              "label": "15 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 900
+            },
+            {
+              "label": "16 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 960
+            },
+            {
+              "label": "17 minutes",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 1020
+            }
+          ],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      }
+    },
+    {
+      "name": "preset-empty-label",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "payload": {
+              "resource": "example"
+            },
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "approval_options": [
+              {
+                "label": "",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "canonicalizer-none",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "canonicalize": "none"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      },
+      "description": "A canonicalizer that returns no payload is capability_invalid."
+    },
+    {
+      "name": "canonicalizer-reject",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "canonicalize": {
+              "reject": "ttl_out_of_range",
+              "max_ttl_seconds": 600
+            }
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "ttl_out_of_range",
+          "max_ttl_seconds": 600
+        }
+      }
+    },
+    {
+      "name": "canonicalizer-uses-request",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "canonicalize": "agent"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.run",
+          "canonical_payload": {
+            "agent": "fossil"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Run example",
+            "summary": "Run the example job."
+          }
+        }
+      },
+      "description": "A canonicalizer receives the payload and the whole validation request."
+    },
+    {
+      "name": "canonicalizer-failure",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "request": {
+          "type": "example.run",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          }
+        },
+        "table": {
+          "example.run": {
+            "title": "Run example",
+            "summary": "Run the example job.",
+            "scopes": [
+              "session",
+              "agent"
+            ],
+            "standing": false,
+            "max_ttl_seconds": 3600,
+            "min_ttl_seconds": 600,
+            "canonicalize": "fail"
+          }
+        }
+      },
+      "expect": {
+        "policy_failure": true
+      },
+      "description": "A canonicalizer failure is a policy failure (503 validation_unavailable in the handler)."
+    },
+    {
+      "name": "standing-access-titled",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "standing_access": {
+          "service_id": "example",
+          "summary": "Use example.",
+          "title": "Example"
+        },
+        "request": {
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Example",
+            "summary": "Use example."
+          }
+        }
+      },
+      "description": "The standard standing-access policy, with a title."
+    },
+    {
+      "name": "standing-access-default-title",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "standing_access": {
+          "service_id": "example",
+          "summary": "Use example."
+        },
+        "request": {
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "example access",
+            "summary": "Use example."
+          }
+        }
+      }
+    },
+    {
+      "name": "standing-access-invalid-service-id",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "standing_access": {
+          "service_id": "Example!",
+          "summary": "Use example."
+        },
+        "request": {
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      },
+      "description": "An invalid service ID or an empty summary is a construction error."
+    },
+    {
+      "name": "standing-access-empty-summary",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "standing_access": {
+          "service_id": "example",
+          "summary": ""
+        },
+        "request": {
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "construction_error": true
+      }
+    },
+    {
+      "name": "standing-access-empty-title-default",
+      "requires": [
+        "grant_table_policy"
+      ],
+      "input": {
+        "standing_access": {
+          "service_id": "example",
+          "summary": "Use example.",
+          "title": ""
+        },
+        "request": {
+          "type": "example.access",
+          "payload": {
+            "resource": "example"
+          },
+          "requested": {
+            "scope": "agent",
+            "standing": true
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.access",
+          "canonical_payload": {
+            "resource": "example"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "example access",
+            "summary": "Use example."
+          }
+        }
+      },
+      "description": "An empty title selects the default title."
+    }
+  ]
+}

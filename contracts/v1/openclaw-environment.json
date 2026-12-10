@@ -1,0 +1,27 @@
+{
+  "mcp_server": {
+    "transport": "stdio",
+    "command": "/usr/local/bin/nebartva-mcp-proxy",
+    "args": [
+      "https://nebartva.example.test/mcp",
+      "--upstream-kind",
+      "authority",
+      "--identity-mode",
+      "legacy-v1"
+    ],
+    "agentIdentity": true
+  },
+  "trusted_environment": {
+    "AGENT_SESSION_TOKEN_FILE": "/run/openclaw/agent-sessions/synthetic-fingerprint/session-token",
+    "NEBARTVA_SESSION_ASSERTION": "synthetic.local.assertion",
+    "NEBARTVA_APPROVAL_ASSERTION": "synthetic.approval.assertion",
+    "NEBARTVA_REQUEST_SIGNER_SOCKET": "/run/nebartva/request-signer.sock"
+  },
+  "forbidden_environment": [
+    "AGENT_SESSION_TOKEN",
+    "AGENT_APPROVAL_CHANNEL",
+    "NEBARTVA_SESSION_ASSERTION",
+    "NEBARTVA_APPROVAL_ASSERTION",
+    "NEBARTVA_REQUEST_SIGNER_SOCKET"
+  ]
+}

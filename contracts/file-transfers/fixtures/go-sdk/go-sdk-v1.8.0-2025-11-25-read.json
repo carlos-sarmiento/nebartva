@@ -1,0 +1,84 @@
+{
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/skills": {},
+      "pw.oripoto/file-transfers": {
+        "auth": "nebartva-request",
+        "chunkSizeBytes": 8388608,
+        "download": true,
+        "maxFileBytes": 2147483648,
+        "role": "resource",
+        "tools": {
+          "release": "files_release_transfer",
+          "status": "files_transfer_status"
+        },
+        "upload": false
+      }
+    },
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "framework": "go-sdk-v1.8.0",
+  "protocol": "2025-11-25",
+  "provenance": "Actual installed SDK serialization over local TLS with synthetic registration and authority; not production system-test evidence.",
+  "readonly": true,
+  "tools": [
+    {
+      "_meta": {
+        "pw.oripoto/file-transfers": {
+          "kind": "release"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Release owned file staging. Does not delete provider content. Allowed for owned downloads through read-only access.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "transfer_id"
+        ],
+        "additionalProperties": false
+      },
+      "name": "files_release_transfer"
+    },
+    {
+      "_meta": {
+        "pw.oripoto/file-transfers": {
+          "kind": "status"
+        }
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the current owned transfer state. File bytes move with nebartva-http; this tool returns metadata only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "transfer_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          }
+        },
+        "required": [
+          "transfer_id"
+        ],
+        "additionalProperties": false
+      },
+      "name": "files_transfer_status"
+    }
+  ]
+}

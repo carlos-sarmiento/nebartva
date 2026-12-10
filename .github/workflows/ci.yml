@@ -1,0 +1,167 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: make fmt-check
+      - run: make vet
+      - run: make test
+      - run: make race
+      - run: make fuzz-smoke
+      - run: go build ./cmd/...
+      - run: python3 scripts/check_file_transfer_mutations.py
+      - name: Go resource module
+        run: make resource-go
+      - name: Go file-transfer module
+        run: make filetransfers-go
+
+  frontend:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --prefix frontend
+      - run: npm run --prefix frontend format:check
+      - run: |
+          npm run --prefix frontend build
+          npm test --prefix frontend
+          npm run --prefix frontend check:theme
+          npm run --prefix frontend check:astryx
+      - name: Dashboard interactions
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:ui
+      - name: Embedded assets are current
+        run: test -z "$(git status --porcelain -- internal/httpapi/ui)"
+
+  container:
+    name: Container build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t nebartva:ci .
+
+  rust:
+    name: Rust ${{ matrix.crate }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [nebartva-client, nebartva-resource]
+    defaults:
+      run:
+        working-directory: rust/${{ matrix.crate }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt,clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - if: matrix.crate == 'nebartva-resource'
+        run: |
+          cargo clippy --no-default-features --all-targets -- -D warnings
+          cargo test --no-default-features
+      - run: cargo package --allow-dirty
+
+  resource-versions:
+    name: Resource packages share RESOURCE_VERSION
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s scripts/tests -p 'test_resource_versions.py' -v
+      - run: python scripts/resource_versions.py check
+
+  resource-npm:
+    name: TypeScript resource package (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --prefix typescript/resource
+      - run: npm run --prefix typescript/resource typecheck
+      - run: npm test --prefix typescript/resource
+      - if: matrix.node == '24'
+        working-directory: typescript/resource
+        run: npx --yes bun@1.4.4 test test/
+      - run: |
+          npm run --prefix typescript/resource build
+          npm pack ./typescript/resource --pack-destination "$RUNNER_TEMP"
+
+  resource-python:
+    name: Python resource package
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python/resource
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          activate-environment: true
+      - run: uv pip install -e . fastapi==0.162.2 mypy==2.4.1 ruff==0.17.4 build==1.6.1 twine==7.0.0
+      - run: |
+          ruff check .
+          ruff format --check .
+          mypy
+      - run: python -m unittest discover -s tests -v
+      - run: |
+          python -m build . --outdir "$RUNNER_TEMP/resource-dist"
+          python -m twine check "$RUNNER_TEMP"/resource-dist/*
+
+  file-transfers:
+    name: File-transfer conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+          activate-environment: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: uv pip install './python/file-transfers[adapters,validation]'
+      - run: |
+          python contracts/file-transfers/generate_fixtures.py --check
+          python contracts/file-transfers/validate_fixtures.py
+      - name: Python library
+        env:
+          PYTHONPATH: python/file-transfers/src
+        run: python -m unittest discover -s python/file-transfers/tests -v
+      - name: TypeScript library
+        run: |
+          npm ci --prefix typescript/file-transfers
+          npm run --prefix typescript/file-transfers typecheck
+          npm test --prefix typescript/file-transfers
+          npm run --prefix typescript/file-transfers build

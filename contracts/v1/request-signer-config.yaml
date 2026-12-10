@@ -1,0 +1,13 @@
+version: "nebartva.signer.v1"
+socket_path: "/run/nebartva/request-signer.sock"
+signer_id: "local"
+private_key_file: "/run/nebartva-request-signer/signing-key.pem"
+attestation_lifetime: "45s"
+future_clock_skew: "5s"
+maximum_request_bytes: 1048576
+maximum_body_bytes: 524288
+authority_url: "https://nebartva-service.example.test"
+runtimes:
+  - id: "openclaw"
+    allowed_uids:
+      - 1025

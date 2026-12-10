@@ -1,0 +1,9 @@
+{
+  "allowed": true,
+  "grant_id": "synthetic-grant",
+  "scope": "session",
+  "expires_at": "2026-08-28T03:00:00Z",
+  "covered_by": "session",
+  "standing": false,
+  "overridden": true
+}

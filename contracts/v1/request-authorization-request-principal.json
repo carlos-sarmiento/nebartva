@@ -1,0 +1,23 @@
+{
+  "version": "nebartva.request-authorization.v1",
+  "request_attestation": "synthetic.request.attestation",
+  "observed_request": {
+    "method": "POST",
+    "path_query": "/mcp",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_sha256": "97rp5Eug34XMXmHmvIf15VWrX58ZwJm_ORxCQWogl-8"
+  },
+  "capability": {
+    "type": "canary.read",
+    "payload": {
+      "resource": "status"
+    },
+    "scope": "session"
+  },
+  "operation": {
+    "correlation_id": "synthetic-resource-correlation"
+  },
+  "include_principal": true
+}

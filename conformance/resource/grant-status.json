@@ -1,0 +1,417 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "grant-status",
+  "description": "Read one grant's status with GET /v1/grants/{grant_id} and validate the answer.",
+  "defaults": {
+    "config": {
+      "authority_url": "https://nebartva.example",
+      "service_id": "example",
+      "service_token": "synthetic-service-token-000000000000000",
+      "validation_token": "synthetic-validation-token-0000000000000",
+      "timeout": "5s"
+    },
+    "now": 1788100000
+  },
+  "cases": [
+    {
+      "name": "active-standing",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "GET",
+          "url": "https://nebartva.example/v1/grants/g-1",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000"
+          }
+        },
+        "status": {
+          "grant_id": "g-1",
+          "active": true,
+          "expires_at": null,
+          "revoked_at": null
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "active-finite",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": 1788103600,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "GET",
+          "url": "https://nebartva.example/v1/grants/g-1",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000"
+          }
+        },
+        "status": {
+          "grant_id": "g-1",
+          "active": true,
+          "expires_at": 1788103600,
+          "revoked_at": null
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "revoked",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": false,
+            "expires_at": 1788099000,
+            "revoked_at": 1788099000
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "GET",
+          "url": "https://nebartva.example/v1/grants/g-1",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000"
+          }
+        },
+        "status": {
+          "grant_id": "g-1",
+          "active": false,
+          "expires_at": 1788099000,
+          "revoked_at": 1788099000
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "grant-id-escaped",
+      "description": "The grant ID is one escaped path segment.",
+      "input": {
+        "grant_id": "g/1 x",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g/1 x",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "GET",
+          "url": "https://nebartva.example/v1/grants/g%2F1%20x",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000"
+          }
+        },
+        "status": {
+          "grant_id": "g/1 x",
+          "active": true,
+          "expires_at": null,
+          "revoked_at": null
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "unknown-members-ignored",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null,
+            "service": "example"
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "GET",
+          "url": "https://nebartva.example/v1/grants/g-1",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000"
+          }
+        },
+        "status": {
+          "grant_id": "g-1",
+          "active": true,
+          "expires_at": null,
+          "revoked_at": null
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "not-found",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 404,
+          "body": {
+            "error": {
+              "code": "grant_not_found"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 404,
+          "category": "grant_not_found"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "other-grant",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-2",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "active-not-bool",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": "true",
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "active-missing",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "expires-at-fraction",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": 1.5,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "revoked-at-string",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": "1788099000"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "http-401",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 401,
+          "body": {
+            "error": {
+              "code": "service_token_invalid"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "http-302-not-followed",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 302,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "not-json",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body_text": "<html></html>"
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    },
+    {
+      "name": "oversized",
+      "input": {
+        "grant_id": "g-1",
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "grant_id": "g-1",
+            "active": true,
+            "expires_at": null,
+            "revoked_at": null
+          },
+          "pad_to_bytes": 65537
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      },
+      "requires": [
+        "grant_status"
+      ]
+    }
+  ]
+}

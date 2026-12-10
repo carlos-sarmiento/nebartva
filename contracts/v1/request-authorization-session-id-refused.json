@@ -1,0 +1,7 @@
+{
+  "version": "nebartva.request-authorization.v1",
+  "allowed": false,
+  "expires_at": null,
+  "reason": "session_id_not_permitted",
+  "retry": false
+}

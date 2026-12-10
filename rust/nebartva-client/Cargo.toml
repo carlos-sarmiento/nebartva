@@ -1,0 +1,18 @@
+[package]
+name = "nebartva-client"
+version = "0.2.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+description = "Fail-closed Nebartva request-attestation client"
+repository = "https://github.com/carlos-sarmiento/nebartva"
+readme = "README.md"
+
+[dependencies]
+base64 = "0.22"
+http = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+tempfile = "3"

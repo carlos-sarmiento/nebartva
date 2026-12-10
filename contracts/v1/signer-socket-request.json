@@ -1,0 +1,11 @@
+{
+  "version": "nebartva.signer.v1",
+  "assertion": "synthetic.local.assertion",
+  "service_id": "canary",
+  "method": "POST",
+  "path_query": "/mcp",
+  "headers": {
+    "content-type": "application/json"
+  },
+  "body_b64": "eyJqc29ucnBjIjoiMi4wIiwiaWQiOjEsIm1ldGhvZCI6InRvb2xzL2NhbGwiLCJwYXJhbXMiOnsibmFtZSI6ImNhbmFyeV9yZWFkIiwiYXJndW1lbnRzIjp7fX19"
+}

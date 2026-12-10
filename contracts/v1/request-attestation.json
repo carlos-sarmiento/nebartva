@@ -1,0 +1,17 @@
+{
+  "version": "nebartva.request-attestation.v1",
+  "signer_id": "local",
+  "assertion": "synthetic.local.assertion",
+  "aud": "canary",
+  "request": {
+    "method": "POST",
+    "path_query": "/mcp",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_sha256": "97rp5Eug34XMXmHmvIf15VWrX58ZwJm_ORxCQWogl-8"
+  },
+  "jti": "synthetic-correlation-id-0001",
+  "iat": 1788100000,
+  "exp": 1788100045
+}

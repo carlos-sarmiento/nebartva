@@ -1,0 +1,9 @@
+{
+  "purpose": "Read the fixed Canary health value",
+  "type": "canary.read",
+  "payload": {
+    "resource": "status"
+  },
+  "scope": "agent",
+  "standing": true
+}

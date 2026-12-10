@@ -1,0 +1,11 @@
+{
+  "purpose": "Read the fixed Canary health value with a bounded pending window",
+  "service": "canary",
+  "type": "canary.read",
+  "payload": {
+    "resource": "status"
+  },
+  "scope": "session",
+  "ttl_seconds": 900,
+  "request_expires_at": "2026-10-01T20:00:00Z"
+}

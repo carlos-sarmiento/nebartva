@@ -1,0 +1,6 @@
+listen_address: "127.0.0.1:8780"
+authority_url: "https://nebartva.example.test"
+service_token: "synthetic-canary-service-token-32-bytes-minimum"
+validation_callback_tokens:
+  - "synthetic-canary-callback-token-32-bytes-minimum"
+timeout: "5s"

@@ -1,0 +1,12 @@
+{
+  "version": "nebartva.request-authorization.v1",
+  "allowed": true,
+  "grant_id": "synthetic-grant",
+  "scope": "agent",
+  "expires_at": null,
+  "correlation_id": "synthetic-correlation-id-0001",
+  "retry": false,
+  "covered_by": "agent",
+  "standing": true,
+  "overridden": false
+}

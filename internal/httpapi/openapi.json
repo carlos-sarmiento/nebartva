@@ -1,0 +1,1559 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nebartva public API",
+    "version": "1",
+    "description": "HTTP API on Nebartva's public origin: the agent and management MCP endpoints, the management MCP's grant callbacks, the operator console and its API behind the auth gateway, the health probe, and this document. The service API used by protected services is on a separate listener and is described here only for GET /v1/agents, which a resource service reads with its own service token, and the /v1/service-identity routes a first-party service uses for its own service identity."
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "getHealthz",
+        "summary": "Health probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Healthy.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "Unavailable.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/openapi.json": {
+      "get": {
+        "operationId": "getWellKnownOpenapiJson",
+        "summary": "This OpenAPI document",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI document.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "operationId": "getRoot",
+        "summary": "Redirect to the operator console",
+        "security": [],
+        "responses": {
+          "303": {
+            "description": "Redirect to /operator/."
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "postMcp",
+        "summary": "Authority MCP endpoint for agents",
+        "description": "JSON-RPC 2.0 MCP endpoint for listing services and requesting grants.",
+        "security": [
+          {
+            "agentSession": []
+          },
+          {
+            "nebartvaAttestation": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid agent identity.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/mcp/manage": {
+      "post": {
+        "operationId": "postMcpManage",
+        "summary": "Management MCP endpoint",
+        "description": "JSON-RPC 2.0 MCP endpoint for Nebartva management tools; calls are authorized by Nebartva grants.",
+        "security": [
+          {
+            "agentSession": []
+          },
+          {
+            "nebartvaAttestation": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "202": {
+            "description": "Notification accepted."
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid agent identity.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/nebartva/validate": {
+      "post": {
+        "operationId": "postWellKnownNebartvaValidate",
+        "summary": "Grant validation callback for the management MCP",
+        "description": "Routed on the public origin to the service listener.",
+        "security": [
+          {
+            "nebartvaCallback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation result.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid validation credential.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/nebartva/revocations": {
+      "post": {
+        "operationId": "postWellKnownNebartvaRevocations",
+        "summary": "Grant revocation push for the management MCP",
+        "description": "Routed on the public origin to the service listener.",
+        "security": [
+          {
+            "nebartvaCallback": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Revocation accepted."
+          },
+          "400": {
+            "description": "Invalid revocation.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid validation credential.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/": {
+      "get": {
+        "operationId": "getOperator",
+        "summary": "Operator console",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page.",
+            "content": {
+              "text/html": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/{path}": {
+      "get": {
+        "operationId": "getOperatorByPath",
+        "summary": "Operator console asset",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset."
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "No such asset."
+          }
+        }
+      }
+    },
+    "/operator/api/snapshot": {
+      "get": {
+        "operationId": "getOperatorApiSnapshot",
+        "summary": "Read pending requests, grants, agents and services, with a CSRF token",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/decisions": {
+      "post": {
+        "operationId": "postOperatorApiDecisions",
+        "summary": "Approve or deny a grant request",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/release-decisions": {
+      "post": {
+        "operationId": "postOperatorApiReleaseDecisions",
+        "summary": "Approve or deny a grant release",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/revocations": {
+      "post": {
+        "operationId": "postOperatorApiRevocations",
+        "summary": "Revoke a grant",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/agent-state": {
+      "post": {
+        "operationId": "postOperatorApiAgentState",
+        "summary": "Enable or disable an agent",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/service-state": {
+      "post": {
+        "operationId": "postOperatorApiServiceState",
+        "summary": "Enable or disable a service",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/authorizations": {
+      "get": {
+        "operationId": "getOperatorApiAuthorizations",
+        "summary": "List authorization decisions",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/requests": {
+      "get": {
+        "operationId": "getOperatorApiRequests",
+        "summary": "List grant requests",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/agent-delete": {
+      "post": {
+        "operationId": "postOperatorApiAgentDelete",
+        "summary": "Delete an agent",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown agent.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/service-delete": {
+      "post": {
+        "operationId": "postOperatorApiServiceDelete",
+        "summary": "Delete a service",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown service.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/service-identity-state": {
+      "post": {
+        "operationId": "postOperatorApiServiceIdentityState",
+        "summary": "Enable or disable a service identity",
+        "description": "Body: id, expected_etag, enabled. Disabling refuses the identity's attestations on the next request; enrollment never re-enables it.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/service-identity-delete": {
+      "post": {
+        "operationId": "postOperatorApiServiceIdentityDelete",
+        "summary": "Delete a service identity",
+        "description": "Body: id, expected_etag. Only a disabled identity with no live grants can be deleted.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown service identity.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "The identity is enabled, holds live grants, or changed since it was read.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/agent-keys": {
+      "get": {
+        "operationId": "getOperatorApiAgentKeys",
+        "summary": "List agent signing keys",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/registrations/agent": {
+      "post": {
+        "operationId": "postOperatorApiRegistrationsAgent",
+        "summary": "Register an agent",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid registration.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/registrations/service": {
+      "post": {
+        "operationId": "postOperatorApiRegistrationsService",
+        "summary": "Register a service",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Rejected.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid registration.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/policy": {
+      "get": {
+        "operationId": "getOperatorApiPolicy",
+        "summary": "Read the operator policy",
+        "description": "Returns the revision and the operator policy: request signers, principal issuers, Ikat approver user IDs, audit-excluded services, the agent-scope rejection switch and request limits, plus whether the configuration holds the request_attestation and Ikat blocks those depend on.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Query parameters are not accepted.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "postOperatorApiPolicy",
+        "summary": "Replace the operator policy",
+        "description": "Takes expected_revision and the whole policy. It is validated as startup validates configuration, including agent and service references, and takes effect at once.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved. The body carries the new revision.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "policy_invalid with the validator's reason, or policy_revision_conflict.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/approval-readers": {
+      "get": {
+        "operationId": "getOperatorApiApprovalReaders",
+        "summary": "List approval feed readers",
+        "description": "Lists every reader with its state, creation and credential-rotation times, and its last feed read since the process started. Credentials and their hashes are never returned.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Query parameters are not accepted.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/approval-readers/create": {
+      "post": {
+        "operationId": "postOperatorApiApprovalReadersCreate",
+        "summary": "Create an approval feed reader",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created. The body carries reader_id and the generated token, which is shown only this once.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid reader ID.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "A reader with this ID already exists.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        },
+        "description": "Creates an enabled reader with an optional description (at most 200 characters on one line) and returns its generated token once."
+      }
+    },
+    "/operator/api/approval-readers/rotate": {
+      "post": {
+        "operationId": "postOperatorApiApprovalReadersRotate",
+        "summary": "Rotate an approval feed reader's credential",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rotated. The previous credential stops working at once; the body carries the new token, shown only this once.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid reader ID.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown reader.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/approval-readers/state": {
+      "post": {
+        "operationId": "postOperatorApiApprovalReadersState",
+        "summary": "Enable or disable an approval feed reader",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid reader ID.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown reader.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/approval-readers/describe": {
+      "post": {
+        "operationId": "postOperatorApiApprovalReadersDescribe",
+        "summary": "Set an approval feed reader's description",
+        "description": "Replaces the reader's description: display text of at most 200 characters on one line. It changes no access.",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid description.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown reader.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/operator/api/approval-readers/delete": {
+      "post": {
+        "operationId": "postOperatorApiApprovalReadersDelete",
+        "summary": "Delete an approval feed reader",
+        "security": [
+          {
+            "operatorSession": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Malformed request or invalid reader ID.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Authentication required.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Not in an allowed group, or CSRF check failed.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Unknown reader.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents": {
+      "get": {
+        "operationId": "getV1Agents",
+        "summary": "List registered agents",
+        "description": "Served on the service listener. Every registered agent as id and enabled, sorted by id, disabled agents included with enabled false. A principal issuer's dotted agent IDs are not registrations and are omitted. Requires the service's registration to set list_agents, so a service that may read grants still cannot enumerate agents. The answer is always Cache-Control: no-store.",
+        "security": [
+          {
+            "serviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The registered agents.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service token.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "The service is not permitted to list agents.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "The authority cannot answer.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/service-identity": {
+      "put": {
+        "operationId": "putV1ServiceIdentity",
+        "summary": "Enroll the calling service's identity",
+        "description": "Served on the service listener. Enrolls service.<service_id> with the ML-DSA-65 public keys in public_keys (unpadded base64url, at most 8), authenticated by the service token alone, with no approval. The key set replaces the previous one; the same keys are a no-op, and any new key revokes the identity's grants and denies its pending requests. An identity an operator disabled stays disabled. The management service cannot enroll. Always Cache-Control: no-store.",
+        "security": [
+          {
+            "serviceToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated, or unchanged.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "201": {
+            "description": "Enrolled for the first time.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid body or key.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service token.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "This service may not enroll an identity (service_not_enrollable).",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "The authority cannot answer.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getV1ServiceIdentity",
+        "summary": "Read the calling service's identity",
+        "description": "Served on the service listener. The caller's own service identity and key IDs. Always Cache-Control: no-store.",
+        "security": [
+          {
+            "serviceToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The service identity.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service token.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "Not enrolled (service_identity_not_enrolled).",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "The authority cannot answer.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/service-identity/grant-requests": {
+      "post": {
+        "operationId": "postV1ServiceIdentityGrantRequests",
+        "summary": "Request a standing grant for the calling service identity",
+        "description": "Served on the service listener. Needs the service token and a Nebartva-Request service identity attestation for audience nebartva over this exact request. Body: purpose, service, type, payload, optional request_expires_at; unknown fields are refused. The grant is always standing and agent-scoped; asking for anything else fails with service_identity_standing_only. Approval happens in the operator console. Always Cache-Control: no-store.",
+        "security": [
+          {
+            "serviceToken": [],
+            "nebartvaAttestation": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {}
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Pending, or an existing pending request or grant.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Invalid body.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service token or attestation.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "The attestation names another service's identity (service_identity_mismatch).",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "422": {
+            "description": "Not a standing agent grant (service_identity_standing_only), or refused by the destination's validation.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "The authority cannot answer.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/v1/service-identity/grant-requests/{request_id}": {
+      "get": {
+        "operationId": "getV1ServiceIdentityGrantRequest",
+        "summary": "Read one of the calling identity's grant requests",
+        "description": "Served on the service listener. Needs the service token and a service identity attestation for audience nebartva. Returns state, and grant_id and grant_active once approved. Another identity's request is not found. Always Cache-Control: no-store.",
+        "security": [
+          {
+            "serviceToken": [],
+            "nebartvaAttestation": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request state.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "401": {
+            "description": "Missing or invalid service token or attestation.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "403": {
+            "description": "The attestation names another service's identity.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "404": {
+            "description": "No such request for this identity.",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "503": {
+            "description": "The authority cannot answer.",
+            "content": {
+              "application/json": {}
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "agentSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Agent-Session",
+        "description": "Agent session assertion."
+      },
+      "nebartvaAttestation": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Nebartva-Request",
+        "description": "Nebartva request attestation; when present it is the only identity source."
+      },
+      "nebartvaCallback": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Management MCP validation callback credential."
+      },
+      "operatorSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Auth-Subject",
+        "description": "Human operator identity set by the auth gateway, in an allowed group; writes also need the CSRF token from /operator/api/snapshot."
+      },
+      "serviceToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Service token of a registered resource service, sent as Authorization: Bearer <token> to the service listener."
+      }
+    }
+  }
+}

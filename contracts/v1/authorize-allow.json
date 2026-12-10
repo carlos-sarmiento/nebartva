@@ -1,0 +1,6 @@
+{
+  "allowed": true,
+  "grant_id": "synthetic-grant",
+  "scope": "agent",
+  "expires_at": null
+}

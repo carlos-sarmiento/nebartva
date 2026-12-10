@@ -1,0 +1,148 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "trust-store",
+  "description": "The pinned Mozilla root set every package trusts for the authority, and ca_file adding to it. The test CA and its key are synthetic.",
+  "defaults": {
+    "roots": {
+      "version": "2026-11-05",
+      "source": "https://curl.se/ca/cacert-2026-11-05.pem",
+      "sha256": "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285",
+      "certificates": 118
+    },
+    "test_ca": "-----BEGIN CERTIFICATE-----\nMIIBlDCCATqgAwIBAgIURrT6Suv/5pVLjBYjBTunVBaWEv4wCgYIKoZIzj0EAwIw\nJzElMCMGA1UEAwwcTmViYXJ0dmEgU3ludGhldGljIFRlc3QgUm9vdDAgFw0yNjAx\nMDEwMDAwMDBaGA8yMTI2MDEwMTAwMDAwMFowJzElMCMGA1UEAwwcTmViYXJ0dmEg\nU3ludGhldGljIFRlc3QgUm9vdDBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABBFQ\nmBQ7WrHuEMQuvuKUVq9p4xjBvG1htXrCcnDYMS4bcgL7FjPUX+nji1Zog44D3Vac\nA+INDAxJeRIJdU5T+TejQjBAMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQD\nAgEGMB0GA1UdDgQWBBSWrbCC1eGFKmgFQrb/7lODPlqbtDAKBggqhkjOPQQDAgNI\nADBFAiBv3dBxnJE9febD0Id2jm2/4Cx2epYGHsx59z5YJ7BDDwIhAILTUmk4DpV2\noL1ywnOgbfpJxkhwc2OVFi0u2/ypFD0W\n-----END CERTIFICATE-----\n",
+    "server_certificate": "-----BEGIN CERTIFICATE-----\nMIIB0zCCAXigAwIBAgIUQM40gyGyvcnBMOSz08r8jHbVRT4wCgYIKoZIzj0EAwIw\nJzElMCMGA1UEAwwcTmViYXJ0dmEgU3ludGhldGljIFRlc3QgUm9vdDAgFw0yNjAx\nMDEwMDAwMDBaGA8yMTI2MDEwMTAwMDAwMFowFDESMBAGA1UEAwwJbG9jYWxob3N0\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENQvellaGMZPuItXew8BE5mLxXeHK\nJV/8JLlHKveT9gyvOiduJqRPLY9LMazfPW770nYy5HCV3/c+dv4FXAq+HaOBkjCB\njzAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB/wQEAwIHgDATBgNVHSUEDDAKBggrBgEF\nBQcDATAaBgNVHREEEzARhwR/AAABgglsb2NhbGhvc3QwHQYDVR0OBBYEFK5pbAS5\n0z6co2xfV18EATmdl7zEMB8GA1UdIwQYMBaAFJatsILV4YUqaAVCtv/uU4M+Wpu0\nMAoGCCqGSM49BAMCA0kAMEYCIQDN0fjnZ2YweWEfVb9LGhQfXDZ4p/4IQbbr3XUN\n1PchUgIhAJ0/pL07af9CHmVRxYdb+Cg6Rdu/FgMqYdzDTAejaLra\n-----END CERTIFICATE-----\n",
+    "server_key": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgEcDvXe3iv8l0/KEU\nItVBLtCNcdgEknaHFDe6qpR3AAShRANCAAQ1C96WVoYxk+4i1d7DwETmYvFd4col\nX/wkuUcq95P2DK86J24mpE8tj0sxrN89bvvSdjLkcJXf9z52/gVcCr4d\n-----END PRIVATE KEY-----\n",
+    "config": {
+      "service_id": "example",
+      "service_token": "synthetic-service-token-000000000000000",
+      "validation_token": "synthetic-validation-token-0000000000000",
+      "timeout": "5s"
+    },
+    "grant_id": "g-1",
+    "authority_response": {
+      "status": 200,
+      "body": {
+        "grant_id": "g-1",
+        "active": true,
+        "expires_at": null,
+        "revoked_at": null
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "bundle",
+      "description": "The package ships exactly the pinned snapshot.",
+      "requires": [
+        "trust_roots"
+      ],
+      "input": {},
+      "expect": {
+        "roots": {
+          "version": "2026-11-05",
+          "sha256": "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285",
+          "certificates": 118
+        }
+      }
+    },
+    {
+      "name": "isrg-root-x1",
+      "description": "Let's Encrypt's RSA root is trusted.",
+      "requires": [
+        "trust_roots"
+      ],
+      "input": {
+        "fingerprint_sha256": "96bcec06264976f37460779acf28c5a7cfe8a3c0aae11a8ffcee05c0bddf08c6"
+      },
+      "expect": {
+        "trusted": true
+      }
+    },
+    {
+      "name": "isrg-root-x2",
+      "description": "Let's Encrypt's ECDSA root, which public HTTPS endpoints commonly chain to, is trusted.",
+      "requires": [
+        "trust_roots"
+      ],
+      "input": {
+        "fingerprint_sha256": "69729b8e15a86efc177a57afb7171dfc64add28c2fca8cf1507e34453ccb1470"
+      },
+      "expect": {
+        "trusted": true
+      }
+    },
+    {
+      "name": "test-ca-not-a-root",
+      "requires": [
+        "trust_roots"
+      ],
+      "input": {
+        "fingerprint_sha256": "256c32ba7941f45c7fc949a73d2464de65071c0535210b2111d13f7cc449c32c"
+      },
+      "expect": {
+        "trusted": false
+      }
+    },
+    {
+      "name": "private-ca-refused",
+      "description": "An authority whose CA is outside the set is refused.",
+      "requires": [
+        "trust_roots",
+        "authority_transport"
+      ],
+      "input": {
+        "connect": {
+          "ca_file": false
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    },
+    {
+      "name": "private-ca-in-ca-file",
+      "description": "ca_file adds the CA to the set.",
+      "requires": [
+        "trust_roots",
+        "authority_transport",
+        "ca_file"
+      ],
+      "input": {
+        "connect": {
+          "ca_file": true
+        }
+      },
+      "expect": {
+        "status": {
+          "grant_id": "g-1",
+          "active": true,
+          "expires_at": null,
+          "revoked_at": null
+        }
+      }
+    },
+    {
+      "name": "system-store-ignored",
+      "description": "The platform store is not consulted: SSL_CERT_FILE naming the test CA trusts nothing.",
+      "requires": [
+        "trust_roots",
+        "authority_transport"
+      ],
+      "input": {
+        "connect": {
+          "ca_file": false,
+          "ssl_cert_file": true
+        }
+      },
+      "expect": {
+        "error": {
+          "status": 503,
+          "category": "authority_unavailable"
+        }
+      }
+    }
+  ]
+}

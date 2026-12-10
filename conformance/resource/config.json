@@ -1,0 +1,1004 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "config",
+  "description": "Load the nebartva configuration block (a decoded YAML mapping).",
+  "cases": [
+    {
+      "name": "defaults",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "explicit-timeout",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "4s"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 4000
+        }
+      }
+    },
+    {
+      "name": "timeout-milliseconds",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "2500ms"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 2500
+        }
+      }
+    },
+    {
+      "name": "timeout-maximum",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "30s"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "timeout-maximum-ms",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "30000ms"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 30000
+        }
+      }
+    },
+    {
+      "name": "timeout-over-maximum",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "31s"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-over-maximum-ms",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "30001ms"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-zero",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "0s"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-minutes-over",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "1m"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-bare-number",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": 5
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-numeric-string",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "5"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "timeout-compound",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout": "1s500ms"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "legacy-timeout-seconds",
+      "description": "The former timeout_seconds key is rejected; unknown keys are errors.",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_seconds": 5
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "unknown-key",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "extra": true
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-path-prefix",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://gateway.example/nebartva",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://gateway.example/nebartva",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "authority-port",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example:8443",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example:8443",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "authority-http",
+      "input": {
+        "nebartva": {
+          "authority_url": "http://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-credentials",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://user:pass@nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-query",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example/?a=1",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-fragment",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example/#x",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-no-host",
+      "input": {
+        "nebartva": {
+          "authority_url": "https:///v1",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "authority-missing",
+      "input": {
+        "nebartva": {
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-id-uppercase",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "Example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-id-dot",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example.mcp",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-id-64",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "service-id-65",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-id-missing",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-token-31",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "ttttttttttttttttttttttttttttttt",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-token-32",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "tttttttttttttttttttttttttttttttt",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "tttttttttttttttttttttttttttttttt",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "validation-token-short",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "short"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "service-token-missing",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "validation-token-missing",
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-with-space",
+      "description": "Tokens are 32 to 4096 visible ASCII characters (0x21-0x7E).",
+      "requires": [
+        "token_charset"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic service token 000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-files",
+      "description": "One trailing LF is removed from a token file.",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token_file": "/run/secrets/service",
+          "validation_token_file": "/run/secrets/validation"
+        },
+        "files": {
+          "/run/secrets/service": "synthetic-service-token-000000000000000\n",
+          "/run/secrets/validation": "synthetic-validation-token-0000000000000"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "token-file-crlf",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/service"
+        },
+        "files": {
+          "/run/secrets/service": "synthetic-service-token-000000000000000\r\n"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "name": "token-file-two-newlines",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/service"
+        },
+        "files": {
+          "/run/secrets/service": "synthetic-service-token-000000000000000\n\n"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-file-leading-space",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/service"
+        },
+        "files": {
+          "/run/secrets/service": " synthetic-service-token-000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-file-empty",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/service"
+        },
+        "files": {
+          "/run/secrets/service": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-file-missing",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/absent"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-inline-and-file",
+      "description": "A token comes from exactly one of the inline key and the _file key.",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "/run/secrets/service"
+        },
+        "files": {
+          "/run/secrets/service": "synthetic-service-token-000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "token-file-relative-path",
+      "requires": [
+        "token_files"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "service_token_file": "secrets/service"
+        },
+        "files": {
+          "secrets/service": "synthetic-service-token-000000000000000"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file",
+      "description": "A PEM bundle of extra root certificates, read once at load and added to the default roots.",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": "-----BEGIN CERTIFICATE-----\nMIIBjjCCATSgAwIBAgIUU+aGvrNMHwfWfRwiHybnlHDAMUwwCgYIKoZIzj0EAwIw\nLDEqMCgGA1UEAwwhU3ludGhldGljIE5lYmFydHZhIENvbmZvcm1hbmNlIENBMCAX\nDTI2MTExMDAyMjU0OFoYDzIxMjYxMDE3MDIyNTQ4WjAsMSowKAYDVQQDDCFTeW50\naGV0aWMgTmViYXJ0dmEgQ29uZm9ybWFuY2UgQ0EwWTATBgcqhkjOPQIBBggqhkjO\nPQMBBwNCAASjgw0P2b29adEXt2GZWChX9+7WzxnlGMcAyqzXyGZF4yPFmOe6FTbZ\nv7SOsv1AXNCOELldcFrYP69G3vB+RM3vozIwMDAdBgNVHQ4EFgQUlgWCmVwXYfD+\n5SfnnzqlMO0qL88wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNIADBFAiEA\np3oAOagktl2ymaO3aJQ7VfmutPmHKYBVswWg+9z1cIgCIFuxqvlK2yQiL8yz9CiD\nluDVF+HShMOOGjNx5q9KziPk\n-----END CERTIFICATE-----\n"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000,
+          "ca_file": "/run/secrets/authority-ca.pem"
+        }
+      }
+    },
+    {
+      "name": "ca-file-two-certificates",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": "-----BEGIN CERTIFICATE-----\nMIIBjjCCATSgAwIBAgIUU+aGvrNMHwfWfRwiHybnlHDAMUwwCgYIKoZIzj0EAwIw\nLDEqMCgGA1UEAwwhU3ludGhldGljIE5lYmFydHZhIENvbmZvcm1hbmNlIENBMCAX\nDTI2MTExMDAyMjU0OFoYDzIxMjYxMDE3MDIyNTQ4WjAsMSowKAYDVQQDDCFTeW50\naGV0aWMgTmViYXJ0dmEgQ29uZm9ybWFuY2UgQ0EwWTATBgcqhkjOPQIBBggqhkjO\nPQMBBwNCAASjgw0P2b29adEXt2GZWChX9+7WzxnlGMcAyqzXyGZF4yPFmOe6FTbZ\nv7SOsv1AXNCOELldcFrYP69G3vB+RM3vozIwMDAdBgNVHQ4EFgQUlgWCmVwXYfD+\n5SfnnzqlMO0qL88wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNIADBFAiEA\np3oAOagktl2ymaO3aJQ7VfmutPmHKYBVswWg+9z1cIgCIFuxqvlK2yQiL8yz9CiD\nluDVF+HShMOOGjNx5q9KziPk\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIBjjCCATSgAwIBAgIUU+aGvrNMHwfWfRwiHybnlHDAMUwwCgYIKoZIzj0EAwIw\nLDEqMCgGA1UEAwwhU3ludGhldGljIE5lYmFydHZhIENvbmZvcm1hbmNlIENBMCAX\nDTI2MTExMDAyMjU0OFoYDzIxMjYxMDE3MDIyNTQ4WjAsMSowKAYDVQQDDCFTeW50\naGV0aWMgTmViYXJ0dmEgQ29uZm9ybWFuY2UgQ0EwWTATBgcqhkjOPQIBBggqhkjO\nPQMBBwNCAASjgw0P2b29adEXt2GZWChX9+7WzxnlGMcAyqzXyGZF4yPFmOe6FTbZ\nv7SOsv1AXNCOELldcFrYP69G3vB+RM3vozIwMDAdBgNVHQ4EFgQUlgWCmVwXYfD+\n5SfnnzqlMO0qL88wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNIADBFAiEA\np3oAOagktl2ymaO3aJQ7VfmutPmHKYBVswWg+9z1cIgCIFuxqvlK2yQiL8yz9CiD\nluDVF+HShMOOGjNx5q9KziPk\n-----END CERTIFICATE-----\n"
+        }
+      },
+      "expect": {
+        "config": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "timeout_ms": 5000,
+          "ca_file": "/run/secrets/authority-ca.pem"
+        }
+      }
+    },
+    {
+      "name": "ca-file-missing",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/absent.pem"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-relative-path",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "secrets/ca.pem"
+        },
+        "files": {
+          "secrets/ca.pem": "-----BEGIN CERTIFICATE-----\nMIIBjjCCATSgAwIBAgIUU+aGvrNMHwfWfRwiHybnlHDAMUwwCgYIKoZIzj0EAwIw\nLDEqMCgGA1UEAwwhU3ludGhldGljIE5lYmFydHZhIENvbmZvcm1hbmNlIENBMCAX\nDTI2MTExMDAyMjU0OFoYDzIxMjYxMDE3MDIyNTQ4WjAsMSowKAYDVQQDDCFTeW50\naGV0aWMgTmViYXJ0dmEgQ29uZm9ybWFuY2UgQ0EwWTATBgcqhkjOPQIBBggqhkjO\nPQMBBwNCAASjgw0P2b29adEXt2GZWChX9+7WzxnlGMcAyqzXyGZF4yPFmOe6FTbZ\nv7SOsv1AXNCOELldcFrYP69G3vB+RM3vozIwMDAdBgNVHQ4EFgQUlgWCmVwXYfD+\n5SfnnzqlMO0qL88wDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNIADBFAiEA\np3oAOagktl2ymaO3aJQ7VfmutPmHKYBVswWg+9z1cIgCIFuxqvlK2yQiL8yz9CiD\nluDVF+HShMOOGjNx5q9KziPk\n-----END CERTIFICATE-----\n"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-empty",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-no-certificate",
+      "description": "A file without a PEM CERTIFICATE block is refused.",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": "not a certificate\n"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-not-string",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": 7
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-empty-path",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": ""
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-not-a-certificate",
+      "description": "Each CERTIFICATE block must hold an X.509 certificate, not just valid base64.",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": "-----BEGIN CERTIFICATE-----\naGVsbG8gd29ybGQ=\n-----END CERTIFICATE-----\n"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    },
+    {
+      "name": "ca-file-empty-sequence",
+      "requires": [
+        "ca_file"
+      ],
+      "input": {
+        "nebartva": {
+          "authority_url": "https://nebartva.example",
+          "service_id": "example",
+          "service_token": "synthetic-service-token-000000000000000",
+          "validation_token": "synthetic-validation-token-0000000000000",
+          "ca_file": "/run/secrets/authority-ca.pem"
+        },
+        "files": {
+          "/run/secrets/authority-ca.pem": "-----BEGIN CERTIFICATE-----\nMAA=\n-----END CERTIFICATE-----\n"
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "config_invalid"
+        }
+      }
+    }
+  ]
+}

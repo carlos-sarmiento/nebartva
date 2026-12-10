@@ -1,0 +1,917 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "validation-response",
+  "description": "Build the wire validation answer from a service policy result, enforcing the authority's acceptance rules.",
+  "cases": [
+    {
+      "name": "accept-minimal",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            }
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.restart",
+          "canonical_payload": {
+            "resource": "example",
+            "container": "web"
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Restart web",
+            "summary": "Restart the web container once."
+          }
+        }
+      }
+    },
+    {
+      "name": "accept-with-options",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "session",
+          "standing": false,
+          "ttl_seconds": 900
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "1 hour",
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.restart",
+          "canonical_payload": {
+            "resource": "example",
+            "container": "web"
+          },
+          "requested_option": {
+            "scope": "session",
+            "standing": false,
+            "ttl_seconds": 900
+          },
+          "approval_options": [
+            {
+              "label": "1 hour",
+              "scope": "session",
+              "standing": false,
+              "ttl_seconds": 3600
+            }
+          ],
+          "display": {
+            "title": "Restart web",
+            "summary": "Restart the web container once."
+          }
+        }
+      }
+    },
+    {
+      "name": "accept-additional-data",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "additional_data": {
+              "risk": 3
+            }
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": true,
+          "canonical_type": "example.restart",
+          "canonical_payload": {
+            "resource": "example",
+            "container": "web"
+          },
+          "additional_data": {
+            "risk": 3
+          },
+          "requested_option": {
+            "scope": "agent",
+            "standing": true
+          },
+          "approval_options": [],
+          "display": {
+            "title": "Restart web",
+            "summary": "Restart the web container once."
+          }
+        }
+      }
+    },
+    {
+      "name": "option-duplicates-requested",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "description": "The authority rejects an option equal to the requested option.",
+      "input": {
+        "requested": {
+          "scope": "session",
+          "standing": false,
+          "ttl_seconds": 900
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "scope": "session",
+                "standing": false,
+                "ttl_seconds": 900,
+                "label": "15 minutes"
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "options-duplicate-each-other",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "1 hour",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 3600
+              },
+              {
+                "label": "60 minutes",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-empty-label",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-label-81",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 3600
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-standing-session",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "description": "Standing access exists only at agent scope.",
+      "input": {
+        "requested": {
+          "scope": "session",
+          "standing": false,
+          "ttl_seconds": 900
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "Standing",
+                "scope": "session",
+                "standing": true
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-standing-with-ttl",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "session",
+          "standing": false,
+          "ttl_seconds": 900
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "S",
+                "scope": "agent",
+                "standing": true,
+                "ttl_seconds": 5
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-ttl-zero",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "0",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 0
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "option-ttl-over-a-year",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "long",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 31536001
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "too-many-options",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "description": "At most 8 approval options (the authority's default maximum_approval_options).",
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            },
+            "approval_options": [
+              {
+                "label": "0",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 60
+              },
+              {
+                "label": "1",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 61
+              },
+              {
+                "label": "2",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 62
+              },
+              {
+                "label": "3",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 63
+              },
+              {
+                "label": "4",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 64
+              },
+              {
+                "label": "5",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 65
+              },
+              {
+                "label": "6",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 66
+              },
+              {
+                "label": "7",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 67
+              },
+              {
+                "label": "8",
+                "scope": "agent",
+                "standing": false,
+                "ttl_seconds": 68
+              }
+            ]
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "title-empty",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "",
+              "summary": "s"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "title-161",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+              "summary": "s"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "summary-1001",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "example.restart",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "t",
+              "summary": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "canonical-type-empty",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "canonical-type-129",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "accept": {
+            "canonical_type": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "canonical_payload": {
+              "resource": "example",
+              "container": "web"
+            },
+            "display": {
+              "title": "Restart web",
+              "summary": "Restart the web container once."
+            }
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "reject-plain",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {}
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false
+        }
+      }
+    },
+    {
+      "name": "reject-scope-unsupported",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "scope_unsupported"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "scope_unsupported"
+        }
+      }
+    },
+    {
+      "name": "reject-standing-unsupported",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "standing_unsupported"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "standing_unsupported"
+        }
+      }
+    },
+    {
+      "name": "reject-request-invalid",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "request_invalid"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "request_invalid"
+        }
+      }
+    },
+    {
+      "name": "reject-capability-invalid",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "capability_invalid"
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "capability_invalid"
+        }
+      }
+    },
+    {
+      "name": "reject-ttl-out-of-range",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "ttl_out_of_range",
+            "max_ttl_seconds": 86400
+          }
+        }
+      },
+      "expect": {
+        "response": {
+          "valid": false,
+          "rejection_code": "ttl_out_of_range",
+          "max_ttl_seconds": 86400
+        }
+      }
+    },
+    {
+      "name": "reject-ttl-without-max",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "ttl_out_of_range"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "reject-max-ttl-on-other-code",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "scope_unsupported",
+            "max_ttl_seconds": 60
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    },
+    {
+      "name": "reject-unknown-code",
+      "requires": [
+        "validation_response_builder"
+      ],
+      "input": {
+        "requested": {
+          "scope": "agent",
+          "standing": true
+        },
+        "result": {
+          "reject": {
+            "code": "not_allowed"
+          }
+        }
+      },
+      "expect": {
+        "error": {
+          "category": "validation_response_invalid"
+        }
+      }
+    }
+  ]
+}

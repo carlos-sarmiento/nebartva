@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nebartva.example/contracts/file-transfers/file-services.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "services",
+    "unavailable"
+  ],
+  "properties": {
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "server",
+          "service_id",
+          "origin",
+          "access",
+          "capabilities"
+        ],
+        "properties": {
+          "server": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+          },
+          "service_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+          },
+          "origin": {
+            "$ref": "common.schema.json#/$defs/origin"
+          },
+          "access": {
+            "enum": [
+              "read",
+              "read_write"
+            ]
+          },
+          "capabilities": {
+            "$ref": "capability.schema.json#/$defs/resource"
+          }
+        }
+      }
+    },
+    "unavailable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]+$"
+      },
+      "uniqueItems": true
+    }
+  },
+  "$comment": "Runtime validators require services and unavailable sorted by alias, unique aliases and no overlap; names must be caller-assigned enabled registrations."
+}

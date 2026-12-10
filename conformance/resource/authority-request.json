@@ -1,0 +1,1739 @@
+{
+  "suite": "nebartva.resource-conformance.v1",
+  "kind": "authority-request",
+  "description": "The exact request sent to the authority for a received request.",
+  "defaults": {
+    "config": {
+      "authority_url": "https://nebartva.example",
+      "service_id": "example",
+      "service_token": "synthetic-service-token-000000000000000",
+      "validation_token": "synthetic-validation-token-0000000000000",
+      "timeout": "5s"
+    },
+    "now": 1788100000
+  },
+  "cases": [
+    {
+      "name": "authorize-default-capability",
+      "description": "Default capability <service_id>.access with payload {resource: <service_id>}, asked by session.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "authorize-idempotency-key",
+      "description": "The idempotency key also becomes operation.operation_id.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/v1/orders",
+          "path": "/v1/orders",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ],
+            [
+              "idempotency-key",
+              "order-7f3a"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"sku\":\"a\"}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/v1/orders",
+              "headers": {
+                "content-type": "application/json",
+                "idempotency-key": "order-7f3a"
+              },
+              "body_sha256": "T_de1RTDo86xSDueFTw0vpKafMf94AihZ2HKwdixyjM",
+              "idempotency_key": "order-7f3a"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {
+              "operation_id": "order-7f3a"
+            },
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "authenticate-discovery",
+      "description": "Discovery sends no capability and no operation.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authenticate",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "authority-url-trailing-slash",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "config": {
+          "authority_url": "https://nebartva.example/"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "authority-url-path-prefix",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "config": {
+          "authority_url": "https://gateway.example/nebartva"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://gateway.example/nebartva/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "capability-override",
+      "description": "A route-selected capability replaces the default; the SDK always asks by session.",
+      "requires": [
+        "capability_override"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "example.restart",
+            "payload": {
+              "resource": "example",
+              "container": "web"
+            }
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.restart",
+              "payload": {
+                "resource": "example",
+                "container": "web"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "capability-override-skips-discovery",
+      "description": "An explicit capability is always authorized, even for a body that looks like discovery.",
+      "requires": [
+        "capability_override"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "example.write",
+            "payload": {
+              "resource": "example"
+            }
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "capability": {
+              "type": "example.write",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "request-channel-opt-in",
+      "requires": [
+        "request_channel"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "include_request_channel": true
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true,
+            "include_request_channel": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "coverage-opt-in",
+      "requires": [
+        "coverage_detail"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "response_detail": "coverage"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true,
+            "response_detail": "coverage"
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "target-subset-opt-in",
+      "requires": [
+        "capability_override"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "example.servers",
+            "payload": {
+              "servers": [
+                "gostore"
+              ]
+            },
+            "allow_target_subset": true
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.servers",
+              "payload": {
+                "servers": [
+                  "gostore"
+                ]
+              },
+              "scope": "session",
+              "allow_target_subset": true
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "session-id-opt-in",
+      "requires": [
+        "session_id"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "include_session_id": true
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true,
+            "include_session_id": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "session-id-opt-in-discovery",
+      "description": "Discovery asks for the session ID on /v1/request-authenticate too.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint",
+              "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
+            }
+          }
+        },
+        "options": {
+          "include_session_id": true
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authenticate",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "include_principal": true,
+            "include_session_id": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "session_id"
+      ]
+    },
+    {
+      "name": "principal-on-denial-opt-in",
+      "requires": [
+        "principal_on_denial"
+      ],
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "options": {
+          "include_principal_on_denial": true
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true,
+            "include_principal_on_denial": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    },
+    {
+      "name": "digest-never-discovery",
+      "description": "A precomputed digest is never classified as discovery, even when the body it names would be.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "body_digest_override"
+      ]
+    },
+    {
+      "name": "empty-digest-get-never-discovery",
+      "description": "A GET stream with a precomputed empty-body digest is still authorized, even with get_is_discovery.",
+      "input": {
+        "request": {
+          "method": "GET",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ]
+          ],
+          "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "discovery_options": {
+            "get_is_discovery": true
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "GET",
+              "path_query": "/mcp",
+              "headers": {},
+              "body_sha256": "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "body_digest_override",
+        "discovery_options"
+      ]
+    },
+    {
+      "name": "default-capability-override",
+      "description": "An authorizer-level default capability replaces <service_id>.access when a call names none.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "authorizer": {
+          "default_capability": {
+            "type": "example.read",
+            "payload": {
+              "scope": "read"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.read",
+              "payload": {
+                "scope": "read"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "default_capability"
+      ]
+    },
+    {
+      "name": "default-capability-keeps-discovery",
+      "description": "Unlike a per-call capability, the authorizer default does not disable discovery.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100030,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "authorizer": {
+          "default_capability": {
+            "type": "example.read",
+            "payload": {
+              "scope": "read"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authenticate",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "default_capability"
+      ]
+    },
+    {
+      "name": "capability-type-empty",
+      "description": "A capability type is 1 to 128 bytes; anything else is a usage error and the authority is not called.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "",
+            "payload": {}
+          }
+        }
+      },
+      "expect": {
+        "usage_error": true
+      },
+      "requires": [
+        "capability_override"
+      ]
+    },
+    {
+      "name": "capability-type-129",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "payload": {}
+          }
+        }
+      },
+      "expect": {
+        "usage_error": true
+      },
+      "requires": [
+        "capability_override"
+      ]
+    },
+    {
+      "name": "capability-type-128",
+      "description": "Default capability <service_id>.access with payload {resource: <service_id>}, asked by session.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "capability": {
+            "type": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+            "payload": {}
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+              "payload": {},
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "capability_override"
+      ]
+    },
+    {
+      "name": "default-capability-invalid",
+      "description": "An invalid authorizer default capability is a usage error when the authorizer is built.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "authorizer": {
+          "default_capability": {
+            "type": "",
+            "payload": {}
+          }
+        }
+      },
+      "expect": {
+        "usage_error": true
+      },
+      "requires": [
+        "default_capability"
+      ]
+    },
+    {
+      "name": "explicit-attestation-sent",
+      "description": "Default capability <service_id>.access with payload {resource: <service_id>}, asked by session.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/mcp",
+          "path": "/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"read\",\"arguments\":{}}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "allowed": true,
+            "grant_id": "synthetic-grant",
+            "scope": "agent",
+            "expires_at": null,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        },
+        "options": {
+          "attestation": "explicit.request.attestation"
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authorize",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authorization.v1",
+            "request_attestation": "explicit.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/mcp",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "Qj2_pgEz9jRTGaTFV0wl9zQsrmzHFDoZ9hGrQnr7dow"
+            },
+            "capability": {
+              "type": "example.access",
+              "payload": {
+                "resource": "example"
+              },
+              "scope": "session"
+            },
+            "operation": {},
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      },
+      "requires": [
+        "explicit_attestation"
+      ]
+    },
+    {
+      "name": "mounted-discovery-observes-the-received-target",
+      "description": "Discovery under a mount prefix asks for authentication and binds the full received path and raw query.",
+      "input": {
+        "request": {
+          "method": "POST",
+          "target": "/ops/mcp?a=1&b=%2B",
+          "path": "/ops/mcp",
+          "headers": [
+            [
+              "nebartva-request",
+              "synthetic.request.attestation"
+            ],
+            [
+              "content-type",
+              "application/json"
+            ]
+          ],
+          "mount_prefix": "/ops",
+          "body": {
+            "utf8": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}"
+          }
+        },
+        "authority_response": {
+          "status": 200,
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "authenticated": true,
+            "agent_id": "fossil",
+            "expires_at": 1788100300,
+            "retry": false,
+            "principal": {
+              "agent_id": "fossil",
+              "runtime_id": "agent-host",
+              "session_fingerprint": "synthetic-session-fingerprint"
+            }
+          }
+        }
+      },
+      "expect": {
+        "authority_request": {
+          "method": "POST",
+          "url": "https://nebartva.example/v1/request-authenticate",
+          "headers": {
+            "authorization": "Bearer synthetic-service-token-000000000000000",
+            "content-type": "application/json"
+          },
+          "body": {
+            "version": "nebartva.request-authentication.v1",
+            "request_attestation": "synthetic.request.attestation",
+            "observed_request": {
+              "method": "POST",
+              "path_query": "/ops/mcp?a=1&b=%2B",
+              "headers": {
+                "content-type": "application/json"
+              },
+              "body_sha256": "thStcwh-eavQ8iQgsTXPuFSxMK4xQhxR_QPNuQPzc2I"
+            },
+            "include_principal": true
+          }
+        },
+        "result": {
+          "agent_id": "fossil"
+        }
+      }
+    }
+  ]
+}
