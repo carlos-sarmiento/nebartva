@@ -25,7 +25,8 @@ const (
 	defaultTimeoutSeconds       = 60
 	defaultMaximumResponseBytes = 256 * 1024 * 1024
 	maximumLineBytes            = 64 * 1024 * 1024
-	maximumTokenBytes           = 4096
+	// maximumTokenBytes fits a legacy V1 token signed with ML-DSA-65.
+	maximumTokenBytes = 8192
 )
 
 type proxyConfig struct {
@@ -39,11 +40,14 @@ type proxyConfig struct {
 }
 
 type proxy struct {
-	config      proxyConfig
-	tokenFile   string
-	approval    string
-	http        *http.Client
-	attestation requestAttester
+	config    proxyConfig
+	tokenFile string
+	approval  string
+	// approvalFile, when set, is reread for every request instead of
+	// approval, so a helper such as nebartva-agent can rotate the proof.
+	approvalFile string
+	http         *http.Client
+	attestation  requestAttester
 }
 
 type requestAttester interface {
@@ -64,7 +68,7 @@ func run() error {
 		return errors.New("configuration rejected")
 	}
 	tokenFile := ""
-	approval := ""
+	approval, approvalFile := "", ""
 	var attestationClient *nebartvaclient.Client
 	switch configValue.IdentityMode {
 	case "legacy-v1":
@@ -73,22 +77,31 @@ func run() error {
 			return errors.New("agent identity file path required")
 		}
 	case "request-attestation":
-		assertion := strings.TrimSpace(os.Getenv(nebartvaclient.AssertionEnv))
-		if assertion == "" || len(assertion) > requestattestation.MaximumCompactBytes {
+		assertion, assertionFile, err := assertionSource(nebartvaclient.AssertionEnv)
+		if err != nil {
 			return errors.New("signed session assertion required")
 		}
 		attestationClient = nebartvaclient.FromEnvironment()
+		if assertionFile != "" {
+			attestationClient.Assertion = func() string {
+				value, _ := readAssertion(assertionFile)
+				return value
+			}
+		} else {
+			attestationClient.Assertion = func() string { return assertion }
+		}
 	default:
 		return errors.New("identity mode rejected")
 	}
 	if configValue.UpstreamKind == "authority" {
-		approval = strings.TrimSpace(os.Getenv(requestattestation.ApprovalProofEnv))
-		if approval == "" || len(approval) > requestattestation.MaximumCompactBytes {
+		var err error
+		approval, approvalFile, err = assertionSource(requestattestation.ApprovalProofEnv)
+		if err != nil {
 			return errors.New("signed approval assertion required")
 		}
 	}
 	proxy := &proxy{
-		config: configValue, tokenFile: tokenFile, approval: approval,
+		config: configValue, tokenFile: tokenFile, approval: approval, approvalFile: approvalFile,
 		http:        &http.Client{Timeout: time.Duration(configValue.TimeoutSeconds) * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }},
 		attestation: attestationClient,
 	}
@@ -131,7 +144,13 @@ func (p *proxy) forward(ctx context.Context, message []byte) (result []byte) {
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json, text/event-stream")
 	if p.config.UpstreamKind == "authority" {
-		request.Header.Set(requestattestation.ApprovalProofHeader, p.approval)
+		approval := p.approval
+		if p.approvalFile != "" {
+			if approval, err = readAssertion(p.approvalFile); err != nil {
+				return rpcFailure(requestID, "approval_assertion_invalid")
+			}
+		}
+		request.Header.Set(requestattestation.ApprovalProofHeader, approval)
 	}
 	if p.config.IdentityMode == "legacy-v1" {
 		identityToken, err := readToken(p.tokenFile)
@@ -268,6 +287,35 @@ func loopback(host string) bool {
 
 func readToken(path string) (string, error) {
 	return securefile.ReadCredential(path, maximumTokenBytes)
+}
+
+// assertionFileSuffix names the file variant of an assertion variable. The
+// file is reread for every request, because assertions live at most ten
+// minutes while the proxy runs for the whole agent session.
+const assertionFileSuffix = "_FILE"
+
+// assertionSource reads exactly one of NAME (the assertion itself, fixed for
+// the process) or NAME_FILE (a protected file reread per request). The file
+// must be readable at startup so a bad path fails fast.
+func assertionSource(name string) (value, path string, err error) {
+	value = strings.TrimSpace(os.Getenv(name))
+	path = strings.TrimSpace(os.Getenv(name + assertionFileSuffix))
+	switch {
+	case value != "" && path != "":
+		return "", "", errors.New("assertion configured twice")
+	case path != "":
+		if _, err := readAssertion(path); err != nil {
+			return "", "", err
+		}
+		return "", path, nil
+	case value == "" || len(value) > requestattestation.MaximumCompactBytes:
+		return "", "", errors.New("assertion required")
+	}
+	return value, "", nil
+}
+
+func readAssertion(path string) (string, error) {
+	return securefile.ReadCredential(path, requestattestation.MaximumCompactBytes)
 }
 
 func extractID(message []byte) json.RawMessage {

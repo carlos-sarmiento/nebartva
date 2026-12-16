@@ -4,7 +4,11 @@ import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { VStack } from "@astryxdesign/core/Layout";
 import { Section } from "@astryxdesign/core/Section";
-import { pixel, useTableRowExpansion } from "@astryxdesign/core/Table";
+import {
+  pixel,
+  proportional,
+  useTableRowExpansion,
+} from "@astryxdesign/core/Table";
 import type { TableColumn } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import type { Request, ReleaseRequest } from "../types";
@@ -90,14 +94,14 @@ export function Inbox({
     {
       key: "agent",
       header: "Agent",
-      width: pixel(140),
+      width: pixel(110),
       sortable: true,
       renderCell: (row) => <Identity id={row.item.agent_id} />,
     },
     {
       key: "service",
       header: "Service",
-      width: pixel(130),
+      width: pixel(120),
       sortable: true,
       renderCell: (row) => (
         <Stacked
@@ -109,7 +113,7 @@ export function Inbox({
     {
       key: "capability",
       header: "Capability",
-      width: pixel(180),
+      width: proportional(1, { minWidth: 135 }),
       sortable: true,
       renderCell: (row) => (
         <Stacked
@@ -144,10 +148,12 @@ export function Inbox({
       key: "purpose",
       header: "Purpose",
       sortable: true,
-      width: pixel(110),
+      width: proportional(1.5, { minWidth: 135 }),
       renderCell: (row) =>
         row.kind === "access" ? (
-          <Text maxLines={1}>{row.item.purpose || "No purpose supplied."}</Text>
+          <Text maxLines={4} wordBreak="break-word">
+            {row.item.purpose || "No purpose supplied."}
+          </Text>
         ) : (
           <Text type="supporting" maxLines={1}>
             Revokes the grant if approved

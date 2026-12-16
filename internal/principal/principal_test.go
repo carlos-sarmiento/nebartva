@@ -1,6 +1,7 @@
 package principal
 
 import (
+	"crypto"
 	"crypto/ed25519"
 	"strings"
 	"testing"
@@ -8,7 +9,7 @@ import (
 
 func TestMatchResolvesOnlyTheOwningIssuer(t *testing.T) {
 	key := make(ed25519.PublicKey, ed25519.PublicKeySize)
-	issuers := Issuers{{ID: "ilekun", Enabled: true, Prefix: "ilekun.", RuntimeID: "ilekun", Keys: []ed25519.PublicKey{key}}, {ID: "off", Enabled: false, Prefix: "off.", RuntimeID: "off", Keys: []ed25519.PublicKey{key}}}
+	issuers := Issuers{{ID: "ilekun", Enabled: true, Prefix: "ilekun.", RuntimeID: "ilekun", Keys: []crypto.PublicKey{key}}, {ID: "off", Enabled: false, Prefix: "off.", RuntimeID: "off", Keys: []crypto.PublicKey{key}}}
 	for agentID, want := range map[string][2]bool{
 		"ilekun.claude":                     {true, true},
 		"ilekun." + strings.Repeat("a", 64): {true, true},

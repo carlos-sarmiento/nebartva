@@ -152,19 +152,19 @@ export function History({
     {
       key: "created_at",
       header: "Checked",
-      width: pixel(190),
+      width: pixel(130),
       renderCell: (e) => <When value={e.created_at} />,
     },
     {
       key: "agent_id",
       header: "Agent",
-      width: proportional(1),
+      width: pixel(110),
       renderCell: (e) => <Identity id={e.agent_id} />,
     },
     {
       key: "service_id",
       header: "Service",
-      width: proportional(1),
+      width: pixel(180),
       renderCell: (e) => (
         <Stacked primary={serviceName(e.service_id)} secondary={e.service_id} />
       ),
@@ -184,7 +184,7 @@ export function History({
     {
       key: "reason",
       header: "Reason / reference",
-      width: proportional(1.5),
+      width: proportional(1, { minWidth: 200 }),
       renderCell: (e) => (
         <VStack gap={2}>
           <Text>

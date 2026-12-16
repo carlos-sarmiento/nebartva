@@ -1,6 +1,6 @@
 {
   "name": "@oripoto/nebartva-file-transfers",
-  "version": "2026.11.11-1",
+  "version": "2026.12.11",
   "description": "Nebartva MCP file-transfer contract primitives",
   "type": "module",
   "engines": {

@@ -59,6 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t nebartva:ci .
+      - run: docker build -f examples/quickstart/Dockerfile -t nebartva-quickstart:ci .
 
   rust:
     name: Rust ${{ matrix.crate }}

@@ -1,11 +1,20 @@
 # nebartvamint
 
-Package `nebartvamint` mints the compact Ed25519 JWS tokens that Nebartva
-verifies for principal issuers, request signers, and relays. It uses only the
-Go standard library, so a caller such as Ilekun can import it or copy it.
+Package `nebartvamint` mints the compact JWS tokens that Nebartva verifies
+for principal issuers, request signers, and relays. It uses only the Go
+standard library, so a caller such as Ilekun can import it or copy it.
 
-`testdata/vectors.json` holds fixed test vectors: seeds, public keys, key IDs,
-the exact signed claims, and the resulting tokens. Nebartva's
+Mint with an ML-DSA-65 key (FIPS 204, `*mldsa.PrivateKey` from `crypto/mldsa`;
+`GenerateKey` makes one). `PublicKey` returns the value to register in
+Nebartva's `public_keys`. The minting functions still accept an Ed25519 key,
+but Ed25519 is deprecated: Ed25519 is accepted only until existing runtimes migrate; it will be removed.
+
+`testdata/vectors-mldsa65.json` holds fixed test vectors: 32-byte seeds
+(`mldsa.NewPrivateKey`), public keys, key IDs, the exact signed claims, and
+the resulting tokens. ML-DSA-65 signatures are randomized, so re-minting a
+vector gives the same header and payload with a different, equally valid
+signature. `testdata/vectors.json` is the deprecated Ed25519 set, kept only
+until Ed25519 support is removed. Nebartva's
 `internal/authority` tests verify every vector with the real verifiers, so a
 token minted here is a token Nebartva accepts. The vector keys are synthetic.
 Never use them outside tests.
@@ -13,7 +22,9 @@ Never use them outside tests.
 ## Encoding rules
 
 Every token is `base64url(header) "." base64url(payload) "." base64url(sig)`,
-unpadded. The signature is Ed25519 over the first two segments as ASCII.
+unpadded. The signature is ML-DSA-65 (pure, empty context, 3309 bytes) over
+the first two segments as ASCII. A public key is the raw 1952-byte ML-DSA-65
+key, written as unpadded base64url (2603 characters).
 
 The payload is exactly what Go's `encoding/json` produces for the claim
 struct:
@@ -29,10 +40,14 @@ JSON that Nebartva uses for capability payloads. Mint through this package's
 types and do not build the JSON by hand.
 
 Every typed token has the protected header
-`{"alg":"EdDSA","kid":"<kid>","typ":"<typ>"}` in that order. `kid` is
-`sha256:` followed by the unpadded base64url SHA-256 of the signing key's DER
-SubjectPublicKeyInfo. Use `KeyID` to compute it. The legacy Agent-Session
-token instead has the fixed header `{"alg":"EdDSA"}`.
+`{"alg":"ML-DSA-65","kid":"<kid>","typ":"<typ>"}` in that order. `kid` is
+`sha256:` followed by the unpadded base64url SHA-256 of the raw ML-DSA-65
+public key. Use `KeyID` to compute it. The legacy Agent-Session token
+instead has the fixed header `{"alg":"ML-DSA-65"}`.
+
+Nebartva picks the verifier from the registered key's type, and the header
+`alg` must name that type. A deprecated Ed25519 key signs with `alg`
+`EdDSA`, and its `kid` is the SHA-256 of its DER SubjectPublicKeyInfo.
 
 ## Agent IDs
 
@@ -83,16 +98,18 @@ The fields are those of the local session, in the same order, with
 `version` set to `nebartva.approval-session.v1` and `aud` set to
 `nebartva-authority`. One optional field follows them:
 
-| Field              | Value                                                               |
-| ------------------ | ------------------------------------------------------------------- |
-| `approval_channel` | `{"adapter":"operator","target":"ui"}` (`OperatorChannel`) or Ikat. |
+| Field              | Value                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| `approval_channel` | `{"adapter":"operator","target":"ui"}` (`OperatorChannel`), a webhook (`WebhookChannel`), or Ikat. |
 
 Grant requests require `approval_channel`. The operator channel sends the
-approval to the Nebartva operator UI only.
+approval to the Nebartva operator UI only. `WebhookChannel(id)` names a
+webhook configured on the authority; it also notifies that webhook, and the
+approval is still decided in the operator UI.
 
 ### Legacy Agent-Session
 
-Mint it with `AgentSession`. The header is `{"alg":"EdDSA"}`. The token is sent
+Mint it with `AgentSession`. The header is `{"alg":"ML-DSA-65"}`. The token is sent
 in `Agent-Session` to `list_services`, `grant_status`, `release_grant`, request
 status, and grant release. It has no `kid`, so Nebartva tries every key of the
 issuer.

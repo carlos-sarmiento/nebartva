@@ -55,6 +55,12 @@ channels:
     bot_token: "synthetic-ikat-token-32-bytes-minimum-value"
     approver_user_ids:
       - "synthetic-approver"
+  # Signed approval notifications; decisions stay in the operator UI.
+  webhooks:
+    - id: "pager"
+      url: "https://hooks.example.test/nebartva"
+      signing_secret: "synthetic-webhook-signing-secret-32-bytes-min"
+      operator_url: "https://nebartva.example.test/operator"
 # Legacy one-time import. Runtime agent registrations are database-owned.
 agents:
   - id: "fossil"

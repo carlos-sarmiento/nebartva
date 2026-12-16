@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"crypto"
 	"crypto/ed25519"
 	"encoding/base64"
 	"errors"
@@ -27,7 +28,7 @@ func TestVerifyExactThreeFieldToken(t *testing.T) {
 		t.Fatal(err)
 	}
 	verifier := Verifier{
-		Registry:       registry{"fossil": {Enabled: true, Keys: []ed25519.PublicKey{public}}},
+		Registry:       registry{"fossil": {Enabled: true, Keys: []crypto.PublicKey{public}}},
 		FingerprintKey: []byte(strings.Repeat("k", 32)),
 		MaxAge:         time.Hour,
 		FutureSkew:     30 * time.Second,
@@ -53,11 +54,11 @@ func TestVerifyRejectsOldAndDisabledTokens(t *testing.T) {
 	public, private, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0)
 	token, _ := Sign(private, Claims{AgentID: "fossil", SessionID: "session-a", IssuedAt: now.Add(-time.Hour - time.Second).Unix()})
-	verifier := Verifier{Registry: registry{"fossil": {Enabled: true, Keys: []ed25519.PublicKey{public}}}, FingerprintKey: []byte(strings.Repeat("k", 32)), MaxAge: time.Hour, FutureSkew: 30 * time.Second, Now: func() time.Time { return now }}
+	verifier := Verifier{Registry: registry{"fossil": {Enabled: true, Keys: []crypto.PublicKey{public}}}, FingerprintKey: []byte(strings.Repeat("k", 32)), MaxAge: time.Hour, FutureSkew: 30 * time.Second, Now: func() time.Time { return now }}
 	if _, err := verifier.Verify(token); !errors.Is(err, ErrTooOld) {
 		t.Fatalf("old token error = %v", err)
 	}
-	verifier.Registry = registry{"fossil": {Enabled: false, Keys: []ed25519.PublicKey{public}}}
+	verifier.Registry = registry{"fossil": {Enabled: false, Keys: []crypto.PublicKey{public}}}
 	token, _ = Sign(private, Claims{AgentID: "fossil", SessionID: "session-a", IssuedAt: now.Unix()})
 	if _, err := verifier.Verify(token); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("disabled token error = %v", err)
@@ -66,7 +67,7 @@ func TestVerifyRejectsOldAndDisabledTokens(t *testing.T) {
 
 func FuzzVerifyNeverPanics(f *testing.F) {
 	public, _, _ := ed25519.GenerateKey(nil)
-	verifier := Verifier{Registry: registry{"fossil": {Enabled: true, Keys: []ed25519.PublicKey{public}}}, FingerprintKey: []byte(strings.Repeat("k", 32)), MaxAge: time.Hour, FutureSkew: 30 * time.Second}
+	verifier := Verifier{Registry: registry{"fossil": {Enabled: true, Keys: []crypto.PublicKey{public}}}, FingerprintKey: []byte(strings.Repeat("k", 32)), MaxAge: time.Hour, FutureSkew: 30 * time.Second}
 	f.Add("not-a-token")
 	f.Fuzz(func(t *testing.T, token string) {
 		_, _ = verifier.Verify(token)

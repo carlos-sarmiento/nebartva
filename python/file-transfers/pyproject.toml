@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nebartva-file-transfers"
-version = "2026.11.11.1"
+version = "2026.12.11"
 description = "Nebartva MCP file-transfer contract primitives"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ license = "AGPL-3.0-or-later"
 dependencies = []
 
 [project.optional-dependencies]
-adapters = ["mcp==2.0.0", "fastapi==0.161.1", "anyio==4.15.1", "jsonschema==4.26.0"]
+adapters = ["mcp==2.2.0", "fastapi==0.161.1", "anyio==4.15.1", "jsonschema==4.26.0"]
 validation = ["httpx==0.28.1", "jsonschema==4.26.0"]
 
 [tool.setuptools.packages.find]

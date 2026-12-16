@@ -1,0 +1,15 @@
+#!/bin/sh
+# qs-mcp TARGET JSON: send one MCP JSON-RPC message through nebartva-mcp-proxy.
+#   canary     Canary, signed by the request signer (request attestation)
+#   authority  the authority's own MCP, with the agent session token
+set -eu
+[ "$#" -eq 2 ] || { echo "usage: qs-mcp canary|authority JSON" >&2; exit 2; }
+case "$1" in
+  canary)
+    printf '%s\n' "$2" | nebartva-mcp-proxy https://canary.quickstart.test:8443/mcp \
+      --upstream-kind resource --identity-mode request-attestation --service-id canary ;;
+  authority)
+    printf '%s\n' "$2" | nebartva-mcp-proxy https://nebartva.quickstart.test:8443/mcp \
+      --upstream-kind authority --identity-mode legacy-v1 ;;
+  *) echo "usage: qs-mcp canary|authority JSON" >&2; exit 2 ;;
+esac

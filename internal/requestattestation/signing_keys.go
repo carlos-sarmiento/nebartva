@@ -1,8 +1,10 @@
 package requestattestation
 
 import (
-	"crypto/ed25519"
+	"crypto"
 	"time"
+
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 // SigningKeys is public verification material, resolved from the live identity
@@ -27,9 +29,9 @@ type SigningKeysProof struct {
 	ExpiresAt int64  `json:"exp"`
 }
 
-func SignSigningKeysProof(key ed25519.PrivateKey, signerID, audience, pathQuery string, now time.Time) (string, error) {
+func SignSigningKeysProof(key crypto.Signer, signerID, audience, pathQuery string, now time.Time) (string, error) {
 	claims := SigningKeysProof{SignerID: signerID, Audience: audience, Method: "GET", PathQuery: pathQuery, IssuedAt: now.Unix(), ExpiresAt: now.Add(30 * time.Second).Unix()}
-	return sign(key, KeyID(key.Public().(ed25519.PublicKey)), signingKeysProofType, claims)
+	return sign(key, signingkey.SignerKeyID(key), signingKeysProofType, claims)
 }
 
 // VerifySigningKeysProof grants only a bounded read of this exact key URL.
@@ -41,8 +43,8 @@ func VerifySigningKeysProof(token string, registry SignerRegistry, audience, pat
 		return ErrInvalid
 	}
 	signer, found := registry.LookupRequestSigner(claims.SignerID)
-	key := signer.Keys[header.KeyID]
-	if !found || !signer.Enabled || len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, input, signature) {
+	key, keyFound := signer.Keys[header.KeyID]
+	if !found || !signer.Enabled || !keyFound || !signingkey.Verify(key, header.Algorithm, input, signature) {
 		return ErrInvalid
 	}
 	return nil

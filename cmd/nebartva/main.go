@@ -54,6 +54,13 @@ func run(logger *slog.Logger) error {
 		}
 		adapters = append(adapters, ikat)
 	}
+	if len(cfg.Channels.Webhooks) > 0 {
+		webhook, err := channel.NewWebhook(cfg.Channels.Webhooks, cfg.Server.Origin())
+		if err != nil {
+			return errors.New("webhook adapter configuration rejected")
+		}
+		adapters = append(adapters, webhook)
+	}
 	grantAuthority := authority.New(cfg, persistent, adapters...)
 	api, err := httpapi.New(cfg, grantAuthority)
 	if err != nil {

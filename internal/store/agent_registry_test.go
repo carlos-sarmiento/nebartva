@@ -1,12 +1,14 @@
 package store
 
 import (
+	"crypto"
 	"encoding/base64"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/carlos-sarmiento/nebartva/internal/config"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
@@ -51,7 +53,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 		t.Fatal(err)
 	}
 	enabled, keys, found := s.LookupAgentKeys("fossil")
-	if !found || enabled || len(keys) != 1 || base64.RawURLEncoding.EncodeToString(keys[0]) != oldKey {
+	if !found || enabled || len(keys) != 1 || encodedKey(keys[0]) != oldKey {
 		t.Fatal("restart lost keys or disabled state")
 	}
 	issued, found := s.LookupAgent("ilekun.existing")
@@ -71,7 +73,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, keys, _ = s.LookupAgentKeys("fossil")
-	if len(keys) != 1 || base64.RawURLEncoding.EncodeToString(keys[0]) != newKey {
+	if len(keys) != 1 || encodedKey(keys[0]) != newKey {
 		t.Fatal("YAML undid database rotation")
 	}
 	if _, found := s.LookupAgent("obsolete"); found {
@@ -136,4 +138,9 @@ func TestAgentImportRollsBackOnInvalidDatabaseReferences(t *testing.T) {
 	if err := s.Bootstrap(t.Context(), cfg, time.Now()); err == nil || !strings.Contains(err.Error(), "uses principal issuer") {
 		t.Fatalf("database prefix collision accepted: %v", err)
 	}
+}
+
+func encodedKey(key crypto.PublicKey) string {
+	encoded, _ := signingkey.Encode(key)
+	return encoded
 }

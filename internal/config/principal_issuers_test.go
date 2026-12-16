@@ -34,7 +34,7 @@ func TestPrincipalIssuerValidation(t *testing.T) {
 		"missing runtime":    {func(c *Config) { c.PrincipalIssuers[0].RuntimeID = "" }, "requires a valid runtime_id"},
 		"invalid runtime":    {func(c *Config) { c.PrincipalIssuers[0].RuntimeID = "-ilekun" }, "requires a valid runtime_id"},
 		"missing keys":       {func(c *Config) { c.PrincipalIssuers[0].PublicKeys = nil }, "at least one public key"},
-		"invalid key":        {func(c *Config) { c.PrincipalIssuers[0].PublicKeys = []string{"short"} }, "invalid Ed25519 public key"},
+		"invalid key":        {func(c *Config) { c.PrincipalIssuers[0].PublicKeys = []string{"short"} }, "invalid public key (ML-DSA-65, or deprecated Ed25519)"},
 		"invalid id":         {func(c *Config) { c.PrincipalIssuers[0].ID = "Ilekun" }, "unique valid id"},
 		"duplicate id":       {func(c *Config) { c.PrincipalIssuers = append(c.PrincipalIssuers, valid) }, "unique valid id"},
 		"duplicate prefix": {func(c *Config) {

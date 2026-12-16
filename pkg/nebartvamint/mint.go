@@ -1,5 +1,9 @@
-// Package nebartvamint mints the compact Ed25519 JWS tokens that Nebartva
-// verifies for principal issuers, request signers and relays.
+// Package nebartvamint mints the compact JWS tokens that Nebartva verifies
+// for principal issuers, request signers and relays.
+//
+// Mint with an ML-DSA-65 key (*mldsa.PrivateKey from crypto/mldsa, JWS alg
+// "ML-DSA-65"). Ed25519 keys (alg "EdDSA") are deprecated: Nebartva accepts
+// them only until existing runtimes migrate, and support will be removed.
 //
 // It depends only on the Go standard library so a caller such as Ilekun can
 // import or copy it. Nebartva's own tests verify tokens minted here with the
@@ -12,7 +16,9 @@
 package nebartvamint
 
 import (
+	"crypto"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/x509"
@@ -64,13 +70,17 @@ var (
 )
 
 // Channel is an approval destination. OperatorChannel sends the approval to
-// the Nebartva operator UI only.
+// the Nebartva operator UI only; WebhookChannel names a configured webhook.
 type Channel struct {
 	Adapter string `json:"adapter"`
 	Target  string `json:"target"`
 }
 
 var OperatorChannel = Channel{Adapter: "operator", Target: "ui"}
+
+// WebhookChannel sends the approval to the operator UI and notifies the
+// webhook configured under id. The approval is still decided in the UI.
+func WebhookChannel(id string) Channel { return Channel{Adapter: "webhook", Target: id} }
 
 // LocalSessionClaims is the nebartva.local-session.v1 payload. Version and
 // Audience are filled in by LocalSession when empty. ApprovalChannel is the
@@ -151,15 +161,73 @@ type protectedHeader struct {
 	Type      string `json:"typ"`
 }
 
-// KeyID is the kid Nebartva derives for a public key: "sha256:" and the
-// unpadded base64url SHA-256 of its DER SubjectPublicKeyInfo.
-func KeyID(publicKey ed25519.PublicKey) string {
-	der, err := x509.MarshalPKIXPublicKey(publicKey)
-	if err != nil {
-		return ""
+// AlgorithmMLDSA65 is the JWS alg of ML-DSA-65 tokens.
+const AlgorithmMLDSA65 = "ML-DSA-65"
+
+// algorithmEdDSA is the deprecated Ed25519 alg.
+const algorithmEdDSA = "EdDSA"
+
+// GenerateKey returns a new ML-DSA-65 private key.
+func GenerateKey() (*mldsa.PrivateKey, error) {
+	return mldsa.GenerateKey(mldsa.MLDSA65())
+}
+
+// PublicKey returns the configured encoding of a public key: unpadded
+// base64url of the raw key (2603 characters for ML-DSA-65). This is the
+// value Nebartva's public_keys settings hold.
+func PublicKey(publicKey crypto.PublicKey) string {
+	switch key := publicKey.(type) {
+	case *mldsa.PublicKey:
+		if key != nil && key.Parameters() == mldsa.MLDSA65() {
+			return base64.RawURLEncoding.EncodeToString(key.Bytes())
+		}
+	case ed25519.PublicKey:
+		if len(key) == ed25519.PublicKeySize {
+			return base64.RawURLEncoding.EncodeToString(key)
+		}
 	}
-	digest := sha256.Sum256(der)
-	return "sha256:" + base64.RawURLEncoding.EncodeToString(digest[:])
+	return ""
+}
+
+// KeyID is the kid Nebartva derives for a public key: "sha256:" and the
+// unpadded base64url SHA-256 of the raw ML-DSA-65 public key. For a
+// deprecated Ed25519 key it is the SHA-256 of the DER SubjectPublicKeyInfo.
+// It returns "" for any other key.
+func KeyID(publicKey crypto.PublicKey) string {
+	switch key := publicKey.(type) {
+	case *mldsa.PublicKey:
+		if key == nil || key.Parameters() != mldsa.MLDSA65() {
+			return ""
+		}
+		digest := sha256.Sum256(key.Bytes())
+		return "sha256:" + base64.RawURLEncoding.EncodeToString(digest[:])
+	case ed25519.PublicKey:
+		if len(key) != ed25519.PublicKeySize {
+			return ""
+		}
+		der, err := x509.MarshalPKIXPublicKey(key)
+		if err != nil {
+			return ""
+		}
+		digest := sha256.Sum256(der)
+		return "sha256:" + base64.RawURLEncoding.EncodeToString(digest[:])
+	}
+	return ""
+}
+
+// algorithm returns the JWS alg of a supported private key, or "".
+func algorithm(privateKey crypto.Signer) string {
+	switch key := privateKey.(type) {
+	case *mldsa.PrivateKey:
+		if key != nil && key.PublicKey().Parameters() == mldsa.MLDSA65() {
+			return AlgorithmMLDSA65
+		}
+	case ed25519.PrivateKey:
+		if len(key) == ed25519.PrivateKeySize {
+			return algorithmEdDSA
+		}
+	}
+	return ""
 }
 
 // BodySHA256 is the body digest a RequestBinding carries.
@@ -192,7 +260,7 @@ func NewJTI() (string, error) {
 
 // LocalSession mints a local-session assertion. For an issuer principal it is
 // signed with an issuer key and RuntimeID must be the issuer's runtime_id.
-func LocalSession(privateKey ed25519.PrivateKey, claims LocalSessionClaims) (string, error) {
+func LocalSession(privateKey crypto.Signer, claims LocalSessionClaims) (string, error) {
 	claims.Version = defaultString(claims.Version, LocalSessionVersion)
 	claims.Audience = defaultString(claims.Audience, LocalSessionAudience)
 	if claims.Version != LocalSessionVersion || claims.Audience != LocalSessionAudience || !sessionValid(claims.AgentID, claims.SessionID, claims.RuntimeID, claims.IssuedAt, claims.ExpiresAt) || !channelValid(claims.ApprovalChannel) {
@@ -203,7 +271,7 @@ func LocalSession(privateKey ed25519.PrivateKey, claims LocalSessionClaims) (str
 
 // ApprovalSession mints an approval proof. ApprovalChannel is required by the
 // grant endpoints; use OperatorChannel for the operator UI.
-func ApprovalSession(privateKey ed25519.PrivateKey, claims ApprovalSessionClaims) (string, error) {
+func ApprovalSession(privateKey crypto.Signer, claims ApprovalSessionClaims) (string, error) {
 	claims.Version = defaultString(claims.Version, ApprovalSessionVersion)
 	claims.Audience = defaultString(claims.Audience, ApprovalSessionAudience)
 	if claims.Version != ApprovalSessionVersion || claims.Audience != ApprovalSessionAudience || !sessionValid(claims.AgentID, claims.SessionID, claims.RuntimeID, claims.IssuedAt, claims.ExpiresAt) || !channelValid(claims.ApprovalChannel) {
@@ -213,22 +281,29 @@ func ApprovalSession(privateKey ed25519.PrivateKey, claims ApprovalSessionClaims
 }
 
 // AgentSession mints a legacy V1 Agent-Session token. Its header is exactly
-// {"alg":"EdDSA"} with no kid, so Nebartva tries every key of the principal.
-// It is accepted for one hour after IssuedAt.
-func AgentSession(privateKey ed25519.PrivateKey, claims AgentSessionClaims) (string, error) {
-	if !agentIDValid(claims.AgentID) || claims.SessionID == "" || len(claims.SessionID) > 512 || claims.IssuedAt <= 0 || len(privateKey) != ed25519.PrivateKeySize {
+// {"alg":"ML-DSA-65"} (or the deprecated {"alg":"EdDSA"} for an Ed25519 key)
+// with no kid, so Nebartva tries every key of the principal. It is accepted
+// for one hour after IssuedAt.
+func AgentSession(privateKey crypto.Signer, claims AgentSessionClaims) (string, error) {
+	if !agentIDValid(claims.AgentID) || claims.SessionID == "" || len(claims.SessionID) > 512 || claims.IssuedAt <= 0 || algorithm(privateKey) == "" {
 		return "", ErrInvalid
 	}
 	payload, err := json.Marshal(claims)
 	if err != nil {
 		return "", ErrInvalid
 	}
-	return compact(privateKey, []byte(`{"alg":"EdDSA"}`), payload, MaximumCompactBytes)
+	header, err := json.Marshal(struct {
+		Algorithm string `json:"alg"`
+	}{algorithm(privateKey)})
+	if err != nil {
+		return "", ErrInvalid
+	}
+	return compact(privateKey, header, payload, MaximumCompactBytes)
 }
 
 // RequestAttestation mints a request attestation signed by a request signer.
 // Version is filled in when empty.
-func RequestAttestation(privateKey ed25519.PrivateKey, claims RequestAttestationClaims) (string, error) {
+func RequestAttestation(privateKey crypto.Signer, claims RequestAttestationClaims) (string, error) {
 	claims.Version = defaultString(claims.Version, RequestAttestationVersion)
 	if claims.Version != RequestAttestationVersion || !idPattern.MatchString(claims.SignerID) || !idPattern.MatchString(claims.ServiceID) || claims.Assertion == "" || len(claims.Assertion) > MaximumCompactBytes || !attestationWindowValid(claims.JTI, claims.IssuedAt, claims.ExpiresAt) || !bindingValid(claims.Request) {
 		return "", ErrInvalid
@@ -240,7 +315,7 @@ func RequestAttestation(privateKey ed25519.PrivateKey, claims RequestAttestation
 // must fall within the inbound attestation's validity, from its iat (less
 // the authority's clock skew) to before its exp. Version is filled in when
 // empty.
-func RelayedAttestation(privateKey ed25519.PrivateKey, claims RelayedAttestationClaims) (string, error) {
+func RelayedAttestation(privateKey crypto.Signer, claims RelayedAttestationClaims) (string, error) {
 	claims.Version = defaultString(claims.Version, RelayedAttestationVersion)
 	if claims.Version != RelayedAttestationVersion || !idPattern.MatchString(claims.RelayID) || !idPattern.MatchString(claims.ServiceID) || claims.Inbound == "" || len(claims.Inbound) > MaximumCompactBytes || !attestationWindowValid(claims.JTI, claims.IssuedAt, claims.ExpiresAt) || !bindingValid(claims.Request) {
 		return "", ErrInvalid
@@ -248,11 +323,12 @@ func RelayedAttestation(privateKey ed25519.PrivateKey, claims RelayedAttestation
 	return sign(privateKey, RelayedAttestationType, claims, MaximumRelayedBytes)
 }
 
-func sign(privateKey ed25519.PrivateKey, tokenType string, claims any, maximum int) (string, error) {
-	if len(privateKey) != ed25519.PrivateKeySize {
+func sign(privateKey crypto.Signer, tokenType string, claims any, maximum int) (string, error) {
+	alg := algorithm(privateKey)
+	if alg == "" {
 		return "", ErrInvalid
 	}
-	header, err := json.Marshal(protectedHeader{Algorithm: "EdDSA", KeyID: KeyID(privateKey.Public().(ed25519.PublicKey)), Type: tokenType})
+	header, err := json.Marshal(protectedHeader{Algorithm: alg, KeyID: KeyID(privateKey.Public()), Type: tokenType})
 	if err != nil {
 		return "", ErrInvalid
 	}
@@ -263,9 +339,15 @@ func sign(privateKey ed25519.PrivateKey, tokenType string, claims any, maximum i
 	return compact(privateKey, header, payload, maximum)
 }
 
-func compact(privateKey ed25519.PrivateKey, header, payload []byte, maximum int) (string, error) {
+// compact signs header.payload. ML-DSA-65 signatures are hedged
+// (randomized) with an empty context; Ed25519 is deterministic.
+func compact(privateKey crypto.Signer, header, payload []byte, maximum int) (string, error) {
 	input := base64.RawURLEncoding.EncodeToString(header) + "." + base64.RawURLEncoding.EncodeToString(payload)
-	token := input + "." + base64.RawURLEncoding.EncodeToString(ed25519.Sign(privateKey, []byte(input)))
+	signature, err := privateKey.Sign(rand.Reader, []byte(input), crypto.Hash(0))
+	if err != nil {
+		return "", ErrInvalid
+	}
+	token := input + "." + base64.RawURLEncoding.EncodeToString(signature)
 	if len(token) > maximum {
 		return "", ErrInvalid
 	}
@@ -300,6 +382,8 @@ func channelValid(channel *Channel) bool {
 		return channel.Target != "" && len(channel.Target) <= 256 && !strings.ContainsAny(channel.Target, "\r\n")
 	case OperatorChannel.Adapter:
 		return channel.Target == OperatorChannel.Target
+	case "webhook":
+		return idPattern.MatchString(channel.Target)
 	}
 	return false
 }

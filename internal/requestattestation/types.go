@@ -40,6 +40,7 @@ const (
 	RelayReplayPrefix = "relay:"
 	OperatorAdapter   = "operator"
 	OperatorTarget    = "ui"
+	WebhookAdapter    = "webhook"
 	// MaximumAttestationLifetimeSeconds bounds exp - iat of request and
 	// relayed attestations. Replay rows outlive their attestation by this much
 	// so a relayed attestation can still prove its inbound was consumed.
@@ -448,8 +449,8 @@ func ValidateApprovalProofClaims(claims ApprovalProofClaims) error {
 	return validateApprovalChannel(claims.ApprovalChannel)
 }
 
-// validateApprovalChannel accepts an Ikat channel or the operator UI, whose
-// only target is "ui".
+// validateApprovalChannel accepts an Ikat channel, the operator UI, whose
+// only target is "ui", or a configured webhook named by its ID.
 func validateApprovalChannel(channel *domain.Channel) error {
 	if channel == nil {
 		return nil
@@ -461,6 +462,10 @@ func validateApprovalChannel(channel *domain.Channel) error {
 		}
 	case OperatorAdapter:
 		if channel.Target != OperatorTarget {
+			return ErrInvalid
+		}
+	case WebhookAdapter:
+		if !ValidID(channel.Target) {
 			return ErrInvalid
 		}
 	default:

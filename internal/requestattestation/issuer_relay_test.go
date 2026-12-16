@@ -1,6 +1,7 @@
 package requestattestation
 
 import (
+	"crypto"
 	"crypto/ed25519"
 	"strings"
 	"testing"
@@ -13,18 +14,18 @@ type testIssuers struct {
 	testAgents
 	prefix  string
 	runtime string
-	keys    []ed25519.PublicKey
+	keys    []crypto.PublicKey
 	enabled bool
 }
 
-func (r testIssuers) LookupPrincipalIssuer(agentID string) ([]ed25519.PublicKey, string, bool, bool) {
+func (r testIssuers) LookupPrincipalIssuer(agentID string) ([]crypto.PublicKey, string, bool, bool) {
 	if !strings.HasPrefix(agentID, r.prefix) {
 		return nil, "", false, false
 	}
 	return r.keys, r.runtime, true, r.enabled
 }
 
-func TestApprovalChannelAcceptsOnlyIkatAndOperatorUI(t *testing.T) {
+func TestApprovalChannelAcceptsOnlyIkatOperatorUIAndWebhook(t *testing.T) {
 	for _, test := range []struct {
 		channel *domain.Channel
 		valid   bool
@@ -37,6 +38,13 @@ func TestApprovalChannelAcceptsOnlyIkatAndOperatorUI(t *testing.T) {
 		{&domain.Channel{Adapter: "operator", Target: "channel"}, false},
 		{&domain.Channel{Adapter: "ikat", Target: ""}, false},
 		{&domain.Channel{Adapter: "slack", Target: "ui"}, false},
+		{&domain.Channel{Adapter: "webhook", Target: "pager"}, true},
+		{&domain.Channel{Adapter: "webhook", Target: "team-alerts_2"}, true},
+		{&domain.Channel{Adapter: "webhook", Target: ""}, false},
+		{&domain.Channel{Adapter: "webhook", Target: "Pager"}, false},
+		{&domain.Channel{Adapter: "webhook", Target: "-pager"}, false},
+		{&domain.Channel{Adapter: "webhook", Target: "https://hooks.example.test/x"}, false},
+		{&domain.Channel{Adapter: "webhook", Target: strings.Repeat("a", 65)}, false},
 	} {
 		if got := validateApprovalChannel(test.channel) == nil; got != test.valid {
 			t.Fatalf("channel %#v valid=%v", test.channel, got)
@@ -66,8 +74,8 @@ func TestIssuerPrincipalsNeverFallBackToAgents(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	issuerPublic, issuerPrivate, _ := ed25519.GenerateKey(nil)
 	agentPublic, agentPrivate, _ := ed25519.GenerateKey(nil)
-	agents := testAgents{"fossil": {enabled: true, keys: []ed25519.PublicKey{agentPublic}}, "ilekun.claude": {enabled: true, keys: []ed25519.PublicKey{agentPublic}}}
-	registry := testIssuers{testAgents: agents, prefix: "ilekun.", runtime: "ilekun", keys: []ed25519.PublicKey{issuerPublic}, enabled: true}
+	agents := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{agentPublic}}, "ilekun.claude": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
+	registry := testIssuers{testAgents: agents, prefix: "ilekun.", runtime: "ilekun", keys: []crypto.PublicKey{issuerPublic}, enabled: true}
 	claims := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "ilekun.claude", SessionID: "s", RuntimeID: "ilekun", IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 60, Audience: LocalAudience}
 	sign := func(key ed25519.PrivateKey, claims LocalAssertionClaims) string {
 		token, err := SignLocalAssertion(key, claims)

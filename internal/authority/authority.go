@@ -2,7 +2,7 @@ package authority
 
 import (
 	"context"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -23,6 +23,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/principal"
 	"github.com/carlos-sarmiento/nebartva/internal/requestattestation"
 	"github.com/carlos-sarmiento/nebartva/internal/serviceclient"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	"github.com/carlos-sarmiento/nebartva/internal/store"
 )
 
@@ -127,11 +128,12 @@ func (a *Authority) install(cfg *config.Config) {
 	signers := map[string]requestattestation.SignerRegistration{}
 	if cfg.RequestAttestation != nil {
 		for _, signer := range cfg.RequestAttestation.Signers {
-			registration := requestattestation.SignerRegistration{Enabled: signer.Enabled, AllowRelay: signer.AllowRelay, Keys: map[string]ed25519.PublicKey{}, AllowedAgents: stringSet(signer.AllowedAgents), AllowedRuntimes: stringSet(signer.AllowedRuntimes)}
+			registration := requestattestation.SignerRegistration{Enabled: signer.Enabled, AllowRelay: signer.AllowRelay, Keys: map[string]crypto.PublicKey{}, AllowedAgents: stringSet(signer.AllowedAgents), AllowedRuntimes: stringSet(signer.AllowedRuntimes)}
 			for _, encoded := range signer.PublicKeys {
-				decoded, _ := base64.RawURLEncoding.DecodeString(encoded)
-				key := ed25519.PublicKey(decoded)
-				registration.Keys[requestattestation.KeyID(key)] = key
+				// Startup validation already refused any key Parse rejects.
+				if key, err := signingkey.Parse(encoded); err == nil {
+					registration.Keys[requestattestation.KeyID(key)] = key
+				}
 			}
 			signers[signer.ID] = registration
 		}
@@ -227,6 +229,11 @@ func (a *Authority) requestGrant(ctx context.Context, principal identity.Princip
 	}
 	adapter, ok := a.channels[approvalChannel.Adapter]
 	if !ok {
+		return RequestResult{}, errors.New("approval_channel_required")
+	}
+	// An adapter with a fixed set of targets (webhooks) refuses an unknown
+	// one now, instead of leaving a request that can never be delivered.
+	if targets, fixed := adapter.(channel.TargetChecker); fixed && !targets.HasTarget(approvalChannel.Target) {
 		return RequestResult{}, errors.New("approval_channel_required")
 	}
 	requested, err := input.RequestedOption()

@@ -635,8 +635,8 @@ function SignerFields({
         description="Lets this signer forward attestations it received, as Ilekun does. A relay needs a registered service with the same ID."
       />
       <LinesInput
-        label="Ed25519 public keys"
-        description="One unpadded base64url key per line. List the old and new key together while rotating."
+        label="Public keys"
+        description="One ML-DSA-65 key per line, unpadded base64url. Ed25519 keys are deprecated. List the old and new key together while rotating."
         value={value.public_keys}
         onChange={(public_keys) => set({ ...value, public_keys })}
       />
@@ -699,8 +699,8 @@ function IssuerFields({
         description="The only runtime this issuer's proofs may assert."
       />
       <LinesInput
-        label="Ed25519 public keys"
-        description="One unpadded base64url key per line."
+        label="Public keys"
+        description="One ML-DSA-65 key per line, unpadded base64url. Ed25519 keys are deprecated."
         value={value.public_keys}
         onChange={(public_keys) => set({ ...value, public_keys })}
       />

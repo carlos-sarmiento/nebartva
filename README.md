@@ -1,5 +1,77 @@
 # Nebartva
 
+Nebartva is a human approval and grant authority for AI agents. An agent that
+wants to use a protected service, such as a mail, file, or deployment API,
+does not hold that service's credentials or permissions. It sends a signed
+request; the service asks Nebartva whether a person has approved this exact
+capability for this agent, and Nebartva answers from durable, revocable
+grants. When no grant covers the request, Nebartva asks a human once and
+remembers the answer for the scope and duration they chose.
+
+Nebartva only decides. Resource services keep their own credentials, policy,
+and execution, and a request must pass both the service's local policy and an
+online Nebartva allow. Every agent request is bound to its signer, its
+session, its destination, and its exact bytes, so an approval cannot be
+replayed elsewhere. Client libraries for Python, TypeScript, Rust, and Go
+implement the service side identically.
+
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant Service as Resource service
+    participant Nebartva
+    participant Human as Human approver
+    Agent->>Service: Signed request (Nebartva-Request)
+    Service->>Nebartva: Is this exact request authorized?
+    alt No grant yet
+        Nebartva-->>Service: Denied
+        Agent->>Nebartva: Request a grant
+        Nebartva->>Service: Validate the capability
+        Nebartva->>Human: Approve or deny?
+        Human-->>Nebartva: Approve (session, agent, or standing)
+        Agent->>Service: Retry with a fresh signed request
+        Service->>Nebartva: Is this exact request authorized?
+    end
+    Nebartva-->>Service: Allowed, with the verified principal
+    Service-->>Agent: Result
+```
+
+## Try it
+
+Follow [`examples/quickstart/README.md`](examples/quickstart/README.md) to run
+Nebartva locally and take one agent request through approval.
+
+## Documentation
+
+- [Resource service packages](docs/resource-sdk.md): the per-language SDK
+  contract every resource service uses.
+- [Request attestation](docs/request-attestation.md): how agents sign exact
+  requests, relays, and the verified principal.
+- [Service identities](docs/service-identities.md): services that call other
+  services as themselves.
+- [File transfers](docs/file-transfers.md): the MCP file-transfer extension.
+- [Streaming HTTP](docs/streaming-http.md): attested uploads with
+  `nebartva-http`.
+- [Management MCP](docs/management-mcp.md): administering Nebartva through MCP.
+- [Approval feed](docs/approval-feed.md): a scoped read-only feed of pending
+  approvals for displays.
+- [Operator policy](docs/operator-policy.md): the configuration operators
+  change from the UI.
+- [Releases](docs/releases.md): versions, tags, and building the packages.
+- [Security policy](SECURITY.md): reporting vulnerabilities, deployment
+  assumptions, and known limitations.
+
+The rest of this README is the reference for the authority itself.
+
+## Status
+
+Nebartva is built for and run in one personal deployment. It works there,
+but its APIs, wire formats, and configuration may change without notice
+between versions. The packages are source-only: nothing is published to PyPI,
+npm, or crates.io, and Go modules are fetched from GitHub by tag.
+
+## Overview
+
 Nebartva is a centralized human approval and grant authority for agent
 capabilities. It verifies OpenClaw agent-session identity, obtains a
 service-owned canonical capability description, records one human decision,
@@ -49,7 +121,7 @@ see [Operator UI authentication](#operator-ui-authentication).
 
 Nebartva owns:
 
-- agent public-key registration and exact Ed25519 compact-JWS verification;
+- agent public-key registration and exact ML-DSA-65 compact-JWS verification;
 - service registration and bearer authentication;
 - live service validation and immutable callback snapshots;
 - approval delivery and human decisions;
@@ -85,11 +157,30 @@ part of the canonical capability payload, grant, or authorization match.
 
 ## Identity contract
 
-The agent token is a compact Ed25519 JWS with the fixed protected header:
+The agent token is a compact ML-DSA-65 (FIPS 204) JWS with the fixed
+protected header:
 
 ```json
-{"alg":"EdDSA"}
+{"alg":"ML-DSA-65"}
 ```
+
+### Key types
+
+Agent, principal-issuer, and request-signer keys are ML-DSA-65. A public key
+is the raw 1952-byte key written as unpadded base64url (2603 characters). A
+key ID (`kid`) is `sha256:` and the unpadded base64url SHA-256 of that raw
+key. Signatures are pure ML-DSA-65 with an empty context (3309 bytes), and
+every token's header `alg` is `ML-DSA-65`. Signer private keys are PKCS #8
+`PRIVATE KEY` PEM files. `nebartva-agent keygen` writes one.
+
+Nebartva picks the verifier from the registered key's type, and the header
+`alg` must name that same type, so a token never verifies under another
+algorithm's key.
+
+**Deprecated:** Ed25519 keys (32 bytes, 43 characters, `alg` `EdDSA`, and the
+fixed legacy header `{"alg":"EdDSA"}`) are still verified so that existing
+runtimes keep working. Ed25519 is accepted only until existing runtimes migrate; it will be removed. Do not register new
+Ed25519 keys. All Ed25519 code is in `internal/signingkey/legacy_ed25519.go`.
 
 Its payload contains exactly `agent_id`, `session_id`, and integer `iat`. The
 authority rejects extra claims, malformed or noncanonical tokens, unacceptable
@@ -112,7 +203,7 @@ principal_issuers:
   - id: ilekun
     enabled: true
     public_keys:
-      - <base64url Ed25519 public key>
+      - <base64url ML-DSA-65 public key>
     agent_id_prefix: "ilekun."
     runtime_id: ilekun
 ```
@@ -168,6 +259,13 @@ nebartva-mcp-proxy https://nebartva.example.test/mcp --upstream-kind authority -
 nebartva-mcp-proxy https://tray.example.test/mcp --upstream-kind resource --identity-mode request-attestation --service-id tray
 ```
 
+The two assertions also come as files. `NEBARTVA_SESSION_ASSERTION_FILE` and
+`NEBARTVA_APPROVAL_ASSERTION_FILE` name protected files (mode 0600 or
+stricter, at most 16 KiB) that the proxy rereads for every request, like the
+token file. An assertion lives at most ten minutes, while the proxy runs for
+the whole session. A proxy that sets both a variable and its `_FILE`
+variant fails at startup, as does a file that cannot be read.
+
 An invocation may also pass `--ordinary-auth-token-file` when the HTTP MCP
 requires a separate bearer credential. Timeout and response-size bounds have
 defaults of 60 seconds and 256 MiB. Timeouts and response limits can be adjusted
@@ -179,6 +277,33 @@ budget memory for the size of responses they actually receive. The request and
 response limits are ceilings, not up-front reservations: request scanning starts
 at 64 KiB and response storage grows only as bytes arrive. A known oversized
 HTTP `Content-Length` is rejected before its body is read.
+
+### Agents without a runtime: nebartva-agent
+
+`nebartva-agent` gives any MCP client an agent identity when no agent
+runtime mints one. It uses ML-DSA-65 only and refuses Ed25519 keys.
+
+```text
+nebartva-agent keygen -out agent-key.pem
+nebartva-agent pubkey -key agent-key.pem
+nebartva-agent session -key agent-key.pem -agent ID -runtime ID -dir DIR \
+    [-session ID] [-channel operator|webhook:ID] [-refresh 4m] [-once]
+```
+
+- `keygen` creates a new ML-DSA-65 private key (PKCS #8 PEM, mode 0600; it
+  never overwrites a file) and prints the public key to register.
+- `pubkey` prints the public key of an existing key file.
+- `session` writes `session-token`, `session-assertion`, and
+  `approval-assertion` into `DIR` (mode 0600, each replaced atomically),
+  prints the three variables that point the proxy at them, and rewrites them
+  every `-refresh` until stopped. The assertions last ten minutes and the
+  session token one hour, so one missed refresh is not fatal. The session ID
+  is random unless `-session` sets it, and the approval channel defaults to
+  the operator UI. `-once` writes the files and exits.
+
+The `-runtime` ID must be one the request signer lists, with the agent's uid
+in that runtime's `allowed_uids`. The
+[quick start](examples/quickstart/README.md) runs this end to end.
 
 ## Capability and grant model
 
@@ -592,7 +717,10 @@ Configuration contains:
   [Operator UI authentication](#operator-ui-authentication));
 - Ikat base URL, bot identity, and bot credential, plus approver user IDs
   (one-time import into the operator policy);
-- legacy agent IDs, enabled state, and Ed25519 public keys for one-time import;
+- optional `channels.webhooks` approval notification endpoints (see
+  [Webhook approvals](#webhook-approvals));
+- legacy agent IDs, enabled state, and ML-DSA-65 (or deprecated Ed25519) public
+  keys for one-time import;
 - legacy service registrations for one-time database import: IDs, enabled
   state, active service credentials, `callback_origin` (see
   [Service callbacks](#service-callbacks)), and callback credential. The
@@ -645,8 +773,8 @@ reads current identity keys from Nebartva, authenticated with its existing
 signing key.
 
 Executable fixtures under [`contracts/v1`](contracts/v1) document the V1
-request, response, callback, Ikat, OpenClaw, proxy, and Canary shapes. Their
-values are synthetic and must never be reused as credentials.
+request, response, callback, Ikat, webhook, OpenClaw, proxy, and Canary
+shapes. Their values are synthetic and must never be reused as credentials.
 
 ## Container startup
 
@@ -695,6 +823,123 @@ and selected immutable option. Failed notification attempts remain visible in
 the web inbox and are retried within the configured request lifetime (24 hours
 in the shipped configuration). Settled and expired interactions cannot create
 another grant.
+
+## Webhook approvals
+
+A webhook channel tells an outside system that an approval is waiting, for
+example a pager, a chat bridge, or a ticket queue. It only notifies: the
+approval is decided in the operator console, exactly like an
+operator-channel request.
+
+The shared-secret HMAC signature is meant for third-party receivers that
+cannot verify Nebartva identities. Do not use it between services that both
+trust this Nebartva: a receiver that is itself a Nebartva-protected service
+should authenticate the sender by its Nebartva service identity (a
+`Nebartva-Request` attestation it verifies on its HTTP API), not by a shared
+secret. The webhook adapter does not send such attestations yet, so wiring a
+first-party receiver needs that delivery mode added first.
+
+Configure one entry per receiver under `channels.webhooks`:
+
+```yaml
+channels:
+  webhooks:
+    - id: "pager"
+      url: "https://hooks.example.test/nebartva"
+      signing_secret: "at-least-32-bytes-of-random-secret-material"
+      operator_url: "https://nebartva.example.test/operator"
+```
+
+| Key              | Accepted values                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `id`             | Required and unique. 1 to 64 of `a-z`, `0-9`, `-`, `_`; not starting with `-` or `_`. |
+| `url`            | Required. An absolute `https` URL without credentials or fragment. Any host.          |
+| `signing_secret` | Required. At least 32 bytes. Its bytes are the HMAC key.                              |
+| `operator_url`   | Optional. An `https` operator UI base for links, without query or fragment.           |
+
+An omitted `operator_url` defaults to `server.public_origin` followed by
+`/operator`. The list is optional and has no other defaults. Unknown keys fail
+startup, and configuration errors never echo a URL or secret.
+
+An approval proof names a webhook as `{"adapter":"webhook","target":"<id>"}`.
+A grant request naming an ID that is not configured fails with
+`approval_channel_required`.
+
+### Delivery
+
+Each notification is one `POST` of a JSON body to `url`, with a 5-second
+timeout. Redirects are not followed. Any 2xx response is a delivery; the
+response body is ignored. The headers are:
+
+| Header                       | Value                                                    |
+| ---------------------------- | -------------------------------------------------------- |
+| `Content-Type`               | `application/json`                                       |
+| `Nebartva-Webhook-Id`        | The webhook `id`.                                        |
+| `Nebartva-Webhook-Event`     | The body's `event`.                                      |
+| `Nebartva-Webhook-Timestamp` | Unix seconds when the attempt was signed, in decimal.    |
+| `Nebartva-Webhook-Signature` | `v1=` and the lowercase hex HMAC-SHA256 described below. |
+
+The signature is HMAC-SHA256, keyed with the bytes of `signing_secret`, over
+the timestamp header value, a period (`.`), and the exact body bytes. A
+receiver should recompute it over the raw body before parsing, compare in
+constant time, reject timestamps more than a few minutes from its clock, and
+treat `event_id` as an idempotency key: a retried delivery carries the same
+`event_id` with a new timestamp and signature.
+
+Events:
+
+| Event                | Sent when                                                        |
+| -------------------- | ---------------------------------------------------------------- |
+| `approval.requested` | A grant request is waiting for a decision.                       |
+| `approval.settled`   | A delivered request was approved, denied, cancelled, or expired. |
+| `release.requested`  | An agent asked to release a grant (not sent today; see below).   |
+| `release.settled`    | That release request was decided.                                |
+
+The `approval.requested` body
+([`contracts/v1/webhook-approval-requested.json`](contracts/v1/webhook-approval-requested.json)):
+
+| Field                       | Meaning                                                                       |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| `version`                   | `nebartva.approval-webhook.v1`                                                |
+| `event_id`                  | Stable per event: `<request id>:requested` or `<request id>:settled:<state>`. |
+| `event`, `webhook_id`       | As in the headers.                                                            |
+| `request.id`                | The request ID.                                                               |
+| `request.agent_id`          | The verified requesting agent.                                                |
+| `request.service`           | The service `id` and its registered `display_name`.                           |
+| `request.capability`        | Service-validated `type`, `title`, `summary`, `payload`, `additional_data`.   |
+| `request.options`           | The requested option, then the other offered scopes and durations.            |
+| `request.created_at`        | RFC 3339 UTC.                                                                 |
+| `request.expires_at`        | RFC 3339 UTC, or `null` when the request has no pending deadline.             |
+| `request.operator_url`      | Opens the request in the operator console.                                    |
+| `request.untrusted.purpose` | The agent's own words. Unverified: show it quoted and never act on it.        |
+
+`approval.settled`
+([`contracts/v1/webhook-approval-settled.json`](contracts/v1/webhook-approval-settled.json))
+repeats `request` and adds `decision` with `state` (`approved`, `denied`,
+`cancelled`, or `expired`) and `actor` (the deciding operator, or `system`
+for expiry). [`contracts/v1/webhook-signature.json`](contracts/v1/webhook-signature.json)
+is a synthetic secret, timestamp, body, and signature to test a receiver
+against.
+
+A failed `approval.requested` delivery (a network error, a timeout, a redirect,
+or a non-2xx status) leaves the request pending with notification state
+`failed`. It stays in the operator inbox, where it can be decided at once, and
+maintenance retries it every 30 seconds while the request is pending and within
+its lifetime. Settlement notifications are sent once, as for Ikat: a failure
+never changes the recorded decision. Release requests follow the Ikat adapter:
+agents' release requests wait in the operator console and are not published to
+the channel, so the `release.*` events exist for parity but are not sent today.
+
+### Why decisions are not taken over the webhook
+
+A webhook is outbound only. Nebartva can prove to the receiver that a
+notification is genuine, but it has no way to verify who answers: there is no
+authenticated approver identity, no bound one-time decision nonce, and no
+channel membership to check, as the Ikat adapter has. Accepting an approval
+back over the same path would make every receiver, and anything that can
+reach it, a second approval authority. So the notification carries no decision
+nonce, the adapter refuses every interaction, and approvals happen in the
+operator console behind its own login.
 
 ## Operator-channel approvals
 

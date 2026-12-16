@@ -1,6 +1,7 @@
 package requestattestation
 
 import (
+	"crypto"
 	"crypto/ed25519"
 	"testing"
 	"time"
@@ -12,7 +13,7 @@ func TestSigningKeysProofOnlyAuthenticatesExactRead(t *testing.T) {
 	now := time.Unix(1788100000, 0)
 	origin := "https://authority.example"
 	path := "/v1/signing-keys/fossil"
-	registry := testSigners{"local": {Enabled: true, Keys: map[string]ed25519.PublicKey{KeyID(public): public}}}
+	registry := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(public): public}}}
 	proof, err := SignSigningKeysProof(private, "local", origin, path, now)
 	if err != nil {
 		t.Fatal(err)
@@ -31,8 +32,8 @@ func TestSigningKeysProofOnlyAuthenticatesExactRead(t *testing.T) {
 		{"expired", origin, path, now.Add(30 * time.Second), registry, false},
 		{"future", origin, path, now.Add(-time.Minute), registry, false},
 		{"unknown signer", origin, path, now, testSigners{}, false},
-		{"disabled", origin, path, now, testSigners{"local": {Enabled: false, Keys: map[string]ed25519.PublicKey{KeyID(public): public}}}, false},
-		{"wrong key", origin, path, now, testSigners{"local": {Enabled: true, Keys: map[string]ed25519.PublicKey{KeyID(public): otherPublic}}}, false},
+		{"disabled", origin, path, now, testSigners{"local": {Enabled: false, Keys: map[string]crypto.PublicKey{KeyID(public): public}}}, false},
+		{"wrong key", origin, path, now, testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(public): otherPublic}}}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := VerifySigningKeysProof(proof, tc.registry, tc.origin, tc.path, tc.now, 5*time.Second)

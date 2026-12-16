@@ -519,6 +519,11 @@ pub struct VerifiedPrincipal {
 }
 
 impl AuthorizationResponse {
+    /// Validates an authority answer. It does not interpret `retry`: an
+    /// allow with `retry` set means the attestation was already used and the
+    /// authority is repeating its recorded answer. Callers that must refuse
+    /// replays check `retry` themselves, as the resource packages do
+    /// (`replay_detected`).
     pub fn from_json(data: &[u8]) -> Result<Self, Error> {
         let value: Self =
             serde_json::from_slice(data).map_err(|_| Error::AuthorityResponseInvalid)?;

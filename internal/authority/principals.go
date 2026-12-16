@@ -1,13 +1,13 @@
 package authority
 
 import (
-	"crypto/ed25519"
-	"encoding/base64"
+	"crypto"
 	"sync/atomic"
 
 	"github.com/carlos-sarmiento/nebartva/internal/config"
 	"github.com/carlos-sarmiento/nebartva/internal/identity"
 	"github.com/carlos-sarmiento/nebartva/internal/principal"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	"github.com/carlos-sarmiento/nebartva/internal/store"
 )
 
@@ -33,9 +33,8 @@ func newPrincipalIssuers(cfg *config.Config) principal.Issuers {
 	for _, item := range cfg.PrincipalIssuers {
 		issuer := principal.Issuer{ID: item.ID, Enabled: item.Enabled, Prefix: item.AgentIDPrefix, RuntimeID: item.RuntimeID}
 		for _, encoded := range item.PublicKeys {
-			decoded, err := base64.RawURLEncoding.DecodeString(encoded)
-			if err == nil && len(decoded) == ed25519.PublicKeySize {
-				issuer.Keys = append(issuer.Keys, ed25519.PublicKey(decoded))
+			if key, err := signingkey.Parse(encoded); err == nil {
+				issuer.Keys = append(issuer.Keys, key)
 			}
 		}
 		issuers = append(issuers, issuer)
@@ -43,11 +42,11 @@ func newPrincipalIssuers(cfg *config.Config) principal.Issuers {
 	return issuers
 }
 
-func (r principalRegistry) LookupAgentKeys(agentID string) (bool, []ed25519.PublicKey, bool) {
+func (r principalRegistry) LookupAgentKeys(agentID string) (bool, []crypto.PublicKey, bool) {
 	return r.agents.LookupAgentKeys(agentID)
 }
 
-func (r principalRegistry) LookupPrincipalIssuer(agentID string) ([]ed25519.PublicKey, string, bool, bool) {
+func (r principalRegistry) LookupPrincipalIssuer(agentID string) ([]crypto.PublicKey, string, bool, bool) {
 	issuer, matched, ok := r.list().Match(agentID)
 	if !matched {
 		return nil, "", false, false

@@ -2,6 +2,9 @@ package contracts_test
 
 import (
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -45,6 +48,9 @@ func TestV1JSONContractsDecodeStrictly(t *testing.T) {
 		{"request-attestation.json", func() any { return &requestattestation.AttestationClaims{} }},
 		{"relayed-attestation.json", func() any { return &requestattestation.RelayedAttestationClaims{} }},
 		{"approval-session-assertion-operator.json", func() any { return &requestattestation.ApprovalProofClaims{} }},
+		{"approval-session-assertion-webhook.json", func() any { return &requestattestation.ApprovalProofClaims{} }},
+		{"webhook-approval-requested.json", func() any { return &channel.WebhookNotification{} }},
+		{"webhook-approval-settled.json", func() any { return &channel.WebhookNotification{} }},
 		{"request-authorization-request.json", func() any { return &requestattestation.AuthorizationRequest{} }},
 		{"request-authorization-request-coverage.json", func() any { return &requestattestation.AuthorizationRequest{} }},
 		{"request-authorization-request-principal.json", func() any { return &requestattestation.AuthorizationRequest{} }},
@@ -270,6 +276,10 @@ func TestRequestAttestationFixturesAreExecutable(t *testing.T) {
 	if err := strictDecode(fixture(t, "approval-session-assertion-operator.json"), &operatorApproval); err != nil || requestattestation.ValidateApprovalProofClaims(operatorApproval) != nil || operatorApproval.ApprovalChannel == nil || operatorApproval.ApprovalChannel.Adapter != "operator" || !requestattestation.ValidAgentID(operatorApproval.AgentID) {
 		t.Fatal("operator-channel approval proof fixture invalid")
 	}
+	var webhookApproval requestattestation.ApprovalProofClaims
+	if err := strictDecode(fixture(t, "approval-session-assertion-webhook.json"), &webhookApproval); err != nil || requestattestation.ValidateApprovalProofClaims(webhookApproval) != nil || webhookApproval.ApprovalChannel == nil || webhookApproval.ApprovalChannel.Adapter != "webhook" || webhookApproval.ApprovalChannel.Target != "pager" {
+		t.Fatal("webhook-channel approval proof fixture invalid")
+	}
 	var relayed requestattestation.RelayedAttestationClaims
 	if err := strictDecode(fixture(t, "relayed-attestation.json"), &relayed); err != nil || requestattestation.ValidateRelayedClaims(relayed) != nil {
 		t.Fatal("relayed attestation fixture invalid")
@@ -368,4 +378,47 @@ func strictDecode(data []byte, destination any) error {
 		return errors.New("trailing JSON")
 	}
 	return nil
+}
+
+// The webhook signature fixture is what a receiver implements against: the
+// lowercase hex HMAC-SHA256, keyed with the secret's bytes, of the timestamp,
+// ".", and the exact body. The body is the compact form of the
+// approval.requested fixture, which is what Nebartva sends for that request.
+func TestWebhookSignatureFixture(t *testing.T) {
+	var signed struct {
+		SigningSecret string `json:"signing_secret"`
+		Timestamp     string `json:"timestamp"`
+		Body          string `json:"body"`
+		Signature     string `json:"signature"`
+	}
+	if err := strictDecode(fixture(t, "webhook-signature.json"), &signed); err != nil {
+		t.Fatal(err)
+	}
+	mac := hmac.New(sha256.New, []byte(signed.SigningSecret))
+	mac.Write([]byte(signed.Timestamp + "." + signed.Body))
+	if want := "v1=" + hex.EncodeToString(mac.Sum(nil)); signed.Signature != want {
+		t.Fatalf("fixture signature=%q, recomputed %q", signed.Signature, want)
+	}
+	if got := channel.SignWebhook([]byte(signed.SigningSecret), signed.Timestamp, []byte(signed.Body)); got != signed.Signature {
+		t.Fatalf("SignWebhook=%q, fixture %q", got, signed.Signature)
+	}
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, fixture(t, "webhook-approval-requested.json")); err != nil || compact.String() != signed.Body {
+		t.Fatalf("signed body is not the compact approval.requested fixture: %v", err)
+	}
+	var notification channel.WebhookNotification
+	if err := strictDecode([]byte(signed.Body), &notification); err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := channel.EncodeWebhookNotification(notification)
+	if err != nil || string(encoded) != signed.Body {
+		t.Fatalf("Nebartva would not send the fixture body byte for byte: %s", encoded)
+	}
+	if notification.Version != channel.WebhookVersion || notification.Event != channel.WebhookEventApprovalRequested || notification.Request == nil || notification.Request.Untrusted.Purpose == "" {
+		t.Fatalf("notification=%#v", notification)
+	}
+	var settled channel.WebhookNotification
+	if err := strictDecode(fixture(t, "webhook-approval-settled.json"), &settled); err != nil || settled.Event != channel.WebhookEventApprovalSettled || settled.Decision == nil || settled.Decision.State != "approved" {
+		t.Fatalf("settled fixture=%#v err=%v", settled, err)
+	}
 }

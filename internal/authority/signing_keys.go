@@ -1,10 +1,10 @@
 package authority
 
 import (
-	"encoding/base64"
 	"strings"
 
 	"github.com/carlos-sarmiento/nebartva/internal/requestattestation"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 // SigningKeys uses the same live registry and issuer precedence as the
@@ -19,7 +19,9 @@ func (a *Authority) SigningKeys(agentID string) requestattestation.SigningKeys {
 	result := requestattestation.SigningKeys{Enabled: enabled, RuntimeID: runtimeID, PublicKeys: []string{}}
 	if enabled {
 		for _, key := range keys {
-			result.PublicKeys = append(result.PublicKeys, base64.RawURLEncoding.EncodeToString(key))
+			if encoded, ok := signingkey.Encode(key); ok {
+				result.PublicKeys = append(result.PublicKeys, encoded)
+			}
 		}
 	}
 	return result

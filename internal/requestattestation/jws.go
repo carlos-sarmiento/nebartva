@@ -2,15 +2,15 @@ package requestattestation
 
 import (
 	"bytes"
-	"crypto/ed25519"
-	"crypto/sha256"
-	"crypto/x509"
+	"crypto"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
 	"strings"
 	"time"
+
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 type protectedHeader struct {
@@ -20,7 +20,7 @@ type protectedHeader struct {
 }
 
 type AgentKeyRegistry interface {
-	LookupAgentKeys(agentID string) (enabled bool, keys []ed25519.PublicKey, found bool)
+	LookupAgentKeys(agentID string) (enabled bool, keys []crypto.PublicKey, found bool)
 }
 
 // PrincipalIssuerRegistry is implemented by agent registries that also know
@@ -29,13 +29,13 @@ type AgentKeyRegistry interface {
 // is never consulted. ok is false when the issuer is disabled or cannot sign
 // for this agent ID.
 type PrincipalIssuerRegistry interface {
-	LookupPrincipalIssuer(agentID string) (keys []ed25519.PublicKey, runtimeID string, matched, ok bool)
+	LookupPrincipalIssuer(agentID string) (keys []crypto.PublicKey, runtimeID string, matched, ok bool)
 }
 
 // principalKeys resolves the keys allowed to sign for agentID and, for an
 // issuer principal, the only runtime it may assert. Issuer-shaped agent IDs
 // that no issuer claims never fall back to the agent registry.
-func principalKeys(registry AgentKeyRegistry, agentID string) ([]ed25519.PublicKey, string, bool) {
+func principalKeys(registry AgentKeyRegistry, agentID string) ([]crypto.PublicKey, string, bool) {
 	if issuers, aware := registry.(PrincipalIssuerRegistry); aware {
 		if keys, runtimeID, matched, ok := issuers.LookupPrincipalIssuer(agentID); matched {
 			return keys, runtimeID, ok && runtimeID != ""
@@ -51,7 +51,7 @@ func principalKeys(registry AgentKeyRegistry, agentID string) ([]ed25519.PublicK
 type SignerRegistration struct {
 	AllowRelay      bool
 	Enabled         bool
-	Keys            map[string]ed25519.PublicKey
+	Keys            map[string]crypto.PublicKey
 	AllowedAgents   map[string]bool
 	AllowedRuntimes map[string]bool
 }
@@ -112,46 +112,49 @@ func (v VerifiedRequest) Binding() RequestBinding {
 	return v.Claims.Request
 }
 
-func KeyID(publicKey ed25519.PublicKey) string {
-	der, _ := x509.MarshalPKIXPublicKey(publicKey)
-	digest := sha256.Sum256(der)
-	return "sha256:" + base64.RawURLEncoding.EncodeToString(digest[:])
-}
+// KeyID is the kid of an agent, issuer, or signer public key; see
+// signingkey.KeyID.
+func KeyID(publicKey crypto.PublicKey) string { return signingkey.KeyID(publicKey) }
 
-func SignLocalAssertion(privateKey ed25519.PrivateKey, claims LocalAssertionClaims) (string, error) {
+func SignLocalAssertion(privateKey crypto.Signer, claims LocalAssertionClaims) (string, error) {
 	if err := ValidateLocalClaims(claims); err != nil {
 		return "", err
 	}
-	return sign(privateKey, KeyID(privateKey.Public().(ed25519.PublicKey)), LocalAssertionType, claims)
+	return sign(privateKey, signingkey.SignerKeyID(privateKey), LocalAssertionType, claims)
 }
 
-func SignApprovalProof(privateKey ed25519.PrivateKey, claims ApprovalProofClaims) (string, error) {
+func SignApprovalProof(privateKey crypto.Signer, claims ApprovalProofClaims) (string, error) {
 	if err := ValidateApprovalProofClaims(claims); err != nil {
 		return "", err
 	}
-	return sign(privateKey, KeyID(privateKey.Public().(ed25519.PublicKey)), ApprovalProofType, claims)
+	return sign(privateKey, signingkey.SignerKeyID(privateKey), ApprovalProofType, claims)
 }
 
-func SignAttestation(privateKey ed25519.PrivateKey, keyID string, claims AttestationClaims) (string, error) {
+func SignAttestation(privateKey crypto.Signer, keyID string, claims AttestationClaims) (string, error) {
 	if err := ValidateAttestationClaims(claims); err != nil || keyID == "" {
 		return "", ErrInvalid
 	}
 	return sign(privateKey, keyID, AttestationType, claims)
 }
 
-func SignRelayedAttestation(privateKey ed25519.PrivateKey, claims RelayedAttestationClaims) (string, error) {
+func SignRelayedAttestation(privateKey crypto.Signer, claims RelayedAttestationClaims) (string, error) {
 	if err := ValidateRelayedClaims(claims); err != nil {
 		return "", ErrInvalid
 	}
-	token, err := sign(privateKey, KeyID(privateKey.Public().(ed25519.PublicKey)), RelayedType, claims)
+	token, err := sign(privateKey, signingkey.SignerKeyID(privateKey), RelayedType, claims)
 	if err != nil || len(token) > MaximumRelayedCompactBytes {
 		return "", ErrInvalid
 	}
 	return token, nil
 }
 
-func sign(privateKey ed25519.PrivateKey, keyID, tokenType string, claims any) (string, error) {
-	header, err := json.Marshal(protectedHeader{Algorithm: "EdDSA", KeyID: keyID, Type: tokenType})
+// sign writes the JWS header alg from the key's own type.
+func sign(privateKey crypto.Signer, keyID, tokenType string, claims any) (string, error) {
+	algorithm := signingkey.SignerAlgorithm(privateKey)
+	if algorithm == "" || keyID == "" {
+		return "", ErrInvalid
+	}
+	header, err := json.Marshal(protectedHeader{Algorithm: algorithm, KeyID: keyID, Type: tokenType})
 	if err != nil {
 		return "", err
 	}
@@ -162,7 +165,10 @@ func sign(privateKey ed25519.PrivateKey, keyID, tokenType string, claims any) (s
 	headerPart := base64.RawURLEncoding.EncodeToString(header)
 	payloadPart := base64.RawURLEncoding.EncodeToString(payload)
 	input := headerPart + "." + payloadPart
-	signature := ed25519.Sign(privateKey, []byte(input))
+	signature, err := signingkey.Sign(privateKey, []byte(input))
+	if err != nil {
+		return "", ErrInvalid
+	}
 	return input + "." + base64.RawURLEncoding.EncodeToString(signature), nil
 }
 
@@ -181,7 +187,7 @@ func VerifyLocalAssertion(token string, registry AgentKeyRegistry, now time.Time
 	}
 	verified := false
 	for _, key := range keys {
-		if KeyID(key) == header.KeyID && ed25519.Verify(key, input, signature) {
+		if KeyID(key) == header.KeyID && signingkey.Verify(key, header.Algorithm, input, signature) {
 			verified = true
 		}
 	}
@@ -206,7 +212,7 @@ func VerifyApprovalProof(token string, registry AgentKeyRegistry, now time.Time,
 	}
 	verified := false
 	for _, key := range keys {
-		if KeyID(key) == header.KeyID && ed25519.Verify(key, input, signature) {
+		if KeyID(key) == header.KeyID && signingkey.Verify(key, header.Algorithm, input, signature) {
 			verified = true
 		}
 	}
@@ -227,7 +233,7 @@ func VerifyAttestation(token string, signers SignerRegistry, agents AgentKeyRegi
 	}
 	registration, found := signers.LookupRequestSigner(claims.SignerID)
 	key, keyFound := registration.Keys[header.KeyID]
-	if !found || !registration.Enabled || !keyFound || !ed25519.Verify(key, input, signature) || now.IsZero() || now.Unix() < claims.IssuedAt-int64(futureSkew/time.Second) || now.Unix() >= claims.ExpiresAt {
+	if !found || !registration.Enabled || !keyFound || !signingkey.Verify(key, header.Algorithm, input, signature) || now.IsZero() || now.Unix() < claims.IssuedAt-int64(futureSkew/time.Second) || now.Unix() >= claims.ExpiresAt {
 		return VerifiedRequest{}, ErrInvalid
 	}
 	principal, _, err := VerifyLocalAssertion(claims.Assertion, agents, now, futureSkew)
@@ -256,7 +262,7 @@ func VerifyRelayedAttestation(token string, signers SignerRegistry, agents Agent
 	}
 	registration, found := signers.LookupRequestSigner(claims.RelayID)
 	key, keyFound := registration.Keys[header.KeyID]
-	if !found || !registration.Enabled || !keyFound || !registration.AllowRelay || claims.RelayID == AuthorityServiceID || claims.RelayID == serviceID || !ed25519.Verify(key, input, signature) || now.IsZero() || now.Unix() < claims.IssuedAt-int64(futureSkew/time.Second) || now.Unix() >= claims.ExpiresAt {
+	if !found || !registration.Enabled || !keyFound || !registration.AllowRelay || claims.RelayID == AuthorityServiceID || claims.RelayID == serviceID || !signingkey.Verify(key, header.Algorithm, input, signature) || now.IsZero() || now.Unix() < claims.IssuedAt-int64(futureSkew/time.Second) || now.Unix() >= claims.ExpiresAt {
 		return VerifiedRequest{}, ErrInvalid
 	}
 	inbound, err := VerifyAttestation(claims.Inbound, signers, agents, claims.RelayID, time.Unix(claims.IssuedAt, 0).UTC(), futureSkew)
@@ -290,7 +296,7 @@ func decodeHeader(part string) (protectedHeader, error) {
 		return protectedHeader{}, err
 	}
 	var header protectedHeader
-	if strictCanonical(headerBytes, &header) != nil || (header.Algorithm != "EdDSA" && header.Algorithm != ServiceAlgorithm) || header.KeyID == "" || len(header.KeyID) > 128 {
+	if strictCanonical(headerBytes, &header) != nil || signingkey.SignatureSize(header.Algorithm) == 0 || header.KeyID == "" || len(header.KeyID) > 128 {
 		return protectedHeader{}, ErrInvalid
 	}
 	return header, nil
@@ -305,7 +311,7 @@ func decode(token, expectedType string, maximum int) (protectedHeader, []byte, [
 		return protectedHeader{}, nil, nil, nil, ErrInvalid
 	}
 	header, err := decodeHeader(parts[0])
-	if err != nil || header.Algorithm != "EdDSA" || header.Type != expectedType {
+	if err != nil || header.Type != expectedType {
 		return protectedHeader{}, nil, nil, nil, ErrInvalid
 	}
 	payload, err := decodePart(parts[1])
@@ -313,7 +319,7 @@ func decode(token, expectedType string, maximum int) (protectedHeader, []byte, [
 		return protectedHeader{}, nil, nil, nil, err
 	}
 	signature, err := decodePart(parts[2])
-	if err != nil || len(signature) != ed25519.SignatureSize {
+	if err != nil || len(signature) != signingkey.SignatureSize(header.Algorithm) {
 		return protectedHeader{}, nil, nil, nil, ErrInvalid
 	}
 	return header, payload, []byte(parts[0] + "." + parts[1]), signature, nil

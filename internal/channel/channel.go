@@ -28,6 +28,13 @@ type Adapter interface {
 	ParseInteraction([]byte) (Interaction, error)
 }
 
+// TargetChecker is implemented by adapters whose targets are fixed by
+// configuration. The authority refuses a grant request naming any other
+// target rather than storing a request that can never be delivered.
+type TargetChecker interface {
+	HasTarget(string) bool
+}
+
 // LiveAdapter owns an authenticated channel session and delivers interactions
 // directly to the authority. The network session is channel infrastructure;
 // request and grant semantics remain in the authority core.

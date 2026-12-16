@@ -2,7 +2,7 @@ package identity
 
 import (
 	"bytes"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
@@ -13,9 +13,12 @@ import (
 	"time"
 
 	"github.com/carlos-sarmiento/nebartva/internal/principal"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
-const maxTokenBytes = 4096
+// maxTokenBytes fits an ML-DSA-65 token, whose signature alone is 4412
+// base64url characters.
+const maxTokenBytes = 8192
 
 var (
 	ErrRequired      = errors.New("agent_token_required")
@@ -25,7 +28,23 @@ var (
 	ErrDisabled      = errors.New("agent_disabled")
 )
 
-var fixedHeader = []byte(`{"alg":"EdDSA"}`)
+// The legacy V1 token has a fixed protected header with no kid, chosen by
+// the key type: {"alg":"ML-DSA-65"} for ML-DSA-65 keys, and the deprecated
+// {"alg":"EdDSA"} for Ed25519 keys, accepted only until existing runtimes
+// migrate.
+var fixedHeaders = map[string][]byte{
+	signingkey.AlgorithmMLDSA65: []byte(`{"alg":"ML-DSA-65"}`),
+	signingkey.AlgorithmEdDSA:   []byte(`{"alg":"EdDSA"}`),
+}
+
+func headerAlgorithm(header []byte) string {
+	for algorithm, fixed := range fixedHeaders {
+		if bytes.Equal(header, fixed) {
+			return algorithm
+		}
+	}
+	return ""
+}
 
 type Claims struct {
 	AgentID   string `json:"agent_id"`
@@ -41,7 +60,7 @@ type Principal struct {
 
 type Agent struct {
 	Enabled bool
-	Keys    []ed25519.PublicKey
+	Keys    []crypto.PublicKey
 }
 
 type Registry interface {
@@ -73,7 +92,8 @@ func (v *Verifier) Verify(token string) (Principal, error) {
 		return Principal{}, ErrInvalid
 	}
 	header, err := decodeCanonicalSegment(segments[0])
-	if err != nil || !bytes.Equal(header, fixedHeader) {
+	algorithm := headerAlgorithm(header)
+	if err != nil || algorithm == "" {
 		return Principal{}, ErrInvalid
 	}
 	payload, err := decodeCanonicalSegment(segments[1])
@@ -92,13 +112,13 @@ func (v *Verifier) Verify(token string) (Principal, error) {
 		return Principal{}, ErrDisabled
 	}
 	signature, err := decodeCanonicalSegment(segments[2])
-	if err != nil || len(signature) != ed25519.SignatureSize {
+	if err != nil || len(signature) != signingkey.SignatureSize(algorithm) {
 		return Principal{}, ErrInvalid
 	}
 	signed := []byte(segments[0] + "." + segments[1])
 	verified := false
 	for _, key := range agent.Keys {
-		verified = verified || ed25519.Verify(key, signed, signature)
+		verified = verified || signingkey.Verify(key, algorithm, signed, signature)
 	}
 	if !verified {
 		return Principal{}, ErrInvalid
@@ -121,7 +141,12 @@ func (v *Verifier) Verify(token string) (Principal, error) {
 	}, nil
 }
 
-func Sign(privateKey ed25519.PrivateKey, claims Claims) (string, error) {
+// Sign mints a legacy V1 token with the fixed header of the key's type.
+func Sign(privateKey crypto.Signer, claims Claims) (string, error) {
+	fixed := fixedHeaders[signingkey.SignerAlgorithm(privateKey)]
+	if fixed == nil {
+		return "", ErrInvalid
+	}
 	payload, err := json.Marshal(claims)
 	if err != nil {
 		return "", err
@@ -129,10 +154,13 @@ func Sign(privateKey ed25519.PrivateKey, claims Claims) (string, error) {
 	if _, err := decodeClaims(payload); err != nil {
 		return "", err
 	}
-	headerSegment := base64.RawURLEncoding.EncodeToString(fixedHeader)
+	headerSegment := base64.RawURLEncoding.EncodeToString(fixed)
 	payloadSegment := base64.RawURLEncoding.EncodeToString(payload)
 	signed := headerSegment + "." + payloadSegment
-	signature := ed25519.Sign(privateKey, []byte(signed))
+	signature, err := signingkey.Sign(privateKey, []byte(signed))
+	if err != nil {
+		return "", ErrInvalid
+	}
 	return signed + "." + base64.RawURLEncoding.EncodeToString(signature), nil
 }
 

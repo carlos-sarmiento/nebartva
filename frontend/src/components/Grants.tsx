@@ -151,14 +151,14 @@ export function Grants({
     {
       key: "agent",
       header: "Agent",
-      width: proportional(1),
+      width: pixel(110),
       sortable: true,
       renderCell: (g) => <Identity id={g.agent_id} />,
     },
     {
       key: "service",
       header: "Service",
-      width: proportional(1),
+      width: pixel(160),
       sortable: true,
       renderCell: (g) => (
         <Stacked primary={serviceName(g.service_id)} secondary={g.service_id} />
@@ -167,7 +167,7 @@ export function Grants({
     {
       key: "capability",
       header: "Capability",
-      width: proportional(1.5),
+      width: proportional(1, { minWidth: 140 }),
       sortable: true,
       renderCell: (g) => {
         const title = g.display?.title || g.canonical_type;

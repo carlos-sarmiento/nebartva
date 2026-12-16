@@ -94,10 +94,12 @@ export function RegistrationEditor({
     if (
       kind === "agent" &&
       (!split(keys).length ||
-        split(keys).some((k) => !/^[A-Za-z0-9_-]{43}$/.test(k)))
+        split(keys).some(
+          (k) => !/^(?:[A-Za-z0-9_-]{2603}|[A-Za-z0-9_-]{43})$/.test(k),
+        ))
     ) {
       setError(
-        "Provide at least one Ed25519 public key in unpadded base64url format (43 characters).",
+        "Provide at least one ML-DSA-65 public key in unpadded base64url format (2603 characters). Deprecated Ed25519 keys (43 characters) are still accepted.",
       );
       return;
     }
@@ -182,8 +184,8 @@ export function RegistrationEditor({
                   {kind === "agent" ? (
                     <>
                       <TextArea
-                        label="Ed25519 public keys"
-                        description="One unpadded base64url public key per line. Saving replaces the active key set."
+                        label="Public keys"
+                        description="One ML-DSA-65 public key per line, unpadded base64url (2603 characters). Ed25519 keys are deprecated. Saving replaces the active key set."
                         value={keys}
                         onChange={setKeys}
                         isDisabled={

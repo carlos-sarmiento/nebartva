@@ -3,12 +3,11 @@ package store
 import (
 	"bytes"
 	"context"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -23,6 +22,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/config"
 	"github.com/carlos-sarmiento/nebartva/internal/domain"
 	"github.com/carlos-sarmiento/nebartva/internal/identity"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	_ "modernc.org/sqlite"
 )
 
@@ -801,11 +801,11 @@ func (s *Store) refreshAgents(ctx context.Context) error {
 		agent := agents[id]
 		agent.Enabled = enabled
 		if encoded.Valid {
-			key, err := base64.RawURLEncoding.DecodeString(encoded.String)
-			if err != nil || len(key) != ed25519.PublicKeySize {
+			key, err := signingkey.Parse(encoded.String)
+			if err != nil {
 				return fmt.Errorf("invalid stored public key for %s", id)
 			}
-			agent.Keys = append(agent.Keys, ed25519.PublicKey(key))
+			agent.Keys = append(agent.Keys, key)
 		}
 		agents[id] = agent
 	}
@@ -825,7 +825,7 @@ func (s *Store) LookupAgent(agentID string) (identity.Agent, bool) {
 	return agent, ok
 }
 
-func (s *Store) LookupAgentKeys(agentID string) (bool, []ed25519.PublicKey, bool) {
+func (s *Store) LookupAgentKeys(agentID string) (bool, []crypto.PublicKey, bool) {
 	agent, ok := s.LookupAgent(agentID)
 	return agent.Enabled, agent.Keys, ok
 }
@@ -2480,12 +2480,12 @@ func capabilityHash(serviceID, capabilityType string, payload []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// newID returns 128 random bits. crypto/rand.Read never returns an error
+// (it crashes the program if the system source fails), so there is no
+// predictable fallback.
 func newID() string {
 	bytes := make([]byte, 16)
-	if _, err := rand.Read(bytes); err != nil {
-		sum := sha256.Sum256([]byte(fmt.Sprintf("%d", time.Now().UnixNano())))
-		copy(bytes, sum[:16])
-	}
+	_, _ = rand.Read(bytes)
 	return hex.EncodeToString(bytes)
 }
 

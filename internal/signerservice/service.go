@@ -3,7 +3,7 @@ package signerservice
 import (
 	"bufio"
 	"context"
-	"crypto/ed25519"
+	"crypto"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
@@ -23,7 +23,7 @@ import (
 
 type Service struct {
 	config     *Config
-	privateKey ed25519.PrivateKey
+	privateKey crypto.Signer
 	keyID      string
 	runtimes   map[string]runtimeRegistration
 	http       *http.Client
@@ -35,7 +35,7 @@ type runtimeRegistration struct {
 	uids map[uint32]bool
 }
 
-func New(cfg *Config, privateKey ed25519.PrivateKey, keyID string) *Service {
+func New(cfg *Config, privateKey crypto.Signer, keyID string) *Service {
 	service := &Service{
 		config: cfg, privateKey: privateKey, keyID: keyID,
 		runtimes: map[string]runtimeRegistration{},

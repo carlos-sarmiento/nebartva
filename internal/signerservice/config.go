@@ -2,9 +2,7 @@ package signerservice
 
 import (
 	"bytes"
-	"crypto/ed25519"
-	"crypto/x509"
-	"encoding/pem"
+	"crypto"
 	"errors"
 	"fmt"
 	"io"
@@ -14,6 +12,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/duration"
 	"github.com/carlos-sarmiento/nebartva/internal/requestattestation"
 	"github.com/carlos-sarmiento/nebartva/internal/securefile"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	"gopkg.in/yaml.v3"
 )
 
@@ -91,7 +90,9 @@ func (c *Config) Validate() error {
 	return errors.Join(problems...)
 }
 
-func LoadPrivateKey(path string) (ed25519.PrivateKey, string, error) {
+// LoadPrivateKey reads a PKCS #8 PEM signer key: ML-DSA-65, or a
+// deprecated Ed25519 key accepted only until existing signers migrate.
+func LoadPrivateKey(path string) (crypto.Signer, string, error) {
 	data, err := securefile.ReadProtected(path, 16*1024)
 	if err != nil {
 		return nil, "", errors.New("signer key rejected")
@@ -99,7 +100,7 @@ func LoadPrivateKey(path string) (ed25519.PrivateKey, string, error) {
 	return parsePrivateKey(data)
 }
 
-func LoadConfiguredPrivateKey(cfg *Config) (ed25519.PrivateKey, string, error) {
+func LoadConfiguredPrivateKey(cfg *Config) (crypto.Signer, string, error) {
 	if cfg == nil || (cfg.PrivateKeyFile == "") == (cfg.PrivateKeyPEM == "") {
 		return nil, "", errors.New("signer key rejected")
 	}
@@ -109,15 +110,10 @@ func LoadConfiguredPrivateKey(cfg *Config) (ed25519.PrivateKey, string, error) {
 	return parsePrivateKey([]byte(cfg.PrivateKeyPEM))
 }
 
-func parsePrivateKey(data []byte) (ed25519.PrivateKey, string, error) {
-	block, rest := pem.Decode(data)
-	if block == nil || len(bytes.TrimSpace(rest)) != 0 || block.Type != "PRIVATE KEY" {
+func parsePrivateKey(data []byte) (crypto.Signer, string, error) {
+	key, err := signingkey.ParsePrivateKeyPEM(data)
+	if err != nil {
 		return nil, "", errors.New("signer key rejected")
 	}
-	parsed, err := x509.ParsePKCS8PrivateKey(block.Bytes)
-	key, ok := parsed.(ed25519.PrivateKey)
-	if err != nil || !ok || len(key) != ed25519.PrivateKeySize {
-		return nil, "", errors.New("signer key rejected")
-	}
-	return key, requestattestation.KeyID(key.Public().(ed25519.PublicKey)), nil
+	return key, signingkey.SignerKeyID(key), nil
 }

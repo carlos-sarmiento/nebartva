@@ -1,6 +1,7 @@
 package requestattestation
 
 import (
+	"crypto"
 	"crypto/ed25519"
 	"testing"
 	"time"
@@ -8,10 +9,10 @@ import (
 
 type testAgents map[string]struct {
 	enabled bool
-	keys    []ed25519.PublicKey
+	keys    []crypto.PublicKey
 }
 
-func (r testAgents) LookupAgentKeys(id string) (bool, []ed25519.PublicKey, bool) {
+func (r testAgents) LookupAgentKeys(id string) (bool, []crypto.PublicKey, bool) {
 	value, ok := r[id]
 	return value.enabled, value.keys, ok
 }
@@ -28,7 +29,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 	agentPublic, agentPrivate, _ := ed25519.GenerateKey(nil)
 	oldPublic, oldPrivate, _ := ed25519.GenerateKey(nil)
 	newPublic, _, _ := ed25519.GenerateKey(nil)
-	agents := testAgents{"fossil": {enabled: true, keys: []ed25519.PublicKey{agentPublic}}}
+	agents := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
 	localClaims := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "fossil", SessionID: "session-a", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: LocalAudience}
 	assertion, err := SignLocalAssertion(agentPrivate, localClaims)
 	if err != nil {
@@ -54,7 +55,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	signers := testSigners{"local": {Enabled: true, Keys: map[string]ed25519.PublicKey{KeyID(oldPublic): oldPublic, KeyID(newPublic): newPublic}, AllowedAgents: map[string]bool{"fossil": true}, AllowedRuntimes: map[string]bool{"openclaw-host": true}}}
+	signers := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(oldPublic): oldPublic, KeyID(newPublic): newPublic}, AllowedAgents: map[string]bool{"fossil": true}, AllowedRuntimes: map[string]bool{"openclaw-host": true}}}
 	verified, err := VerifyAttestation(token, signers, agents, "canary", now, 5*time.Second)
 	if err != nil || verified.Principal.SessionID != "session-a" {
 		t.Fatalf("verified=%#v error=%v", verified, err)
@@ -68,7 +69,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 			t.Fatalf("optional agent filter: %v", err)
 		}
 		if len(ids) == 0 {
-			disabled := testAgents{"fossil": {enabled: false, keys: []ed25519.PublicKey{agentPublic}}}
+			disabled := testAgents{"fossil": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}
 			if _, err := VerifyAttestation(token, testSigners{"local": registration}, disabled, "canary", now, 5*time.Second); err == nil {
 				t.Fatal("empty filter accepted disabled identity")
 			}
@@ -102,11 +103,11 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 			return token, changed, agents, "canary", now
 		}},
 		{"disabled agent", func() (string, testSigners, testAgents, string, time.Time) {
-			return token, signers, testAgents{"fossil": {enabled: false, keys: []ed25519.PublicKey{agentPublic}}}, "canary", now
+			return token, signers, testAgents{"fossil": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}, "canary", now
 		}},
 		{"removed rotated key", func() (string, testSigners, testAgents, string, time.Time) {
 			registration := signers["local"]
-			registration.Keys = map[string]ed25519.PublicKey{KeyID(newPublic): newPublic}
+			registration.Keys = map[string]crypto.PublicKey{KeyID(newPublic): newPublic}
 			return token, testSigners{"local": registration}, agents, "canary", now
 		}},
 		{"bad signature", func() (string, testSigners, testAgents, string, time.Time) {
@@ -130,7 +131,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 func TestAssertionRejectsWrongAudienceFutureRuntimeAndUnknownClaims(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	publicKey, privateKey, _ := ed25519.GenerateKey(nil)
-	registry := testAgents{"fossil": {enabled: true, keys: []ed25519.PublicKey{publicKey}}}
+	registry := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{publicKey}}}
 	base := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "runtime", IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: LocalAudience}
 	for _, mutate := range []func(*LocalAssertionClaims){
 		func(value *LocalAssertionClaims) { value.Audience = "remote" },

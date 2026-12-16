@@ -20,6 +20,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/domain"
 	"github.com/carlos-sarmiento/nebartva/internal/duration"
 	"github.com/carlos-sarmiento/nebartva/internal/principal"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 // runtimeIDPattern matches the runtime IDs that signed assertions may carry.
@@ -417,7 +418,71 @@ func (b BrowserConfig) validate() []error {
 }
 
 type ChannelConfig struct {
-	Ikat *IkatConfig `yaml:"ikat"`
+	Ikat     *IkatConfig     `yaml:"ikat"`
+	Webhooks []WebhookConfig `yaml:"webhooks"`
+}
+
+// MinimumWebhookSecretBytes is the shortest accepted webhook signing secret.
+const MinimumWebhookSecretBytes = 32
+
+// WebhookConfig is one signed approval-notification endpoint. Approval proofs
+// name it as {"adapter":"webhook","target":"<id>"}.
+type WebhookConfig struct {
+	ID  string `yaml:"id"`
+	URL string `yaml:"url"`
+	// SigningSecret keys the HMAC-SHA256 signature; its bytes are the key.
+	SigningSecret Secret `yaml:"signing_secret"`
+	// OperatorURL is the operator UI base for links in notifications, for
+	// example https://nebartva.example.test/operator. Omitted, it is
+	// server.public_origin followed by /operator.
+	OperatorURL string `yaml:"operator_url"`
+}
+
+var webhookIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
+
+// ValidWebhookID reports whether value can name a webhook: the same shape an
+// approval proof's webhook target must have.
+func ValidWebhookID(value string) bool { return webhookIDPattern.MatchString(value) }
+
+// validateWebhooks never echoes a URL or secret: a receiver URL may carry
+// a credential of its own.
+func validateWebhooks(webhooks []WebhookConfig) []error {
+	var problems []error
+	seen := map[string]bool{}
+	for index, webhook := range webhooks {
+		name := fmt.Sprintf("channels.webhooks[%d]", index)
+		if !ValidWebhookID(webhook.ID) {
+			problems = append(problems, fmt.Errorf("%s id must be 1-64 lowercase letters, digits, '-' or '_', starting with a letter or digit", name))
+		} else if seen[webhook.ID] {
+			problems = append(problems, fmt.Errorf("channels.webhooks lists id %q more than once", webhook.ID))
+		} else {
+			name = fmt.Sprintf("channels.webhooks %q", webhook.ID)
+		}
+		seen[webhook.ID] = true
+		if !validWebhookURL(webhook.URL, true) {
+			problems = append(problems, fmt.Errorf("%s url must be an HTTPS URL without credentials or fragment", name))
+		}
+		if len(webhook.SigningSecret.Value()) < MinimumWebhookSecretBytes {
+			problems = append(problems, fmt.Errorf("%s signing_secret must be at least %d bytes", name, MinimumWebhookSecretBytes))
+		}
+		if webhook.OperatorURL != "" && !validWebhookURL(webhook.OperatorURL, false) {
+			problems = append(problems, fmt.Errorf("%s operator_url must be an HTTPS URL without credentials, query, or fragment", name))
+		}
+	}
+	return problems
+}
+
+// validWebhookURL accepts an absolute HTTPS URL of at most 2048 bytes. Any
+// host is allowed, private addresses included.
+func validWebhookURL(value string, allowQuery bool) bool {
+	if value == "" || len(value) > 2048 || strings.ContainsAny(value, "\r\n\t ") {
+		return false
+	}
+	parsed, err := url.Parse(value)
+	if err != nil || parsed.Scheme != "https" || parsed.Opaque != "" || parsed.Host == "" || parsed.Hostname() == "" || parsed.User != nil || parsed.Fragment != "" || parsed.RawFragment != "" || strings.Contains(value, "#") {
+		return false
+	}
+	return allowQuery || (parsed.RawQuery == "" && !parsed.ForceQuery)
 }
 
 type IkatConfig struct {
@@ -747,9 +812,8 @@ func (c *Config) Validate() error {
 		}
 		seenAgents[agent.ID] = true
 		for _, encoded := range agent.PublicKeys {
-			key, err := base64.RawURLEncoding.DecodeString(encoded)
-			if err != nil || len(key) != 32 {
-				problems = append(problems, fmt.Errorf("agent %q has an invalid Ed25519 public key", agent.ID))
+			if !signingkey.Valid(encoded) {
+				problems = append(problems, fmt.Errorf("agent %q has an invalid public key (ML-DSA-65, or deprecated Ed25519)", agent.ID))
 			}
 		}
 	}
@@ -763,9 +827,8 @@ func (c *Config) Validate() error {
 		}
 		seenIssuers[issuer.ID] = true
 		for _, encoded := range issuer.PublicKeys {
-			key, err := base64.RawURLEncoding.DecodeString(encoded)
-			if err != nil || len(key) != 32 {
-				problems = append(problems, fmt.Errorf("principal issuer %q has an invalid Ed25519 public key", issuer.ID))
+			if !signingkey.Valid(encoded) {
+				problems = append(problems, fmt.Errorf("principal issuer %q has an invalid public key (ML-DSA-65, or deprecated Ed25519)", issuer.ID))
 			}
 		}
 		if issuer.AgentIDPrefix == "service." {
@@ -859,9 +922,8 @@ func (c *Config) Validate() error {
 			}
 			seenSigners[signer.ID] = true
 			for _, encoded := range signer.PublicKeys {
-				key, err := base64.RawURLEncoding.DecodeString(encoded)
-				if err != nil || len(key) != 32 {
-					problems = append(problems, fmt.Errorf("request signer %q has an invalid Ed25519 public key", signer.ID))
+				if !signingkey.Valid(encoded) {
+					problems = append(problems, fmt.Errorf("request signer %q has an invalid public key (ML-DSA-65, or deprecated Ed25519)", signer.ID))
 				}
 			}
 			for _, runtimeID := range signer.AllowedRuntimes {
@@ -880,6 +942,7 @@ func (c *Config) Validate() error {
 			problems = append(problems, errors.New("channels.ikat bot_user_id, bot_token, and approver_user_ids are required"))
 		}
 	}
+	problems = append(problems, validateWebhooks(c.Channels.Webhooks)...)
 	return errors.Join(problems...)
 }
 

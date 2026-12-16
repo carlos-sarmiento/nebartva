@@ -1,0 +1,99 @@
+# Nebartva quick start. DEVELOPMENT ONLY: throwaway keys, a gateway that
+# signs every browser in as one fixed operator, and a published port bound
+# to 127.0.0.1 by default. See README.md.
+name: nebartva-quickstart
+
+x-base: &base
+  image: nebartva-quickstart:dev
+  user: "${QS_UID:-10001}:${QS_GID:-10001}"
+  networks: [quickstart]
+  environment: &env
+    SSL_CERT_FILE: /run/quickstart-ca/ca.pem
+    QS_PORT: "${QS_PORT:-8443}"
+  restart: unless-stopped
+
+services:
+  setup:
+    <<: *base
+    build:
+      context: ../..
+      dockerfile: examples/quickstart/Dockerfile
+    command: ["quickstart", "setup"]
+    volumes:
+      - state:/run/quickstart
+    restart: "no"
+
+  gateway:
+    <<: *base
+    command: ["quickstart", "gateway"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    ports:
+      - "${QS_BIND:-127.0.0.1}:${QS_PORT:-8443}:8443"
+    volumes:
+      - state:/run/quickstart:ro
+    networks:
+      quickstart:
+        ipv4_address: 10.213.71.10
+        aliases: [nebartva.quickstart.test, canary.quickstart.test]
+
+  nebartva:
+    <<: *base
+    command: ["nebartva"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    volumes:
+      - {type: volume, source: state, target: /run/nebartva, read_only: true, volume: {subpath: nebartva}}
+      - {type: volume, source: state, target: /run/quickstart-ca, read_only: true, volume: {subpath: ca}}
+      - data:/var/lib/nebartva
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8680/healthz"]
+      interval: 2s
+      retries: 30
+
+  canary:
+    <<: *base
+    command: ["nebartva-canary"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    volumes:
+      - {type: volume, source: state, target: /run/nebartva-canary, read_only: true, volume: {subpath: canary}}
+      - {type: volume, source: state, target: /run/quickstart-ca, read_only: true, volume: {subpath: ca}}
+
+  signer:
+    <<: *base
+    command: ["nebartva-request-signer"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    volumes:
+      - {type: volume, source: state, target: /run/nebartva-request-signer, read_only: true, volume: {subpath: signer}}
+      - {type: volume, source: state, target: /run/quickstart-ca, read_only: true, volume: {subpath: ca}}
+      - socket:/run/nebartva-socket
+
+  # The agent: keeps its session files current and holds the MCP proxy.
+  agent:
+    <<: *base
+    command: ["nebartva-agent", "session", "-key", "/run/quickstart-agent/agent-key.pem", "-agent", "quickstart-agent", "-runtime", "quickstart-runtime", "-dir", "/tmp/session"]
+    depends_on:
+      setup: {condition: service_completed_successfully}
+    environment:
+      <<: *env
+      AGENT_SESSION_TOKEN_FILE: /tmp/session/session-token
+      NEBARTVA_APPROVAL_ASSERTION_FILE: /tmp/session/approval-assertion
+      NEBARTVA_SESSION_ASSERTION_FILE: /tmp/session/session-assertion
+      NEBARTVA_REQUEST_SIGNER_SOCKET: /run/nebartva-socket/request-signer.sock
+    volumes:
+      - {type: volume, source: state, target: /run/quickstart-agent, read_only: true, volume: {subpath: agent}}
+      - {type: volume, source: state, target: /run/quickstart-ca, read_only: true, volume: {subpath: ca}}
+      - socket:/run/nebartva-socket
+
+networks:
+  quickstart:
+    ipam:
+      config:
+        - subnet: 10.213.71.0/24
+
+volumes:
+  state:
+  data:
+  socket:

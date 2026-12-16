@@ -19,6 +19,7 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva ./cmd/neb
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-canary ./cmd/nebartva-canary \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-e2e ./cmd/nebartva-e2e \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-mcp-proxy ./cmd/nebartva-mcp-proxy \
+    && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-agent ./cmd/nebartva-agent \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-http ./cmd/nebartva-http \
     && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nebartva-request-signer ./cmd/nebartva-request-signer
 
@@ -30,7 +31,7 @@ RUN apk add --no-cache ca-certificates tzdata \
     && install -d -m 1777 \
         /run/nebartva /run/nebartva-canary /run/nebartva-e2e /run/nebartva-mcp-proxy /run/nebartva-request-signer /var/lib/nebartva
 
-COPY --from=build /out/nebartva /out/nebartva-canary /out/nebartva-e2e /out/nebartva-mcp-proxy /out/nebartva-request-signer /out/nebartva-http /usr/local/bin/
+COPY --from=build /out/nebartva /out/nebartva-canary /out/nebartva-e2e /out/nebartva-mcp-proxy /out/nebartva-agent /out/nebartva-request-signer /out/nebartva-http /usr/local/bin/
 COPY --chmod=0644 LICENSE frontend/public/licenses/OFL-1.1-Figtree.txt /usr/share/licenses/nebartva/
 
 RUN chmod -R a+rX /usr/local/bin

@@ -15,7 +15,11 @@ import type {
   PowerSearchConfig,
   PowerSearchFilter,
 } from "@astryxdesign/core/PowerSearch";
-import { Table, useTableSortable } from "@astryxdesign/core/Table";
+import {
+  Table,
+  useTableColumnResize,
+  useTableSortable,
+} from "@astryxdesign/core/Table";
 import type {
   TableSortState,
   TableProps,
@@ -28,6 +32,11 @@ import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { CountPill } from "./ui";
 import { ageTone, type Tone } from "../status";
 import type { SortDirection } from "../filters";
+import {
+  loadColumnWidths,
+  saveColumnWidths,
+  type ColumnWidths,
+} from "../columnWidths";
 
 /** A tab panel's title row: heading, count, description and one action. */
 export function PanelHeader({
@@ -276,6 +285,55 @@ export function DataTable<T extends Record<string, unknown>>({
     ...c,
     sortable: c.key !== "actions" && c.key !== "decisionActions",
   }));
+  // Dragged column widths are kept per table, keyed by its label.
+  const columnKeys = columns.map((c) => c.key);
+  const fill = columns.reduce<TableColumn<T> | undefined>(
+    (best, c) =>
+      c.width?.type === "proportional" &&
+      (!best || c.width.value > (best.width?.value ?? 0))
+        ? c
+        : best,
+    undefined,
+  )?.key;
+  const [columnWidths, setColumnWidths] = useState<ColumnWidths>(() =>
+    loadColumnWidths(label, columnKeys),
+  );
+  const resize = useTableColumnResize<T>({
+    // The plugin reads only each column's key, width and resizability.
+    columns: columns.map(({ key, width, resizable }) => ({
+      key,
+      width,
+      resizable,
+    })),
+    // Without this, a fixed-width column could never be dragged narrower
+    // than its default width.
+    minWidth: 60,
+    columnWidths,
+    onColumnResizeEnd: (updates) =>
+      setColumnWidths((previous) => {
+        const next = { ...previous, ...updates };
+        // The widest flexible column keeps no stored width so it takes up
+        // the slack and every other column stays exactly as dragged.
+        if (fill) delete next[fill];
+        saveColumnWidths(label, next);
+        return next;
+      }),
+  });
+  // Astryx always sizes the last column to the space the others leave, so a
+  // handle on its outer edge would move nothing. Show no handle there.
+  const lastKey = columns.at(-1)?.key;
+  const resizeHeaders: typeof resize = {
+    ...resize,
+    transformHeaderCell: (cellProps, column, ...rest) =>
+      column.key === lastKey
+        ? cellProps
+        : (resize.transformHeaderCell?.(cellProps, column, ...rest) ??
+          cellProps),
+  };
+  const resetWidths = () => {
+    saveColumnWidths(label, {});
+    setColumnWidths({});
+  };
   const plugin = useTableSortable<T, string>({
     sort: sortState(sort.key, sort.direction),
     allowUnsortedState: false,
@@ -331,18 +389,29 @@ export function DataTable<T extends Record<string, unknown>>({
   );
   if (!phone)
     return (
-      <Table
-        {...props}
-        data={rows}
-        columns={columns.map((c) => ({
-          ...c,
-          header:
-            typeof c.header === "string" ? c.header.toUpperCase() : c.header,
-        }))}
-        textOverflow="wrap"
-        plugins={{ ...props.plugins, sort: plugin }}
-        aria-label={label}
-      />
+      <VStack gap={2}>
+        <Table
+          {...props}
+          data={rows}
+          columns={columns.map((c) => ({
+            ...c,
+            header:
+              typeof c.header === "string" ? c.header.toUpperCase() : c.header,
+          }))}
+          textOverflow="wrap"
+          plugins={{ ...props.plugins, sort: plugin, resize: resizeHeaders }}
+          aria-label={label}
+        />
+        {Object.keys(columnWidths).length > 0 && (
+          <HStack justify="end">
+            <Button
+              label="Reset column widths"
+              size="sm"
+              onClick={resetWidths}
+            />
+          </HStack>
+        )}
+      </VStack>
     );
   const render = (c: TableColumn<T>, r: T) =>
     c.renderCell ? (

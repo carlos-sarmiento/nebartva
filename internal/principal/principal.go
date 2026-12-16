@@ -7,7 +7,7 @@
 package principal
 
 import (
-	"crypto/ed25519"
+	"crypto"
 	"regexp"
 	"strings"
 )
@@ -35,7 +35,7 @@ type Issuer struct {
 	Enabled   bool
 	Prefix    string
 	RuntimeID string
-	Keys      []ed25519.PublicKey
+	Keys      []crypto.PublicKey
 }
 
 // Issuers is the configured issuer registry. It is built once at startup and

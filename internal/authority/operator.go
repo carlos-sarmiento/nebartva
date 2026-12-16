@@ -2,8 +2,6 @@ package authority
 
 import (
 	"context"
-	"crypto/ed25519"
-	"encoding/base64"
 	"errors"
 	"regexp"
 	"strings"
@@ -11,6 +9,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/config"
 	"github.com/carlos-sarmiento/nebartva/internal/domain"
 	"github.com/carlos-sarmiento/nebartva/internal/principal"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	"github.com/carlos-sarmiento/nebartva/internal/store"
 )
 
@@ -76,8 +75,7 @@ func (a *Authority) saveRegistrationChecked(ctx context.Context, kind string, in
 			return errors.New("public_keys_required")
 		}
 		for _, key := range input.PublicKeys {
-			b, err := base64.RawURLEncoding.DecodeString(key)
-			if err != nil || len(b) != ed25519.PublicKeySize {
+			if !signingkey.Valid(key) {
 				return errors.New("invalid_public_key")
 			}
 		}

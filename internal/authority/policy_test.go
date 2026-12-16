@@ -64,7 +64,7 @@ func TestPolicyIsImportedValidatedAndAppliedLive(t *testing.T) {
 		name, want string
 		mutate     func(*config.Policy)
 	}{
-		{"bad signer key", "invalid Ed25519 public key", func(p *config.Policy) { p.RequestSigners[0].PublicKeys = []string{"not-a-key"} }},
+		{"bad signer key", "invalid public key (ML-DSA-65, or deprecated Ed25519)", func(p *config.Policy) { p.RequestSigners[0].PublicKeys = []string{"not-a-key"} }},
 		{"unknown agent", `references unknown agent "ghost"`, func(p *config.Policy) { p.RequestSigners[0].AllowedAgents = []string{"ghost"} }},
 		{"relay without service", "allow_relay requires a registered service", func(p *config.Policy) {
 			p.RequestSigners = append(p.RequestSigners, config.RequestSignerConfig{ID: "nobody", Enabled: true, AllowRelay: true, PublicKeys: p.RequestSigners[0].PublicKeys, AllowedRuntimes: []string{"x"}})

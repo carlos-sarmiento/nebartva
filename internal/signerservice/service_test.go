@@ -1,7 +1,6 @@
 package signerservice
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"crypto/x509"
 	"encoding/base64"
@@ -64,7 +63,7 @@ func TestLoadConfiguredPrivateKeyAcceptsInlinePKCS8(t *testing.T) {
 	}
 	pemValue := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: encoded})
 	loaded, keyID, err := LoadConfiguredPrivateKey(&Config{PrivateKeyPEM: Secret(pemValue)})
-	if err != nil || !bytes.Equal(loaded, privateKey) || keyID != requestattestation.KeyID(privateKey.Public().(ed25519.PublicKey)) {
+	if err != nil || !privateKey.Equal(loaded) || keyID != requestattestation.KeyID(privateKey.Public().(ed25519.PublicKey)) {
 		t.Fatalf("keyID=%q err=%v", keyID, err)
 	}
 	if Secret(pemValue).String() != "[REDACTED]" {
@@ -84,7 +83,7 @@ func TestSignerKeyRequiresProtectedRegularSingleLinkFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	loaded, keyID, err := LoadPrivateKey(path)
-	if err != nil || !loaded.Equal(privateKey) || keyID == "" {
+	if err != nil || !privateKey.Equal(loaded) || keyID == "" {
 		t.Fatalf("key rejected: %v", err)
 	}
 	if err := os.Chmod(path, 0o640); err != nil {

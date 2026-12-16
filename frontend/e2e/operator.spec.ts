@@ -1,6 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { mockAPI, snapshot, requests } from "./fixtures";
 
+// A resizable column's header also holds its resize handle, whose label joins
+// the header's accessible name.
+const header = (name: string) =>
+  new RegExp(`^${name}( Resize column ${name})?$`);
+
 const tabs = [
   "inbox",
   "requests",
@@ -98,7 +103,7 @@ test("registry sorting reorders rows and history sorting goes to the server", as
   const table = page.getByRole("table", { name: "services", exact: true });
   await expect(table.getByRole("row").nth(1)).toContainText("Archive service");
   await table
-    .getByRole("columnheader", { name: "SERVICE", exact: true })
+    .getByRole("columnheader", { name: header("SERVICE") })
     .getByRole("button")
     .click();
   await expect(table.getByRole("row").nth(1)).toContainText("Document service");
@@ -112,13 +117,72 @@ test("registry sorting reorders rows and history sorting goes to the server", as
       return u.pathname.endsWith(tab) && u.searchParams.get("sort") === key;
     });
     await page
-      .getByRole("columnheader", { name: column, exact: true })
+      .getByRole("columnheader", { name: header(column) })
       .getByRole("button")
       .click();
     const request = await sent;
     expect(new URL(request.url()).searchParams.get("cursor")).toBeNull();
     expect(new URL(request.url()).searchParams.get("direction")).toBe("asc");
   }
+});
+
+test("dragged column widths stick across reloads and can be reset", async ({
+  page,
+}) => {
+  await page.goto("#requests");
+  const table = page.getByRole("table", {
+    name: "request history",
+    exact: true,
+  });
+  const agent = table.getByRole("columnheader", { name: header("AGENT") });
+  await expect(agent).toBeVisible();
+  const before = (await agent.boundingBox())!.width;
+  const handle = table.getByRole("separator", { name: "Resize column AGENT" });
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 50, box.y + box.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await agent.boundingBox())!.width)
+    .toBeLessThan(before - 30);
+  const resized = (await agent.boundingBox())!.width;
+  await page.reload();
+  await expect
+    .poll(async () => (await agent.boundingBox())!.width)
+    .toBeCloseTo(resized, 0);
+  await page.getByRole("button", { name: "Reset column widths" }).click();
+  await expect
+    .poll(async () => (await agent.boundingBox())!.width)
+    .toBeCloseTo(before, 0);
+  await expect(
+    page.getByRole("button", { name: "Reset column widths" }),
+  ).toHaveCount(0);
+  // The last column takes the remaining width, so it offers no handle; the
+  // column before it still resizes.
+  await expect(
+    table.getByRole("separator", { name: "Resize column DECIDED" }),
+  ).toHaveCount(0);
+  const outcome = table.getByRole("columnheader", { name: header("OUTCOME") });
+  const outcomeBefore = (await outcome.boundingBox())!.width;
+  const edge = (await table
+    .getByRole("separator", { name: "Resize column OUTCOME" })
+    .boundingBox())!;
+  await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    edge.x + edge.width / 2 + 40,
+    edge.y + edge.height / 2,
+    {
+      steps: 5,
+    },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await outcome.boundingBox())!.width)
+    .toBeGreaterThan(outcomeBefore + 25);
 });
 
 test("search supports keyboard commit/removal, readable references, URL restore and highlighting", async ({
@@ -742,7 +806,7 @@ test("trust and limits edits the policy with the revision it was read at", async
           error: {
             code: "policy_invalid",
             message:
-              'request signer "new-signer" has an invalid Ed25519 public key',
+              'request signer "new-signer" has an invalid public key (ML-DSA-65, or deprecated Ed25519)',
           },
         },
       });
@@ -761,13 +825,13 @@ test("trust and limits edits the policy with the revision it was read at", async
   await page.getByRole("button", { name: "Add signer", exact: true }).click();
   let dialog = page.getByRole("dialog");
   await dialog.getByLabel("Signer ID").fill("new-signer");
-  await dialog.getByLabel("Ed25519 public keys").fill("not-a-key");
+  await dialog.getByLabel("Public keys").fill("not-a-key");
   await dialog.getByLabel("Allowed runtimes").fill("ilekun");
   await dialog.getByRole("button", { name: "Add signer", exact: true }).click();
   await expect(dialog).toContainText(
-    'Not saved: request signer "new-signer" has an invalid Ed25519 public key',
+    'Not saved: request signer "new-signer" has an invalid public key (ML-DSA-65, or deprecated Ed25519)',
   );
-  await dialog.getByLabel("Ed25519 public keys").fill(key);
+  await dialog.getByLabel("Public keys").fill(key);
   await dialog.getByRole("button", { name: "Add signer", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByText("new-signer", { exact: true })).toBeVisible();

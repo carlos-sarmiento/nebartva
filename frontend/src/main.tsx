@@ -517,7 +517,6 @@ function App() {
     >
       <Layout
         height="auto"
-        contentWidth={1640}
         content={
           <LayoutContent padding={6} isScrollable={false}>
             <VStack gap={6}>

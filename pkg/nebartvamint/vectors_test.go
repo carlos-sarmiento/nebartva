@@ -2,7 +2,9 @@ package nebartvamint
 
 import (
 	"bytes"
+	"crypto"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -13,7 +15,18 @@ import (
 	"testing"
 )
 
-var update = flag.Bool("update", false, "rewrite testdata/vectors.json")
+var update = flag.Bool("update", false, "rewrite testdata/vectors*.json")
+
+// The vector sets. vectors-mldsa65.json is the set to copy. vectors.json is
+// the deprecated Ed25519 set, kept unchanged only while existing runtimes
+// still mint Ed25519 tokens; it is removed with Ed25519 support.
+var vectorSets = []struct {
+	file      string
+	algorithm string
+}{
+	{"vectors-mldsa65.json", AlgorithmMLDSA65},
+	{"vectors.json", algorithmEdDSA},
+}
 
 // VectorTime is the iat of every vector. Nebartva's tests verify the vectors
 // a few seconds later.
@@ -21,6 +34,7 @@ const VectorTime = 1788100000
 
 type vectorFile struct {
 	Comment    string            `json:"comment"`
+	Algorithm  string            `json:"algorithm,omitempty"`
 	Seeds      map[string]string `json:"seeds"`
 	PublicKeys map[string]string `json:"public_keys"`
 	KeyIDs     map[string]string `json:"key_ids"`
@@ -35,29 +49,63 @@ type vector struct {
 	Token  string          `json:"token"`
 }
 
-// vectorKey derives a fixed test key. Never use these keys outside tests.
-func vectorKey(name string) ed25519.PrivateKey {
+// vectorSeed derives a fixed 32-byte test seed. Never use these keys outside
+// tests.
+func vectorSeed(name string) []byte {
 	seed := sha256.Sum256([]byte("nebartvamint test vector key " + name))
-	return ed25519.NewKeyFromSeed(seed[:])
+	return seed[:]
 }
 
-func buildVectors(t *testing.T) vectorFile {
+// keyFromSeed builds the private key a vector seed names.
+func keyFromSeed(algorithm string, seed []byte) crypto.Signer {
+	if algorithm == algorithmEdDSA {
+		return ed25519.NewKeyFromSeed(seed)
+	}
+	key, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), seed)
+	if err != nil {
+		panic(err)
+	}
+	return key
+}
+
+func vectorKey(algorithm, name string) crypto.Signer {
+	return keyFromSeed(algorithm, vectorSeed(name))
+}
+
+func buildVectors(t *testing.T, algorithm string) vectorFile {
 	t.Helper()
 	keys := []string{"ilekun-issuer", "ilekun-signer", "ilekun-relay", "fossil-agent", "host-key"}
 	file := vectorFile{
-		Comment:    "Synthetic test vectors for pkg/nebartvamint. Seeds are unpadded base64url Ed25519 seeds. Never use these keys outside tests.",
+		Comment:    "Synthetic test vectors for pkg/nebartvamint. Seeds are unpadded base64url ML-DSA-65 seeds (crypto/mldsa NewPrivateKey). ML-DSA-65 signatures are randomized: a re-minted token has the same header and payload but a different signature. Never use these keys outside tests.",
+		Algorithm:  algorithm,
 		Seeds:      map[string]string{},
 		PublicKeys: map[string]string{},
 		KeyIDs:     map[string]string{},
 	}
+	if algorithm == algorithmEdDSA {
+		file.Comment = "Synthetic test vectors for pkg/nebartvamint. Seeds are unpadded base64url Ed25519 seeds. Never use these keys outside tests."
+		file.Algorithm = ""
+	}
 	for _, name := range keys {
-		key := vectorKey(name)
-		file.Seeds[name] = base64.RawURLEncoding.EncodeToString(key.Seed())
-		file.PublicKeys[name] = base64.RawURLEncoding.EncodeToString(key.Public().(ed25519.PublicKey))
-		file.KeyIDs[name] = KeyID(key.Public().(ed25519.PublicKey))
+		key := vectorKey(algorithm, name)
+		file.Seeds[name] = base64.RawURLEncoding.EncodeToString(vectorSeed(name))
+		file.PublicKeys[name] = PublicKey(key.Public())
+		file.KeyIDs[name] = KeyID(key.Public())
+	}
+	previous := map[string]vector{}
+	if existing, err := readVectorFile(vectorFileName(algorithm)); err == nil {
+		for _, item := range existing.Vectors {
+			previous[item.Name] = item
+		}
 	}
 	add := func(name, kind, key string, claims any) string {
-		token, err := mintVector(kind, vectorKey(key), claims)
+		token, err := mintVector(kind, vectorKey(algorithm, key), claims)
+		// A randomized signature changes on every mint. Keep the committed
+		// token when it signs the same input with the same key, so the file
+		// stays stable and nested tokens stay identical.
+		if old, ok := previous[name]; ok && err == nil && signedInput(old.Token) == signedInput(token) && verifyToken(vectorKey(algorithm, key).Public(), old.Token) {
+			token = old.Token
+		}
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
@@ -90,7 +138,60 @@ func buildVectors(t *testing.T) vectorFile {
 	return file
 }
 
-func mintVector(kind string, key ed25519.PrivateKey, claims any) (string, error) {
+func vectorFileName(algorithm string) string {
+	for _, set := range vectorSets {
+		if set.algorithm == algorithm {
+			return set.file
+		}
+	}
+	return ""
+}
+
+func readVectorFile(name string) (vectorFile, error) {
+	var file vectorFile
+	data, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		return file, err
+	}
+	err = json.Unmarshal(data, &file)
+	return file, err
+}
+
+// signedInput is the header and payload of a compact token.
+func signedInput(token string) string {
+	index := strings.LastIndex(token, ".")
+	if index < 0 {
+		return ""
+	}
+	return token[:index]
+}
+
+// verifyToken checks a compact token's signature with the algorithm its
+// header names, which must match the key type.
+func verifyToken(publicKey crypto.PublicKey, token string) bool {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return false
+	}
+	headerBytes, err := base64.RawURLEncoding.DecodeString(parts[0])
+	signature, signatureErr := base64.RawURLEncoding.DecodeString(parts[2])
+	var header struct {
+		Algorithm string `json:"alg"`
+	}
+	if err != nil || signatureErr != nil || json.Unmarshal(headerBytes, &header) != nil {
+		return false
+	}
+	input := []byte(parts[0] + "." + parts[1])
+	switch key := publicKey.(type) {
+	case *mldsa.PublicKey:
+		return header.Algorithm == AlgorithmMLDSA65 && mldsa.Verify(key, input, signature, nil) == nil
+	case ed25519.PublicKey:
+		return header.Algorithm == algorithmEdDSA && ed25519.Verify(key, input, signature)
+	}
+	return false
+}
+
+func mintVector(kind string, key crypto.Signer, claims any) (string, error) {
 	switch kind {
 	case "local-session":
 		return LocalSession(key, claims.(LocalSessionClaims))
@@ -106,39 +207,46 @@ func mintVector(kind string, key ed25519.PrivateKey, claims any) (string, error)
 	return "", ErrInvalid
 }
 
-// TestVectorsAreCurrent rebuilds every vector and requires the committed file
-// to match byte for byte. Run with -update to rewrite it.
+// TestVectorsAreCurrent rebuilds every vector and requires the committed
+// files to match byte for byte. A committed ML-DSA-65 token is kept when it
+// still signs the rebuilt header and payload. Run with -update to rewrite.
 func TestVectorsAreCurrent(t *testing.T) {
-	built := buildVectors(t)
-	encoded, err := json.MarshalIndent(built, "", "  ")
-	if err != nil {
-		t.Fatal(err)
-	}
-	encoded = append(encoded, '\n')
-	path := filepath.Join("testdata", "vectors.json")
-	if *update {
-		if err := os.WriteFile(path, encoded, 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	committed, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(committed, encoded) {
-		t.Fatal("testdata/vectors.json is stale; run go test ./pkg/nebartvamint -run TestVectorsAreCurrent -update")
+	for _, set := range vectorSets {
+		t.Run(set.file, func(t *testing.T) {
+			built := buildVectors(t, set.algorithm)
+			encoded, err := json.MarshalIndent(built, "", "  ")
+			if err != nil {
+				t.Fatal(err)
+			}
+			encoded = append(encoded, '\n')
+			path := filepath.Join("testdata", set.file)
+			if *update {
+				if err := os.WriteFile(path, encoded, 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			committed, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(committed, encoded) {
+				t.Fatalf("testdata/%s is stale; run go test ./pkg/nebartvamint -run TestVectorsAreCurrent -update", set.file)
+			}
+		})
 	}
 }
 
 // TestVectorsMintFromFile mints every vector from the committed seeds and
 // claims alone, as a consumer that copies the file would.
 func TestVectorsMintFromFile(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("testdata", "vectors.json"))
-	if err != nil {
-		t.Fatal(err)
+	for _, set := range vectorSets {
+		t.Run(set.file, func(t *testing.T) { testVectorsMintFromFile(t, set.file, set.algorithm) })
 	}
-	var file vectorFile
-	if err := json.Unmarshal(data, &file); err != nil {
+}
+
+func testVectorsMintFromFile(t *testing.T, name, algorithm string) {
+	file, err := readVectorFile(name)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if len(file.Vectors) != 10 {
@@ -147,10 +255,13 @@ func TestVectorsMintFromFile(t *testing.T) {
 	for _, item := range file.Vectors {
 		t.Run(item.Name, func(t *testing.T) {
 			seed, err := base64.RawURLEncoding.DecodeString(file.Seeds[item.Key])
-			if err != nil || len(seed) != ed25519.SeedSize {
+			if err != nil || len(seed) != 32 {
 				t.Fatal("bad seed")
 			}
-			key := ed25519.NewKeyFromSeed(seed)
+			key := keyFromSeed(algorithm, seed)
+			if PublicKey(key.Public()) != file.PublicKeys[item.Key] || KeyID(key.Public()) != file.KeyIDs[item.Key] {
+				t.Fatal("public key or kid differs")
+			}
 			var claims any
 			switch item.Kind {
 			case "local-session":
@@ -165,8 +276,11 @@ func TestVectorsMintFromFile(t *testing.T) {
 				claims = decodeVectorClaims[RelayedAttestationClaims](t, item.Claims)
 			}
 			token, err := mintVector(item.Kind, key, claims)
-			if err != nil || token != item.Token {
+			if err != nil || signedInput(token) != signedInput(item.Token) || !verifyToken(key.Public(), token) || !verifyToken(key.Public(), item.Token) {
 				t.Fatalf("minted token differs: %v", err)
+			}
+			if algorithm == algorithmEdDSA && token != item.Token {
+				t.Fatal("Ed25519 token differs")
 			}
 			parts := strings.Split(token, ".")
 			payload, err := base64.RawURLEncoding.DecodeString(parts[1])
@@ -190,7 +304,7 @@ func decodeVectorClaims[T any](t *testing.T, raw json.RawMessage) T {
 }
 
 func TestMintRejectsInvalidClaims(t *testing.T) {
-	key := vectorKey("ilekun-issuer")
+	key := vectorKey(AlgorithmMLDSA65, "ilekun-issuer")
 	good := LocalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
 	if _, err := LocalSession(key, good); err != nil {
 		t.Fatal(err)
@@ -212,7 +326,7 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 		}
 	}
 	approval := ApprovalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
-	for _, channel := range []Channel{{Adapter: "operator", Target: "chat"}, {Adapter: "slack", Target: "x"}, {Adapter: "ikat"}} {
+	for _, channel := range []Channel{{Adapter: "operator", Target: "chat"}, {Adapter: "slack", Target: "x"}, {Adapter: "ikat"}, {Adapter: "webhook"}, {Adapter: "webhook", Target: "Pager"}} {
 		approval.ApprovalChannel = &channel
 		if _, err := ApprovalSession(key, approval); err == nil {
 			t.Fatalf("channel %+v accepted", channel)
@@ -223,7 +337,7 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 			t.Fatalf("local session channel %+v accepted", channel)
 		}
 	}
-	for _, channel := range []Channel{OperatorChannel, {Adapter: "ikat", Target: "room"}} {
+	for _, channel := range []Channel{OperatorChannel, {Adapter: "ikat", Target: "room"}, WebhookChannel("pager")} {
 		local := good
 		local.ApprovalChannel = &channel
 		if _, err := LocalSession(key, local); err != nil {
@@ -246,5 +360,38 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 	}
 	if _, err := AgentSession(ed25519.PrivateKey{1}, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: 1}); err == nil {
 		t.Fatal("short key accepted")
+	}
+	other, err := mldsa.GenerateKey(mldsa.MLDSA44())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := AgentSession(other, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: 1}); err == nil {
+		t.Fatal("ML-DSA-44 key accepted")
+	}
+}
+
+// TestMLDSAHeaders pins the ML-DSA-65 headers and the kid derivation.
+func TestMLDSAHeaders(t *testing.T) {
+	key := vectorKey(AlgorithmMLDSA65, "fossil-agent")
+	public := key.Public().(*mldsa.PublicKey)
+	if encoded := PublicKey(public); len(encoded) != 2603 {
+		t.Fatalf("public key length %d", len(encoded))
+	}
+	digest := sha256.Sum256(public.Bytes())
+	if KeyID(public) != "sha256:"+base64.RawURLEncoding.EncodeToString(digest[:]) {
+		t.Fatal("kid is not the SHA-256 of the raw key")
+	}
+	legacy, err := AgentSession(key, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: VectorTime})
+	if err != nil || !strings.HasPrefix(legacy, base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"ML-DSA-65"}`))+".") || !verifyToken(public, legacy) {
+		t.Fatalf("agent session header: %v", err)
+	}
+	local, err := LocalSession(key, LocalSessionClaims{AgentID: "fossil", SessionID: "s", RuntimeID: "agent-host", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60})
+	header, _ := base64.RawURLEncoding.DecodeString(strings.Split(local, ".")[0])
+	if err != nil || string(header) != `{"alg":"ML-DSA-65","kid":"`+KeyID(public)+`","typ":"nebartva-local-session+jws"}` {
+		t.Fatalf("local session header %s: %v", header, err)
+	}
+	// A token never verifies under the other algorithm's key.
+	if verifyToken(vectorKey(algorithmEdDSA, "fossil-agent").Public(), local) {
+		t.Fatal("ML-DSA-65 token verified with an Ed25519 key")
 	}
 }

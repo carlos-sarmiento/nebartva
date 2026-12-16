@@ -115,7 +115,7 @@ export function Requests({
     {
       key: "agent_id",
       header: "Agent",
-      width: proportional(1, { minWidth: 80 }),
+      width: pixel(110),
       renderCell: (r) => (
         <VStack gap={1}>
           <Identity id={r.agent_id} />
@@ -126,7 +126,7 @@ export function Requests({
     {
       key: "service_id",
       header: "Service",
-      width: proportional(1, { minWidth: 80 }),
+      width: pixel(160),
       renderCell: (r) => (
         <Stacked primary={serviceName(r.service_id)} secondary={r.service_id} />
       ),
@@ -156,7 +156,7 @@ export function Requests({
     {
       key: "purpose",
       header: "Purpose",
-      width: proportional(1.5, { minWidth: 100 }),
+      width: proportional(3, { minWidth: 200 }),
       renderCell: (r) =>
         r.kind === "release" ? (
           <Text type="supporting" maxLines={1}>
@@ -177,7 +177,7 @@ export function Requests({
     {
       key: "decided_at",
       header: "Decided",
-      width: pixel(115),
+      width: pixel(140),
       renderCell: (r) =>
         r.decided_at ? (
           <VStack gap={0.5}>

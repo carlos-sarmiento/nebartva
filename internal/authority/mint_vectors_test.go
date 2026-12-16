@@ -1,7 +1,9 @@
 package authority
 
 import (
+	"crypto"
 	"crypto/ed25519"
+	"crypto/mldsa"
 	"encoding/base64"
 	"encoding/json"
 	"os"
@@ -15,34 +17,117 @@ import (
 	"github.com/carlos-sarmiento/nebartva/pkg/nebartvamint"
 )
 
-// TestMintVectorsVerify proves the committed pkg/nebartvamint vectors against
-// the real verifiers, so the minting format is the format Nebartva accepts.
-func TestMintVectorsVerify(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "pkg", "nebartvamint", "testdata", "vectors.json"))
+type mintVectorFile struct {
+	Seeds   map[string]string `json:"seeds"`
+	Vectors []struct {
+		Name   string          `json:"name"`
+		Claims json.RawMessage `json:"claims"`
+		Token  string          `json:"token"`
+	} `json:"vectors"`
+}
+
+func readMintVectors(t *testing.T, name string) mintVectorFile {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("..", "..", "pkg", "nebartvamint", "testdata", name))
 	if err != nil {
 		t.Fatal(err)
 	}
-	var file struct {
-		Seeds   map[string]string `json:"seeds"`
-		Vectors []struct {
-			Name   string          `json:"name"`
-			Claims json.RawMessage `json:"claims"`
-			Token  string          `json:"token"`
-		} `json:"vectors"`
-	}
+	var file mintVectorFile
 	if err := json.Unmarshal(data, &file); err != nil {
 		t.Fatal(err)
 	}
+	return file
+}
+
+// mintVectorKey rebuilds a vector key from its seed: ML-DSA-65, or the
+// deprecated Ed25519 when ed is set.
+func mintVectorKey(t *testing.T, file mintVectorFile, name string, ed bool) crypto.Signer {
+	t.Helper()
+	seed, err := base64.RawURLEncoding.DecodeString(file.Seeds[name])
+	if err != nil || len(seed) != 32 {
+		t.Fatalf("seed %s", name)
+	}
+	if ed {
+		return ed25519.NewKeyFromSeed(seed)
+	}
+	key, err := mldsa.NewPrivateKey(mldsa.MLDSA65(), seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+// TestMintVectorsVerify proves the committed pkg/nebartvamint vectors against
+// the real verifiers, so the minting format is the format Nebartva accepts.
+// The ML-DSA-65 set is current; the Ed25519 set is deprecated and kept only
+// until existing runtimes migrate.
+func TestMintVectorsVerify(t *testing.T) {
+	t.Run("ML-DSA-65", func(t *testing.T) { verifyMintVectors(t, "vectors-mldsa65.json", false) })
+	t.Run("Ed25519-deprecated", func(t *testing.T) { verifyMintVectors(t, "vectors.json", true) })
+}
+
+// TestMintVectorsRejectOtherAlgorithm configures each principal with the
+// other algorithm's key from the same seed: no token verifies.
+func TestMintVectorsRejectOtherAlgorithm(t *testing.T) {
+	file := readMintVectors(t, "vectors-mldsa65.json")
+	edPublic := func(name string) string { return nebartvamint.PublicKey(mintVectorKey(t, file, name, true).Public()) }
+	h := newIlekunHarness(t, func(cfg *config.Config) {
+		cfg.Agents[0].PublicKeys = []string{edPublic("fossil-agent")}
+		cfg.PrincipalIssuers[0].PublicKeys = []string{edPublic("ilekun-issuer")}
+		cfg.RequestAttestation.Signers[0].PublicKeys = []string{edPublic("host-key")}
+		cfg.RequestAttestation.Signers[1].PublicKeys = []string{edPublic("ilekun-signer"), edPublic("ilekun-relay")}
+	})
+	h.now = time.Unix(1788100000+5, 0).UTC()
+	skew := h.authority.cfg().AttestationFutureClockSkew()
+	for _, item := range file.Vectors {
+		switch item.Name {
+		case "issuer-local-session", "agent-local-session", "agent-local-session-channel":
+			if _, _, err := requestattestation.VerifyLocalAssertion(item.Token, h.authority.principals, h.now, skew); err == nil {
+				t.Fatalf("%s verified with an Ed25519 key", item.Name)
+			}
+		case "issuer-agent-session":
+			if _, err := h.authority.VerifyAgent(item.Token); err == nil {
+				t.Fatalf("%s verified with an Ed25519 key", item.Name)
+			}
+		case "issuer-approval-session-operator":
+			if _, _, err := h.authority.VerifyApprovalSession(item.Token); err == nil {
+				t.Fatalf("%s verified with an Ed25519 key", item.Name)
+			}
+		}
+	}
+	// The same check the other way round: Ed25519 tokens against ML-DSA-65
+	// keys, with the kid and alg swapped into an ML-DSA-65 header.
+	legacy := readMintVectors(t, "vectors.json")
+	mlPublic := func(name string) string {
+		return nebartvamint.PublicKey(mintVectorKey(t, legacy, name, false).Public())
+	}
+	h = newIlekunHarness(t, func(cfg *config.Config) {
+		cfg.Agents[0].PublicKeys = []string{mlPublic("fossil-agent")}
+		cfg.PrincipalIssuers[0].PublicKeys = []string{mlPublic("ilekun-issuer")}
+	})
+	h.now = time.Unix(1788100000+5, 0).UTC()
+	for _, item := range legacy.Vectors {
+		if item.Name == "issuer-agent-session" {
+			if _, err := h.authority.VerifyAgent(item.Token); err == nil {
+				t.Fatal("Ed25519 agent session verified with an ML-DSA-65 key")
+			}
+		}
+		if item.Name == "issuer-local-session" {
+			if _, _, err := requestattestation.VerifyLocalAssertion(item.Token, h.authority.principals, h.now, skew); err == nil {
+				t.Fatal("Ed25519 local session verified with an ML-DSA-65 key")
+			}
+		}
+	}
+}
+
+func verifyMintVectors(t *testing.T, name string, ed bool) {
+	file := readMintVectors(t, name)
 	tokens := map[string]string{}
 	for _, item := range file.Vectors {
 		tokens[item.Name] = item.Token
 	}
 	vectorPublicKey := func(name string) string {
-		seed, err := base64.RawURLEncoding.DecodeString(file.Seeds[name])
-		if err != nil || len(seed) != ed25519.SeedSize {
-			t.Fatalf("seed %s", name)
-		}
-		return publicKey(ed25519.NewKeyFromSeed(seed))
+		return nebartvamint.PublicKey(mintVectorKey(t, file, name, ed).Public())
 	}
 	h := newIlekunHarness(t, func(cfg *config.Config) {
 		cfg.Agents[0].PublicKeys = []string{vectorPublicKey("fossil-agent")}

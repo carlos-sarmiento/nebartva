@@ -172,6 +172,11 @@ func NewHTTPClient(timeout time.Duration) *http.Client {
 	return &http.Client{Timeout: timeout, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
 }
 
+// DecodeAuthorizationResponse validates an authority answer. It does not
+// interpret Retry: an allow with Retry set means the attestation was already
+// used and the authority is repeating its recorded answer. Callers that must
+// refuse replays check Retry themselves, as the resource packages do
+// (replay_detected).
 func DecodeAuthorizationResponse(body io.Reader, maximum int64) (AuthorizationResponse, error) {
 	if maximum < 1 || maximum > 1024*1024 {
 		maximum = 64 * 1024

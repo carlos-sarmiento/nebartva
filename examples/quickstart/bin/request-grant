@@ -1,0 +1,4 @@
+#!/bin/sh
+# Ask the authority for a one-hour agent grant to canary.read. The request waits in
+# the operator UI until someone approves or denies it.
+exec qs-mcp authority '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"request_grant","arguments":{"purpose":"Read the Canary status for the quick start","service":"canary","type":"canary.read","payload":{"resource":"status"},"scope":"agent","standing":false,"ttl_seconds":3600}}}'

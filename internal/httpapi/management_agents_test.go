@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"crypto/ed25519"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -11,6 +10,7 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/config"
 	"github.com/carlos-sarmiento/nebartva/internal/domain"
 	"github.com/carlos-sarmiento/nebartva/internal/identity"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 	"github.com/carlos-sarmiento/nebartva/internal/store"
 )
 
@@ -43,7 +43,7 @@ func TestManagementAgentRegistrationLifecycle(t *testing.T) {
 	if failed || created["saved"] != true {
 		t.Fatalf("create: %v", created)
 	}
-	if enabled, keys, found := m.persistent.LookupAgentKeys("juniper"); !found || !enabled || len(keys) != 1 || !keys[0].Equal(ed25519.PublicKey(testKey("juniper").Public().(ed25519.PublicKey))) {
+	if enabled, keys, found := m.persistent.LookupAgentKeys("juniper"); !found || !enabled || len(keys) != 1 || !signingkey.Equal(keys[0], testKey("juniper").Public()) {
 		t.Fatal("created agent cannot sign: keys not live")
 	}
 	if result, failed := m.manage("create_agent", map[string]any{"id": "juniper", "public_keys": []string{rotated}}); !failed || result["error"] != "agent_exists" {
@@ -96,7 +96,7 @@ func TestManagementAgentRegistrationLifecycle(t *testing.T) {
 		t.Fatalf("finish rotation: %v", updated)
 	}
 	etag = updated["agent"].(map[string]any)["etag"].(string)
-	if _, keys, _ := m.persistent.LookupAgentKeys("juniper"); len(keys) != 1 || !keys[0].Equal(testKey("juniper-rotated").Public().(ed25519.PublicKey)) {
+	if _, keys, _ := m.persistent.LookupAgentKeys("juniper"); len(keys) != 1 || !signingkey.Equal(keys[0], testKey("juniper-rotated").Public()) {
 		t.Fatal("old key still live after rotation")
 	}
 

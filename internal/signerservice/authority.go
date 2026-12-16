@@ -1,7 +1,7 @@
 package signerservice
 
 import (
-	"crypto/ed25519"
+	"crypto"
 	"encoding/base64"
 	"io"
 	"net/http"
@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/carlos-sarmiento/nebartva/internal/requestattestation"
+	"github.com/carlos-sarmiento/nebartva/internal/signingkey"
 )
 
 func (s *Service) verifyAssertion(assertion string, now time.Time) (requestattestation.LocalAssertionClaims, string, error) {
@@ -45,11 +46,11 @@ func (s *Service) verifyAssertion(assertion string, now time.Time) (requestattes
 	}
 	registry := resolvedSigningKeys{AgentID: claims.AgentID, RuntimeID: material.RuntimeID}
 	for _, encoded := range material.PublicKeys {
-		key, err := base64.RawURLEncoding.DecodeString(encoded)
-		if err != nil || len(key) != ed25519.PublicKeySize || base64.RawURLEncoding.EncodeToString(key) != encoded {
+		key, err := signingkey.Parse(encoded)
+		if err != nil {
 			return requestattestation.LocalAssertionClaims{}, "", requestattestation.ErrInvalid
 		}
-		registry.Keys = append(registry.Keys, ed25519.PublicKey(key))
+		registry.Keys = append(registry.Keys, key)
 	}
 	return requestattestation.VerifyLocalAssertion(assertion, registry, now, s.config.FutureClockSkew.Std())
 }
@@ -57,14 +58,14 @@ func (s *Service) verifyAssertion(assertion string, now time.Time) (requestattes
 // resolvedSigningKeys adapts one authority response for assertion verification.
 type resolvedSigningKeys struct {
 	AgentID   string
-	Keys      []ed25519.PublicKey
+	Keys      []crypto.PublicKey
 	RuntimeID string
 }
 
-func (r resolvedSigningKeys) LookupAgentKeys(id string) (bool, []ed25519.PublicKey, bool) {
+func (r resolvedSigningKeys) LookupAgentKeys(id string) (bool, []crypto.PublicKey, bool) {
 	return id == r.AgentID, r.Keys, id == r.AgentID && r.RuntimeID == ""
 }
 
-func (r resolvedSigningKeys) LookupPrincipalIssuer(id string) ([]ed25519.PublicKey, string, bool, bool) {
+func (r resolvedSigningKeys) LookupPrincipalIssuer(id string) ([]crypto.PublicKey, string, bool, bool) {
 	return r.Keys, r.RuntimeID, r.RuntimeID != "", id == r.AgentID && r.RuntimeID != ""
 }
