@@ -145,15 +145,15 @@ checks with `Agent-Session` tokens, and each service's own local policy.
 | Rust       | `nebartva-resource`                                        | `rust/nebartva-resource/` | shared (`RESOURCE_VERSION`) | `nebartva-resource-rust-v<version>`   |
 | Go         | `github.com/carlos-sarmiento/nebartva/go/nebartvaresource` | `go/nebartvaresource/`    | shared (`RESOURCE_VERSION`) | `go/nebartvaresource/v<version>`      |
 
-The four packages share one version, currently `1.5.0`, held in
+The four packages share one version, currently `1.6.0`, held in
 `RESOURCE_VERSION` at the repository root. It is a release counter, not semver:
 each release takes the next `1.y.0`, and the number says nothing about
 compatibility, so consumers pin exact versions. Each manifest repeats it and CI
 fails when one disagrees (`scripts/resource_versions.py check`). A change to any
 package bumps the shared version and releases all four.
 
-The Python, TypeScript, and Rust packages are not published to PyPI, npm, or
-crates.io; build them from this repository. Go consumers require the module at
+The Python, TypeScript, and Rust packages are published to PyPI, npm, and
+crates.io. Go consumers require the module at
 its release tag, fetched from GitHub. See [releases](releases.md).
 
 Go is a nested module with its own `go.mod` and no third-party dependencies.
@@ -167,7 +167,7 @@ packages; the conformance vectors keep its wire types aligned instead. The
 module's [README](../go/nebartvaresource/README.md) maps this specification to
 the Go API and documents releases.
 
-The Rust crate is separate from `nebartva-client` 0.2.0, which stays the
+The Rust crate is separate from `nebartva-client` 0.3.0, which stays the
 semver signer client. Its version is the shared resource release counter; a
 calendar line was never an option for Cargo, which sorts a `-N` suffix as a
 pre-release below the base version and never selects it for a plain

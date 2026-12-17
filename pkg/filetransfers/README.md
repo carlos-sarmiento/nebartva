@@ -139,3 +139,6 @@ These checks use synthetic fixture identities and authority callbacks. They
 validate implementation behavior; they do not establish real-system operation.
 Real ingress, Nebartva authentication and provider flows remain rollout gates.
 
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

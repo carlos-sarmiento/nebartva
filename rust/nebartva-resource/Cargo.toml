@@ -1,13 +1,13 @@
 [package]
 name = "nebartva-resource"
-version = "1.5.0"
+version = "1.6.0"
 edition = "2024"
-license = "AGPL-3.0-or-later"
+license = "LGPL-3.0-or-later"
 description = "Fail-closed Nebartva resource-service authorization: per-request verification, grant callbacks, and an axum adapter"
 repository = "https://github.com/carlos-sarmiento/nebartva"
 readme = "README.md"
 keywords = ["nebartva", "authorization", "axum"]
-include = ["src/**", "Cargo.toml", "README.md", "LICENSE"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE", "COPYING"]
 
 [features]
 default = ["reqwest", "axum"]

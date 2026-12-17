@@ -124,3 +124,7 @@ These checks cover shared fixtures, storage, Hono streaming and actual MCP SDK
 initialization with synthetic authority. Adoption also requires testing the
 functioning service through the real gateway and Nebartva, with both local
 signing and Ilekun token authentication.
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

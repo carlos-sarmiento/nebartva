@@ -16,13 +16,10 @@ uses only `fetch` and `node:crypto`, and has no runtime dependencies.
 
 ## Installation
 
-The package is not yet published to a public registry. Build it from this
-repository (see Development) and pin the exact version you built.
+Install it from npm and pin the exact version:
 
 ```sh
-npm ci --prefix typescript/resource
-npm run --prefix typescript/resource build
-npm pack ./typescript/resource
+pnpm add --save-exact @oripoto/nebartva-resource@1.6.0
 ```
 
 ## Configuration
@@ -277,3 +274,7 @@ The four resource packages (Python, npm, Rust, Go) behave identically and
 share one version, held in [`RESOURCE_VERSION`](../../RESOURCE_VERSION) and
 released together. It is a release counter, not semver, so pin the exact
 version.
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

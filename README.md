@@ -1214,8 +1214,17 @@ require grants. Active bearer credentials retain their existing permissions.
 
 ## License
 
-Nebartva is licensed under the GNU Affero General Public License v3.0 or later
-(AGPL-3.0-or-later); see [LICENSE](LICENSE). The bundled Figtree font in the
+The Nebartva authority and its tools are licensed under the GNU Affero General
+Public License v3.0 or later (AGPL-3.0-or-later); see [LICENSE](LICENSE).
+The client libraries that other programs link against are licensed under the
+GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later). Each of
+these directories carries its own `LICENSE` (the LGPL) and `COPYING` (the GPL
+it builds on): `client` and the internal packages it uses
+(`internal/domain`, `internal/principal`, `internal/requestattestation`,
+`internal/signingkey`), `go/nebartvaresource`, `pkg/filetransfers`,
+`pkg/nebartvamint`, `python/resource`, `python/file-transfers`,
+`rust/nebartva-client`, `rust/nebartva-resource`, `typescript/resource` and
+`typescript/file-transfers`. The bundled Figtree font in the
 operator UI is licensed under the SIL Open Font License 1.1; see
 [frontend/public/licenses/OFL-1.1-Figtree.txt](frontend/public/licenses/OFL-1.1-Figtree.txt).
 The frontend build writes the notices of every third-party package bundled

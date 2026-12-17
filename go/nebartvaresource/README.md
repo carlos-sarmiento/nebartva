@@ -175,5 +175,9 @@ Tags never move; a fix is a new shared version.
 Require the exact release:
 
 ```sh
-go get github.com/carlos-sarmiento/nebartva/go/nebartvaresource@v1.5.0
+go get github.com/carlos-sarmiento/nebartva/go/nebartvaresource@v1.6.0
 ```
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

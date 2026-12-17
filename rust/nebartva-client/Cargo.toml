@@ -1,8 +1,8 @@
 [package]
 name = "nebartva-client"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
-license = "AGPL-3.0-or-later"
+license = "LGPL-3.0-or-later"
 description = "Fail-closed Nebartva request-attestation client"
 repository = "https://github.com/carlos-sarmiento/nebartva"
 readme = "README.md"

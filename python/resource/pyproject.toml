@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nebartva-resource"
-version = "1.5.0"
+version = "1.6.0"
 description = "Nebartva resource-service authorization: online request checks and grant callbacks"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "AGPL-3.0-or-later"
+license = "LGPL-3.0-or-later"
 dependencies = ["httpx>=0.27,<1", "pydantic>=2.7,<3", "anyio>=3.7,<5"]
 
 [dependency-groups]

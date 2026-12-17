@@ -14,11 +14,10 @@ HTTPX). Python 3.11 or later. FastAPI is needed only for
 
 ## Install
 
-The package is not yet published to a public registry. Build it from this
-repository (see Development) and pin the exact version you built.
+Install it from PyPI and pin the exact version:
 
 ```sh
-uv pip install ./python/resource
+uv pip install nebartva-resource==1.6.0
 ```
 
 The four resource packages (Python, npm, Rust, Go) behave identically and
@@ -245,3 +244,7 @@ python -m unittest discover -s tests -v
 `tests/test_conformance.py` runs the shared vectors with an in-process HTTPX
 transport in place of the authority; it validates request construction and
 answer handling, not a live authority.
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

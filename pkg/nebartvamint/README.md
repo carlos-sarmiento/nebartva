@@ -192,3 +192,7 @@ relay must be enabled with `allow_relay: true`. The vectors
 | `idempotency_key` | Omitted, or equal to `headers["idempotency-key"]`.            |
 
 `NewBinding` builds a binding from the exact header values sent.
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

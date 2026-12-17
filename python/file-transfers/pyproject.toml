@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nebartva-file-transfers"
-version = "2026.12.11"
+version = "2026.12.17"
 description = "Nebartva MCP file-transfer contract primitives"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "AGPL-3.0-or-later"
+license = "LGPL-3.0-or-later"
 dependencies = []
 
 [project.optional-dependencies]

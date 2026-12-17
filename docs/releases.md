@@ -1,10 +1,9 @@
 # Releases
 
-Nebartva's client libraries are released from this repository as source.
-The package names on PyPI, npm, and crates.io are held by placeholder
-packages (version `0.0.0`, no code); real releases are not published there
-yet. Go modules are fetched from GitHub by tag; the Python, TypeScript, and
-Rust packages are built from a checkout.
+Nebartva's client libraries are licensed under the LGPL-3.0-or-later and
+published to the public registries: the Python packages on PyPI, the
+TypeScript packages on npm under the `@oripoto` scope, and the Rust crates on
+crates.io. Go modules are fetched from GitHub by tag.
 
 ## Resource packages
 
@@ -38,8 +37,8 @@ change to any package takes the next counter value for all four.
 The Go module is released as the tag `go/nebartvaresource/v<version>`.
 Tags never move; a fix is a new version. Go has no version in `go.mod`; its
 release is the tag. The counter stays on major version 1, so the module path
-never needs a `/vN` suffix. The Python, TypeScript, and Rust packages have no
-release tags in this repository: build them from the commit you pin. Rust
+never needs a `/vN` suffix. The Python, TypeScript, and Rust packages are
+published to PyPI, npm, and crates.io at the same version. Rust
 `0.1.0` is yanked (it shipped the unverified digest reader), and
 `go/nebartvaresource/go.mod` retracts `v0.1.0` and `v0.1.1`.
 
@@ -54,32 +53,19 @@ calendar version. Python and npm carry it as `YYYY.MM.DD` (with a `.N` or
 
 ## Using a release
 
-Go: require the module at its tag.
+Pin exact versions.
 
 ```sh
-go get github.com/carlos-sarmiento/nebartva/go/nebartvaresource@v1.5.0
-go get github.com/carlos-sarmiento/nebartva/pkg/filetransfers@v0.20261111.1
+go get github.com/carlos-sarmiento/nebartva/go/nebartvaresource@v1.6.0
+go get github.com/carlos-sarmiento/nebartva/pkg/filetransfers@v0.20261217.0
+uv pip install nebartva-resource==1.6.0 nebartva-file-transfers==2026.12.17
+pnpm add --save-exact @oripoto/nebartva-resource@1.6.0 @oripoto/nebartva-file-transfers@2026.12.17
 ```
-
-Python: build from a checkout of the commit you pin.
-
-```sh
-uv pip install ./python/resource
-```
-
-TypeScript: build a tarball and install it.
-
-```sh
-npm ci --prefix typescript/resource
-npm run --prefix typescript/resource build
-npm pack ./typescript/resource
-```
-
-Rust: depend on the crate by Git revision, pinned to a full commit hash.
 
 ```toml
 [dependencies]
-nebartva-resource = { git = "https://github.com/carlos-sarmiento/nebartva", rev = "<commit>" }
+nebartva-resource = "=1.6.0"
+nebartva-client = "=0.3.0"
 ```
 
 Each package README covers configuration and use.

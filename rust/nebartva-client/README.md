@@ -43,5 +43,13 @@ The crate intentionally does not implement `Debug` for assertion- or
 attestation-bearing values. Errors are stable categories and never contain
 credentials, request bodies, socket responses, or filesystem paths.
 
-The crate is not yet published to a public registry; release tags match
-`nebartva-client-v<crate-version>`.
+The crate is published on crates.io as `nebartva-client`:
+
+```toml
+[dependencies]
+nebartva-client = "=0.3.0"
+```
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).

@@ -5,7 +5,7 @@ Go and TypeScript in Nebartva. Versions use CalVer. The core package uses only
 the standard library. Install framework integrations with the `adapters` extra:
 
 ```sh
-python -m pip install './python/file-transfers[adapters,validation]'
+uv pip install 'nebartva-file-transfers[adapters]==2026.12.17'
 ```
 
 Since `2026.11.11.1` the default limits are 64 handles and 8 GiB per session,
@@ -195,3 +195,7 @@ exercised as a live session workflow. These checks do **not** test the functioni
 service with real authentication. Adoption requires real gateway, application,
 Nebartva and both local-signer and Ilekun-token client flows before it can be
 called complete.
+
+## License
+
+LGPL-3.0-or-later; see [LICENSE](LICENSE) and [COPYING](COPYING).
