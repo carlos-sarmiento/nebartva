@@ -314,16 +314,16 @@ test("service editor takes one callback origin and shows the derived callbacks r
   );
   await expect(validation).not.toBeEditable();
   await expect(revocation).not.toBeEditable();
-  await origin.fill("https://reviews.example/nebartva/validate");
+  await origin.fill("https://tickets.example/nebartva/validate");
   await expect(validation).toHaveValue("");
   await dialog
     .getByRole("button", { name: "Save registration", exact: true })
     .click();
   await expect(dialog).toContainText("HTTPS origin only");
   expect(changes).toHaveLength(0);
-  await origin.fill("https://Reviews.Example:8443/");
+  await origin.fill("https://Tickets.Example:8443/");
   await expect(revocation).toHaveValue(
-    "https://reviews.example:8443/.well-known/nebartva/revocations",
+    "https://tickets.example:8443/.well-known/nebartva/revocations",
   );
   const exposeSessionID = dialog.getByRole("checkbox", {
     name: /^Expose raw session ID/,
@@ -335,7 +335,7 @@ test("service editor takes one callback origin and shows the derived callbacks r
     .click();
   await expect.poll(() => changes.length).toBe(1);
   expect(changes[0].path).toMatch(/registrations\/service$/);
-  expect(changes[0].body.callback_origin).toBe("https://reviews.example:8443");
+  expect(changes[0].body.callback_origin).toBe("https://tickets.example:8443");
   expect(changes[0].body.expose_session_id).toBe(true);
   expect(changes[0].body.expose_principal_on_denial).toBe(false);
   expect(changes[0].body.list_agents).toBe(false);
@@ -766,7 +766,7 @@ test("trust and limits edits the policy with the revision it was read at", async
           allow_relay: false,
           public_keys: [key],
           allowed_agents: [],
-          allowed_runtimes: ["agent-host"],
+          allowed_runtimes: ["agent-runtime"],
         },
       ],
       principal_issuers: [

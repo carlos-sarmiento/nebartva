@@ -12,7 +12,7 @@ func TestSigningKeysProofOnlyAuthenticatesExactRead(t *testing.T) {
 	otherPublic, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1788100000, 0)
 	origin := "https://authority.example"
-	path := "/v1/signing-keys/fossil"
+	path := "/v1/signing-keys/agent-a"
 	registry := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(public): public}}}
 	proof, err := SignSigningKeysProof(private, "local", origin, path, now)
 	if err != nil {
@@ -27,7 +27,7 @@ func TestSigningKeysProofOnlyAuthenticatesExactRead(t *testing.T) {
 		{"valid", origin, path, now, registry, true},
 		{"same bounded read", origin, path, now.Add(time.Second), registry, true},
 		{"wrong origin", "https://other.example", path, now, registry, false},
-		{"wrong path", origin, "/v1/signing-keys/orbit", now, registry, false},
+		{"wrong path", origin, "/v1/signing-keys/agent-b", now, registry, false},
 		{"extra query", origin, path + "?x=1", now, registry, false},
 		{"expired", origin, path, now.Add(30 * time.Second), registry, false},
 		{"future", origin, path, now.Add(-time.Minute), registry, false},

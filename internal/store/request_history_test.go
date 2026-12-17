@@ -114,7 +114,7 @@ func TestRequestHistoryReportsEveryOutcome(t *testing.T) {
 		{HistoryQuery{Text: []string{"check", "pend"}}, "[check pending]"},
 		// LIKE wildcards in text are matched literally.
 		{HistoryQuery{Text: []string{"%"}}, "[]"},
-		{HistoryQuery{Clauses: []HistoryClause{{Field: "agent", Values: []string{"fossil"}, Exclude: true}}}, "[]"},
+		{HistoryQuery{Clauses: []HistoryClause{{Field: "agent", Values: []string{"agent-a"}, Exclude: true}}}, "[]"},
 	} {
 		if got := ids(c.query); got != c.want {
 			t.Errorf("%+v = %s, want %s", c.query, got, c.want)

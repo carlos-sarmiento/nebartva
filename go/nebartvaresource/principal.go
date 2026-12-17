@@ -7,7 +7,7 @@ import (
 
 var (
 	// A registered agent ID, or a principal issuer's prefix, a dot, and a
-	// suffix, for example ilekun.clover-laptop.
+	// suffix, for example ilekun.dev-laptop.
 	agentIDPattern   = regexp.MustCompile(`^(?:[a-z0-9][a-z0-9_-]{0,63}|[a-z0-9][a-z0-9_-]{0,62}\.[a-z0-9-]{1,64})$`)
 	runtimeIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 )
@@ -30,7 +30,7 @@ type Principal struct {
 }
 
 // ServiceIdentityPrefix starts the agent ID of every Nebartva service
-// identity, for example service.binder.
+// identity, for example service.notes.
 const ServiceIdentityPrefix = "service."
 
 // IsServiceIdentityID reports whether id names a Nebartva service identity.

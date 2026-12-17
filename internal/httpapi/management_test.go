@@ -32,7 +32,7 @@ func (m *attestedMCP) managementGrant(capability string) domain.Grant {
 	if err != nil {
 		m.t.Fatal(err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: identity.Fingerprint(m.server.config.FingerprintKey(), "fossil-session")}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: identity.Fingerprint(m.server.config.FingerprintKey(), "agent-a-session")}
 	validation := authority.ValidateManagementCapability(domain.ValidationRequest{Type: capability, Payload: json.RawMessage(`{}`), Requested: option})
 	request, _, err := m.persistent.CreateRequest(m.t.Context(), store.CreateRequestParams{Principal: principal, Service: service, Origin: "agent", Channel: domain.Channel{Adapter: "operator", Target: "ui"}, Input: domain.GrantRequestInput{Purpose: "Management test", ServiceID: domain.ManagementServiceID, Type: capability}, RawPayload: []byte(`{}`), Requested: option, CanonicalPayload: []byte(`{}`), Validation: validation, DecisionNonce: "approve", Now: now, LifetimeSeconds: 3600})
 	if err != nil {
@@ -208,7 +208,7 @@ func TestManagementServiceCRUDUsesWriteOnlyCredentialsAndRevisionChecks(t *testi
 	if result, failed := m.manage("delete_service", map[string]any{"id": "new", "expected_revision": revision + 2}); failed {
 		t.Fatalf("delete: %v", result)
 	}
-	page, err := m.authority.ManagementAudit(m.t.Context(), "audit", store.HistoryQuery{Limit: 100, Clauses: []store.HistoryClause{{Field: "actor", Values: []string{"fossil"}}}})
+	page, err := m.authority.ManagementAudit(m.t.Context(), "audit", store.HistoryQuery{Limit: 100, Clauses: []store.HistoryClause{{Field: "actor", Values: []string{"agent-a"}}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -277,7 +277,7 @@ func TestManagementValidationCallbackRequiresItsOwnCredential(t *testing.T) {
 	// The retired /v1/management/grants/validate no longer reaches the
 	// callback, even with its credential.
 	{
-		body := `{"agent_id":"fossil","session_fingerprint":"session","type":"nebartva.audit.read","payload":{},"requested":{"scope":"agent","standing":true}}`
+		body := `{"agent_id":"agent-a","session_fingerprint":"session","type":"nebartva.audit.read","payload":{},"requested":{"scope":"agent","standing":true}}`
 		r := httptest.NewRequest("POST", "/v1/management/grants/validate", strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
 		r.Header.Set("Authorization", "Bearer "+material.ValidationCallbackToken.Value())
@@ -289,7 +289,7 @@ func TestManagementValidationCallbackRequiresItsOwnCredential(t *testing.T) {
 	}
 	for _, route := range routes {
 		for _, token := range []string{"", material.ServiceTokens[0].Value(), material.ValidationCallbackToken.Value()} {
-			body := `{"agent_id":"fossil","session_fingerprint":"session","type":"nebartva.audit.read","payload":{},"requested":{"scope":"agent","standing":true}}`
+			body := `{"agent_id":"agent-a","session_fingerprint":"session","type":"nebartva.audit.read","payload":{},"requested":{"scope":"agent","standing":true}}`
 			r := httptest.NewRequest("POST", route.path, strings.NewReader(body))
 			r.Header.Set("Content-Type", "application/json")
 			if token != "" {

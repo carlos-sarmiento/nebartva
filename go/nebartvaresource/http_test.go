@@ -23,9 +23,9 @@ import (
 const (
 	testServiceToken    = "synthetic-service-token-000000000000000"
 	testValidationToken = "synthetic-validation-token-0000000000000"
-	principalJSON       = `{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":"synthetic-session-fingerprint"}`
+	principalJSON       = `{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":"synthetic-session-fingerprint"}`
 	allowJSON           = `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"g-1","scope":"session","expires_at":1788103600,"retry":false,"principal":` + principalJSON + `}`
-	authenticatedJSON   = `{"version":"nebartva.request-authentication.v1","authenticated":true,"agent_id":"fossil","expires_at":1788100030,"retry":false,"principal":` + principalJSON + `}`
+	authenticatedJSON   = `{"version":"nebartva.request-authentication.v1","authenticated":true,"agent_id":"agent-a","expires_at":1788100030,"retry":false,"principal":` + principalJSON + `}`
 	denyJSON            = `{"version":"nebartva.request-authorization.v1","allowed":false,"expires_at":null,"reason":"no_matching_grant","retry":false}`
 	toolCall            = `{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"restart","arguments":{"container":"web"}}}`
 )
@@ -87,7 +87,7 @@ func TestMiddlewareReplaysBodyAndExposesVerified(t *testing.T) {
 	if recorder.Code != http.StatusNoContent || seenBody != toolCall {
 		t.Fatalf("status %d body %q", recorder.Code, seenBody)
 	}
-	if verified == nil || verified.AgentID() != "fossil" || verified.Authorization.GrantID != "g-1" || verified.Authorization.Capability.Type != "example.restart" {
+	if verified == nil || verified.AgentID() != "agent-a" || verified.Authorization.GrantID != "g-1" || verified.Authorization.Capability.Type != "example.restart" {
 		t.Fatalf("verified %+v", verified)
 	}
 	sent := sentBody(t, fake)
@@ -351,7 +351,7 @@ func isCategory(err error, category string) bool {
 }
 
 func validationBody(requested string) string {
-	return `{"agent_id":"fossil","session_fingerprint":"f","type":"example.access","payload":{"resource":"example"},"requested":` + requested + `}`
+	return `{"agent_id":"agent-a","session_fingerprint":"f","type":"example.access","payload":{"resource":"example"},"requested":` + requested + `}`
 }
 
 func TestValidationHandlerOrder(t *testing.T) {
@@ -377,8 +377,8 @@ func TestValidationHandlerOrder(t *testing.T) {
 		{"method", http.MethodGet, bearer, "", standing, 405, `{"error":"method_not_allowed"}`},
 		{"credential before body", http.MethodPost, nil, strings.Repeat("x", 70000), standing, 401, `{"error":"callback_unauthorized"}`},
 		{"too large", http.MethodPost, bearer, strings.Repeat(" ", 64*1024+1), standing, 413, `{"error":"request_too_large"}`},
-		{"malformed", http.MethodPost, bearer, `{"agent_id":"fossil"}`, counting(nr.Reject(""), nil), 200, `{"valid":false,"rejection_code":"request_invalid"}`},
-		{"duplicate member", http.MethodPost, bearer, `{"agent_id":"fossil","agent_id":"vega","session_fingerprint":"f","type":"t","payload":{},"requested":{"scope":"agent","standing":true}}`, counting(nr.Reject(""), nil), 200, `{"valid":false,"rejection_code":"request_invalid"}`},
+		{"malformed", http.MethodPost, bearer, `{"agent_id":"agent-a"}`, counting(nr.Reject(""), nil), 200, `{"valid":false,"rejection_code":"request_invalid"}`},
+		{"duplicate member", http.MethodPost, bearer, `{"agent_id":"agent-a","agent_id":"vega","session_fingerprint":"f","type":"t","payload":{},"requested":{"scope":"agent","standing":true}}`, counting(nr.Reject(""), nil), 200, `{"valid":false,"rejection_code":"request_invalid"}`},
 		{"policy failure", http.MethodPost, bearer, validationBody(`{"scope":"agent","standing":true}`), counting(nr.ValidationResult{}, errors.New("ports unavailable")), 503, `{"error":"validation_unavailable"}`},
 		{"builder refuses", http.MethodPost, bearer, validationBody(`{"scope":"agent","standing":true}`), counting(nr.Reject("not_allowed"), nil), 500, `{"error":"validation_response_invalid"}`},
 		{"scope unsupported", http.MethodPost, bearer, validationBody(`{"scope":"session","standing":false,"ttl_seconds":60}`), standing, 200, `{"valid":false,"rejection_code":"scope_unsupported"}`},
@@ -434,7 +434,7 @@ func TestGrantTablePolicy(t *testing.T) {
 		},
 	}))
 	request := func(payload string, option nr.GrantOption) nr.ValidationRequest {
-		return nr.ValidationRequest{AgentID: "fossil", SessionFingerprint: "f", Type: "axle.port", Payload: json.RawMessage(payload), Requested: option}
+		return nr.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "f", Type: "axle.port", Payload: json.RawMessage(payload), Requested: option}
 	}
 	cases := []struct {
 		name    string

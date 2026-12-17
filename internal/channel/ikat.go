@@ -399,7 +399,7 @@ func releaseNotificationText(request domain.GrantReleaseRequest) string {
 	return truncateRunes(agentName(request.AgentID)+" asks to release its "+oneLine(request.ServiceDisplayName)+" grant", notificationTextLimit)
 }
 
-// agentName turns a verified agent id ("fossil") into the name people see.
+// agentName turns a verified agent id ("agent-a") into the name people see.
 func agentName(agentID string) string {
 	name := oneLine(agentID)
 	if name == "" {

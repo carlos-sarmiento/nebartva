@@ -17,7 +17,7 @@ Signatures are pure ML-DSA-65 with an empty context, 3309 bytes.
 ## Identity
 
 - A service identity belongs to one registered service. Its ID is
-  `service.<service_id>`, for example `service.fossil`, and every answer and
+  `service.<service_id>`, for example `service.agent-a`, and every answer and
   grant uses it as `agent_id`. The service ID must match
   `[a-z0-9][a-z0-9-]{0,63}` (no underscore); the management and authority
   services have none. The `service.` prefix is reserved: no principal issuer

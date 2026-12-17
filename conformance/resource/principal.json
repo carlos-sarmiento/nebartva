@@ -7,15 +7,15 @@
       "name": "minimal",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       }
@@ -24,16 +24,16 @@
       "name": "relayed",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun"
         }
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun"
         }
@@ -43,7 +43,7 @@
       "name": "issuer-agent",
       "input": {
         "principal": {
-          "agent_id": "ilekun.clover-laptop",
+          "agent_id": "ilekun.dev-laptop",
           "runtime_id": "ilekun",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun"
@@ -51,7 +51,7 @@
       },
       "expect": {
         "principal": {
-          "agent_id": "ilekun.clover-laptop",
+          "agent_id": "ilekun.dev-laptop",
           "runtime_id": "ilekun",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun"
@@ -63,14 +63,14 @@
       "input": {
         "principal": {
           "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
       "expect": {
         "principal": {
           "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       }
@@ -80,7 +80,7 @@
       "input": {
         "principal": {
           "agent_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -95,14 +95,14 @@
       "input": {
         "principal": {
           "agent_id": "ci_runner-bot",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
       "expect": {
         "principal": {
           "agent_id": "ci_runner-bot",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       }
@@ -111,8 +111,8 @@
       "name": "agent-uppercase",
       "input": {
         "principal": {
-          "agent_id": "Fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "Agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -126,8 +126,8 @@
       "name": "agent-leading-hyphen",
       "input": {
         "principal": {
-          "agent_id": "-fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "-agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -141,8 +141,8 @@
       "name": "agent-trailing-newline",
       "input": {
         "principal": {
-          "agent_id": "fossil\n",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a\n",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -157,7 +157,7 @@
       "input": {
         "principal": {
           "agent_id": "",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -172,14 +172,14 @@
       "input": {
         "principal": {
           "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
       "expect": {
         "principal": {
           "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       }
@@ -189,7 +189,7 @@
       "input": {
         "principal": {
           "agent_id": "ilekun.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -204,8 +204,8 @@
       "description": "Issuer suffixes allow lowercase letters, digits and hyphens only.",
       "input": {
         "principal": {
-          "agent_id": "ilekun.clover_laptop",
-          "runtime_id": "agent-host",
+          "agent_id": "ilekun.dev_laptop",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -220,7 +220,7 @@
       "input": {
         "principal": {
           "agent_id": "ilekun.a.b",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -235,7 +235,7 @@
       "input": {
         "principal": {
           "agent_id": "ilekun.",
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -250,7 +250,7 @@
       "input": {
         "principal": {
           "agent_id": 5,
-          "runtime_id": "agent-host",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -264,8 +264,8 @@
       "name": "runtime-invalid",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "Agent-Host",
+          "agent_id": "agent-a",
+          "runtime_id": "Agent-Runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },
@@ -279,7 +279,7 @@
       "name": "runtime-missing",
       "input": {
         "principal": {
-          "agent_id": "fossil",
+          "agent_id": "agent-a",
           "session_fingerprint": "f"
         }
       },
@@ -293,8 +293,8 @@
       "name": "fingerprint-empty",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": ""
         }
       },
@@ -308,8 +308,8 @@
       "name": "fingerprint-missing",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host"
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime"
         }
       },
       "expect": {
@@ -322,8 +322,8 @@
       "name": "fingerprint-not-string",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": 1
         }
       },
@@ -337,8 +337,8 @@
       "name": "relay-not-string",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": 1
         }
@@ -354,8 +354,8 @@
       "description": "A principal never carries other members, and never a raw session ID that was not requested.",
       "input": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "raw"
         }
@@ -369,7 +369,7 @@
     {
       "name": "not-object",
       "input": {
-        "principal": "fossil"
+        "principal": "agent-a"
       },
       "expect": {
         "error": {
@@ -406,16 +406,16 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
         }
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
         }
@@ -430,8 +430,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun",
           "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
@@ -439,8 +439,8 @@
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "relay_id": "ilekun",
           "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
@@ -455,16 +455,16 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
         }
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
         }
@@ -478,8 +478,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
         }
@@ -499,16 +499,16 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
         }
       },
       "expect": {
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
         }
@@ -523,8 +523,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
         }
@@ -543,8 +543,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": ""
         }
@@ -563,8 +563,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint",
           "session_id": 7
         }
@@ -584,8 +584,8 @@
       "input": {
         "include_session_id": true,
         "principal": {
-          "agent_id": "fossil",
-          "runtime_id": "agent-host",
+          "agent_id": "agent-a",
+          "runtime_id": "agent-runtime",
           "session_fingerprint": "synthetic-session-fingerprint"
         }
       },

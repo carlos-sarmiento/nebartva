@@ -60,7 +60,7 @@ func newDeadlineAuthority(t *testing.T, lifetime int64, base time.Time, advanceO
 	cfg := &config.Config{
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(30 * time.Second), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: configLifetime(lifetime), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(forgePublic)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(forgePublic)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{config.Secret("service-token-with-at-least-thirty-two-bytes")}, CallbackOrigin: validationServer.URL, ValidationCallbackToken: config.Secret(callbackToken)}},
 	}
 	persistent, err := store.Open(t.Context(), t.TempDir())
@@ -97,7 +97,7 @@ func requestExpiresAt(t *testing.T, persistent *store.Store, result RequestResul
 func TestRequestGrantOmittedDeadlineUsesConfiguredDefault(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, 24*3600, base, nil)
-	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(""), "agent", nil)
+	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(""), "agent", nil)
 	if err != nil || result.State != "pending" {
 		t.Fatalf("omitted deadline: state=%s err=%v", result.State, err)
 	}
@@ -109,7 +109,7 @@ func TestRequestGrantOmittedDeadlineUsesConfiguredDefault(t *testing.T) {
 func TestRequestGrantCallerDeadlineShortensWithinConfig(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, 24*3600, base, nil)
-	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(10*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
+	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(10*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
 	if err != nil || result.State != "pending" {
 		t.Fatalf("short deadline: state=%s err=%v", result.State, err)
 	}
@@ -121,7 +121,7 @@ func TestRequestGrantCallerDeadlineShortensWithinConfig(t *testing.T) {
 func TestRequestGrantCallerDeadlineClampedToConfiguredLifetime(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, 20*60, base, nil)
-	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(25*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
+	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(25*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
 	if err != nil || result.State != "pending" {
 		t.Fatalf("clamp: state=%s err=%v", result.State, err)
 	}
@@ -133,7 +133,7 @@ func TestRequestGrantCallerDeadlineClampedToConfiguredLifetime(t *testing.T) {
 func TestRequestGrantBoundaryEqualityAccepted(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, 3600, base, nil)
-	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(time.Hour).UTC().Format(time.RFC3339)), "agent", nil)
+	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(time.Hour).UTC().Format(time.RFC3339)), "agent", nil)
 	if err != nil || result.State != "pending" {
 		t.Fatalf("boundary equality rejected: state=%s err=%v", result.State, err)
 	}
@@ -144,7 +144,7 @@ func TestRequestGrantBoundaryEqualityAccepted(t *testing.T) {
 
 func TestRequestGrantRejectsMalformedAndElapsedDeadlines(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}
 	channel := domain.Channel{Adapter: "ikat", Target: "channel"}
 
 	grantAuthority, _ := newDeadlineAuthority(t, 24*3600, base, nil)
@@ -167,7 +167,7 @@ func TestRequestGrantRejectsDeadlineElapsingDuringValidation(t *testing.T) {
 		}
 		return base
 	}
-	_, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(30*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
+	_, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "channel"}, deadlineInput(base.Add(30*time.Minute).UTC().Format(time.RFC3339)), "agent", nil)
 	if !errors.Is(err, ErrRequestDeadlineInvalid) {
 		t.Fatalf("callback overrun not rejected: err=%v", err)
 	}

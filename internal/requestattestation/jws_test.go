@@ -29,13 +29,13 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 	agentPublic, agentPrivate, _ := ed25519.GenerateKey(nil)
 	oldPublic, oldPrivate, _ := ed25519.GenerateKey(nil)
 	newPublic, _, _ := ed25519.GenerateKey(nil)
-	agents := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
-	localClaims := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "fossil", SessionID: "session-a", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: LocalAudience}
+	agents := testAgents{"agent-a": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
+	localClaims := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "agent-a", SessionID: "session-a", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: LocalAudience}
 	assertion, err := SignLocalAssertion(agentPrivate, localClaims)
 	if err != nil {
 		t.Fatal(err)
 	}
-	approvalClaims := ApprovalProofClaims{Version: ApprovalProofVersion, AgentID: "fossil", SessionID: "session-a", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: ApprovalAudience}
+	approvalClaims := ApprovalProofClaims{Version: ApprovalProofVersion, AgentID: "agent-a", SessionID: "session-a", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: ApprovalAudience}
 	approvalProof, err := SignApprovalProof(agentPrivate, approvalClaims)
 	if err != nil {
 		t.Fatal(err)
@@ -55,7 +55,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	signers := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(oldPublic): oldPublic, KeyID(newPublic): newPublic}, AllowedAgents: map[string]bool{"fossil": true}, AllowedRuntimes: map[string]bool{"openclaw-host": true}}}
+	signers := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(oldPublic): oldPublic, KeyID(newPublic): newPublic}, AllowedAgents: map[string]bool{"agent-a": true}, AllowedRuntimes: map[string]bool{"openclaw-host": true}}}
 	verified, err := VerifyAttestation(token, signers, agents, "canary", now, 5*time.Second)
 	if err != nil || verified.Principal.SessionID != "session-a" {
 		t.Fatalf("verified=%#v error=%v", verified, err)
@@ -69,7 +69,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 			t.Fatalf("optional agent filter: %v", err)
 		}
 		if len(ids) == 0 {
-			disabled := testAgents{"fossil": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}
+			disabled := testAgents{"agent-a": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}
 			if _, err := VerifyAttestation(token, testSigners{"local": registration}, disabled, "canary", now, 5*time.Second); err == nil {
 				t.Fatal("empty filter accepted disabled identity")
 			}
@@ -103,7 +103,7 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 			return token, changed, agents, "canary", now
 		}},
 		{"disabled agent", func() (string, testSigners, testAgents, string, time.Time) {
-			return token, signers, testAgents{"fossil": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}, "canary", now
+			return token, signers, testAgents{"agent-a": {enabled: false, keys: []crypto.PublicKey{agentPublic}}}, "canary", now
 		}},
 		{"removed rotated key", func() (string, testSigners, testAgents, string, time.Time) {
 			registration := signers["local"]
@@ -131,8 +131,8 @@ func TestStrictLocalAssertionAndRequestAttestation(t *testing.T) {
 func TestAssertionRejectsWrongAudienceFutureRuntimeAndUnknownClaims(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	publicKey, privateKey, _ := ed25519.GenerateKey(nil)
-	registry := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{publicKey}}}
-	base := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "runtime", IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: LocalAudience}
+	registry := testAgents{"agent-a": {enabled: true, keys: []crypto.PublicKey{publicKey}}}
+	base := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "runtime", IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: LocalAudience}
 	for _, mutate := range []func(*LocalAssertionClaims){
 		func(value *LocalAssertionClaims) { value.Audience = "remote" },
 		func(value *LocalAssertionClaims) {
@@ -149,7 +149,7 @@ func TestAssertionRejectsWrongAudienceFutureRuntimeAndUnknownClaims(t *testing.T
 		}
 	}
 	header := protectedHeader{Algorithm: "EdDSA", KeyID: KeyID(publicKey), Type: LocalAssertionType}
-	token, _ := sign(privateKey, header.KeyID, header.Type, map[string]any{"version": LocalAssertionVersion, "agent_id": "fossil", "session_id": "session", "runtime_id": "runtime", "iat": now.Unix(), "exp": now.Add(time.Minute).Unix(), "aud": LocalAudience, "extra": true})
+	token, _ := sign(privateKey, header.KeyID, header.Type, map[string]any{"version": LocalAssertionVersion, "agent_id": "agent-a", "session_id": "session", "runtime_id": "runtime", "iat": now.Unix(), "exp": now.Add(time.Minute).Unix(), "aud": LocalAudience, "extra": true})
 	if _, _, err := VerifyLocalAssertion(token, registry, now, 5*time.Second); err == nil {
 		t.Fatal("unknown claim accepted")
 	}

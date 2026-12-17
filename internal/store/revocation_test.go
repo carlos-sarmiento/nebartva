@@ -32,7 +32,7 @@ func newGrantFixture(t *testing.T, now time.Time) *grantFixture {
 	t.Cleanup(func() { persistent.Close() })
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{
 			{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"canary-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "canary-callback"},
 			{ID: "other", DisplayName: "Other", Enabled: true, ServiceTokens: []config.Secret{"other-token"}, CallbackOrigin: "https://other.test", ValidationCallbackToken: "other-callback"},
@@ -41,7 +41,7 @@ func newGrantFixture(t *testing.T, now time.Time) *grantFixture {
 	if err := persistent.Bootstrap(t.Context(), cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	return &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}}
+	return &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}}
 }
 
 // seed creates an approved grant for serviceID; ttl nil makes it standing.

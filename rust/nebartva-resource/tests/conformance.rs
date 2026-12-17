@@ -498,8 +498,8 @@ fn verified_json(verified: &Verified) -> Value {
 
 fn allow_for(request: &Value) -> Value {
     let principal = json!({
-        "agent_id": "fossil",
-        "runtime_id": "agent-host",
+        "agent_id": "agent-a",
+        "runtime_id": "agent-runtime",
         "session_fingerprint": "synthetic-session-fingerprint",
     });
     let Ok(facts) = facts(request) else {
@@ -515,7 +515,7 @@ fn allow_for(request: &Value) -> Value {
     });
     let body = if discovery {
         json!({"version": "nebartva.request-authentication.v1", "authenticated": true,
-               "agent_id": "fossil", "expires_at": 1_788_100_030, "retry": false,
+               "agent_id": "agent-a", "expires_at": 1_788_100_030, "retry": false,
                "principal": principal})
     } else {
         json!({"version": "nebartva.request-authorization.v1", "allowed": true,
@@ -768,7 +768,7 @@ fn callback_auth(tally: &mut Tally) {
     let config = config(Some(&defaults["config"]));
     let policy = standing_access_policy("example", "summary").unwrap();
     let valid = serde_json::to_vec(&json!({
-        "agent_id": "fossil",
+        "agent_id": "agent-a",
         "session_fingerprint": "synthetic-session-fingerprint",
         "type": "example.access",
         "payload": {"resource": "example"},
@@ -1066,7 +1066,7 @@ fn grant_table(tally: &mut Tally) {
         let request = &input["request"];
         let requested = GrantOption::from_value(&request["requested"]).unwrap();
         let validation = ValidationRequest {
-            agent_id: "fossil".into(),
+            agent_id: "agent-a".into(),
             session_fingerprint: "f".into(),
             capability_type: request["type"].as_str().unwrap().to_owned(),
             payload: request["payload"].clone(),

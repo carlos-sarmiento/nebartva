@@ -103,14 +103,14 @@ func TestEventExcludedServiceStillRecordsGrantLastUsed(t *testing.T) {
 	defer persistent.Close()
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"canary-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "canary-callback"}},
 		Audit:    config.AuditConfig{ExcludedEventServices: []string{"canary"}},
 	}
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	f := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}}
+	f := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}}
 	grant := f.seed("canary", nil, now)
 	service, err := persistent.Service(ctx, "canary")
 	if err != nil {
@@ -138,13 +138,13 @@ func TestMigratesVersionFiveGrantsWithLastUsedBackfill(t *testing.T) {
 	now := time.Unix(1_787_880_000, 0).UTC()
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"canary-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "canary-callback"}},
 	}
 	if err := persistent.Bootstrap(t.Context(), cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	f := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}}
+	f := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}}
 	used := f.seed("canary", nil, now)
 	unused := f.seed("canary", nil, now)
 	// Rebuild the version 5 grants table: same rows, no last_used_at.
@@ -154,11 +154,11 @@ PRAGMA user_version=5;`); err != nil {
 		t.Fatal(err)
 	}
 	for _, at := range []int64{now.Unix() + 10, now.Unix() + 500} {
-		if _, err := persistent.db.Exec(`INSERT INTO authorization_events(id,created_at,service_id,agent_id,scope,grant_id,decision,reason) VALUES(?,?,'canary','fossil','agent',?,'allow','')`, newID(), at, used.ID); err != nil {
+		if _, err := persistent.db.Exec(`INSERT INTO authorization_events(id,created_at,service_id,agent_id,scope,grant_id,decision,reason) VALUES(?,?,'canary','agent-a','agent',?,'allow','')`, newID(), at, used.ID); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err := persistent.db.Exec(`INSERT INTO authorization_events(id,created_at,service_id,agent_id,scope,grant_id,decision,reason) VALUES(?,?,'canary','fossil','agent',?,'deny','no_matching_grant')`, newID(), now.Unix()+900, unused.ID); err != nil {
+	if _, err := persistent.db.Exec(`INSERT INTO authorization_events(id,created_at,service_id,agent_id,scope,grant_id,decision,reason) VALUES(?,?,'canary','agent-a','agent',?,'deny','no_matching_grant')`, newID(), now.Unix()+900, unused.ID); err != nil {
 		t.Fatal(err)
 	}
 	persistent.Close()

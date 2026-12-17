@@ -85,7 +85,7 @@ func TestCardFieldBundlePreservesAuthorizationBindings(t *testing.T) {
 	}
 	defer persistent.Close()
 	publicKey, _, _ := ed25519.GenerateKey(nil)
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "passvault", DisplayName: "Password Agent", Enabled: true, ServiceTokens: []config.Secret{"synthetic-service-token"}, CallbackOrigin: "https://passwords.test", ValidationCallbackToken: "synthetic-callback-token"}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "passvault", DisplayName: "Password Agent", Enabled: true, ServiceTokens: []config.Secret{"synthetic-service-token"}, CallbackOrigin: "https://passwords.test", ValidationCallbackToken: "synthetic-callback-token"}}}
 	now := time.Unix(1_788_100_000, 0).UTC()
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
@@ -94,7 +94,7 @@ func TestCardFieldBundlePreservesAuthorizationBindings(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "one-session"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "one-session"}
 	payload := []byte(`{"fields":["cardholder","pan","expiry_month","expiry_year","security_code"],"item_id":"one","vault":{"email":"owner@example.test","origin":"https://vault.test"}}`)
 	standing := false
 	ttl := int64(300)
@@ -130,7 +130,7 @@ func TestCardFieldBundlePreservesAuthorizationBindings(t *testing.T) {
 		{"wrong-item", []byte(`{"field":"pan","item_id":"other","vault":{"email":"owner@example.test","origin":"https://vault.test"}}`), principal, true, domain.ScopeSession, "password.read", now, false},
 		{"wrong-origin", []byte(`{"field":"pan","item_id":"one","vault":{"email":"owner@example.test","origin":"https://other.test"}}`), principal, true, domain.ScopeSession, "password.read", now, false},
 		{"wrong-email", []byte(`{"field":"pan","item_id":"one","vault":{"email":"other@example.test","origin":"https://vault.test"}}`), principal, true, domain.ScopeSession, "password.read", now, false},
-		{"wrong-session", read(`"field":"pan"`), identity.Principal{AgentID: "fossil", SessionFingerprint: "other-session"}, true, domain.ScopeSession, "password.read", now, false},
+		{"wrong-session", read(`"field":"pan"`), identity.Principal{AgentID: "agent-a", SessionFingerprint: "other-session"}, true, domain.ScopeSession, "password.read", now, false},
 		{"wrong-agent", read(`"field":"pan"`), identity.Principal{AgentID: "other", SessionFingerprint: "one-session"}, true, domain.ScopeSession, "password.read", now, false},
 		{"no-opt-in", read(`"field":"pan"`), principal, false, domain.ScopeSession, "password.read", now, false},
 		{"standing-route", read(`"field":"pan"`), principal, true, domain.ScopeAgent, "password.read", now, false},

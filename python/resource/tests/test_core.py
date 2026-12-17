@@ -29,7 +29,7 @@ CONFIG = {
     "service_token": SERVICE_TOKEN,
     "validation_token": VALIDATION_TOKEN,
 }
-PRINCIPAL = {"agent_id": "fossil", "runtime_id": "agent-host", "session_fingerprint": "fp"}
+PRINCIPAL = {"agent_id": "agent-a", "runtime_id": "agent-runtime", "session_fingerprint": "fp"}
 ALLOW = {
     "version": nr.AUTHORIZATION_VERSION,
     "allowed": True,
@@ -184,7 +184,7 @@ class AuthorizerTests(unittest.TestCase):
         self.assertEqual(result.scope, "session")
         self.assertEqual(result.expires_at, 1788103600)
         self.assertEqual(result.capability, nr.Capability.default("example"))
-        self.assertEqual(result.principal, nr.Principal("fossil", "agent-host", "fp"))
+        self.assertEqual(result.principal, nr.Principal("agent-a", "agent-runtime", "fp"))
 
     def test_denial_carries_grant_hint(self) -> None:
         denial = {
@@ -253,7 +253,7 @@ class AuthorizerTests(unittest.TestCase):
         authenticated = {
             "version": nr.AUTHENTICATION_VERSION,
             "authenticated": True,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": NOW + 30,
             "retry": False,
             "principal": PRINCIPAL,
@@ -347,7 +347,7 @@ def request(
 ) -> nr.ValidationRequest:
     decoded = nr.decode_validation_request(
         {
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "session_fingerprint": "fp",
             "type": kind,
             "payload": {"id": 1} if payload is None else payload,
@@ -449,7 +449,7 @@ class GrantTableTests(unittest.TestCase):
         async def read(limit: int) -> bytes:
             return json.dumps(
                 {
-                    "agent_id": "fossil",
+                    "agent_id": "agent-a",
                     "session_fingerprint": "fp",
                     "type": "t.read",
                     "payload": {"id": 1},
@@ -473,7 +473,7 @@ class GrantTableTests(unittest.TestCase):
         async def read(limit: int) -> bytes:
             return json.dumps(
                 {
-                    "agent_id": "fossil",
+                    "agent_id": "agent-a",
                     "session_fingerprint": "fp",
                     "type": "t.read",
                     "payload": {},
@@ -538,7 +538,7 @@ class DigestTests(unittest.TestCase):
         async def read(limit: int) -> bytes:
             return json.dumps(
                 {
-                    "agent_id": "fossil",
+                    "agent_id": "agent-a",
                     "session_fingerprint": "fp",
                     "type": "t.read",
                     "payload": {},

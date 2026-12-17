@@ -129,7 +129,7 @@ them with 500.
 - Per-request and per-tool capabilities: a `Resolver` receives the parsed
   JSON-RPC call (`RPCCall.ToolCall()`), so tool arguments need no second
   parse. Return an `*Error` from the resolver to deny with its status.
-- Streaming bodies (Gostore, Shelf): call `Verify` with
+- Streaming bodies (for example file uploads): call `Verify` with
   `RequestFacts{BodySHA256: digest}` using a digest the service already
   trusts, and read the body through `NewDigestReader`. It withholds the final
   chunk until the digest matches, so on `body_digest_mismatch` (400,
@@ -137,7 +137,7 @@ them with 500.
   body; abort before any effect. The package never reads a digest, or
   anything else, out of the attestation; without a trusted digest, buffer the
   bounded body (the middleware does this).
-- Several grants on one request (Scribe): call `Authorize` once per
+- Several grants on one request: call `Authorize` once per
   attestation with `WithAttestation` and `WithCapability`.
 - Validation that consults live state (Axle ports, Ilekun directory): a
   `ValidationPolicy` is an ordinary function with a context; an error answers

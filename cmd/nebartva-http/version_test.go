@@ -13,7 +13,7 @@ func TestVersionDispatchDoesNotConsumeTransferOrLegacyArguments(t *testing.T) {
 			t.Fatalf("version dispatch: %q", output.String())
 		}
 	}
-	for _, args := range [][]string{nil, {"upload", "--metadata", "file.json"}, {"download"}, {"--service", "almanac", "--body-file", "file"}, {"--version", "--service", "almanac"}} {
+	for _, args := range [][]string{nil, {"upload", "--metadata", "file.json"}, {"download"}, {"--service", "docs", "--body-file", "file"}, {"--version", "--service", "docs"}} {
 		var output bytes.Buffer
 		if printVersion(args, &output) || output.Len() != 0 {
 			t.Fatalf("version consumed ordinary arguments: %q", args)

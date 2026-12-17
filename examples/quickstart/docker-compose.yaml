@@ -34,7 +34,7 @@ services:
       - state:/run/quickstart:ro
     networks:
       quickstart:
-        ipv4_address: 10.213.71.10
+        ipv4_address: 10.123.45.10
         aliases: [nebartva.quickstart.test, canary.quickstart.test]
 
   nebartva:
@@ -91,7 +91,7 @@ networks:
   quickstart:
     ipam:
       config:
-        - subnet: 10.213.71.0/24
+        - subnet: 10.123.45.0/24
 
 volumes:
   state:

@@ -11,7 +11,7 @@ import (
 
 func TestAuthorizeAttestedTargetSubset(t *testing.T) {
 	h := newCoverageHarness(t)
-	payload := json.RawMessage(`{"resource":["almanac","gostore"]}`)
+	payload := json.RawMessage(`{"resource":["docs","inventory"]}`)
 	hour := int64(3600)
 	requested := domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}
 	standing := false
@@ -40,10 +40,10 @@ func TestAuthorizeAttestedTargetSubset(t *testing.T) {
 		}
 		return response
 	}
-	if response := ask("target-subset-exact-only-0001", `{"resource":["gostore"]}`, false); response.Allowed || response.Reason != "no_matching_grant" {
+	if response := ask("target-subset-exact-only-0001", `{"resource":["inventory"]}`, false); response.Allowed || response.Reason != "no_matching_grant" {
 		t.Fatalf("subset matched without the opt-in: %#v", response)
 	}
-	if response := ask("target-subset-opted-in-00001", `{ "resource" : [ "gostore" ] }`, true); !response.Allowed || response.GrantID != grant.ID {
+	if response := ask("target-subset-opted-in-00001", `{ "resource" : [ "inventory" ] }`, true); !response.Allowed || response.GrantID != grant.ID {
 		t.Fatalf("opted-in subset=%#v want grant %s", response, grant.ID)
 	}
 	if response := ask("target-subset-third-0000001", `{"resource":["weather"]}`, true); response.Allowed {
@@ -51,10 +51,10 @@ func TestAuthorizeAttestedTargetSubset(t *testing.T) {
 	}
 	// The opt-in is part of the replay fingerprint: the same jti with the
 	// flag flipped is a conflict, not a retry.
-	if response := ask("target-subset-opted-in-00001", `{"resource":["gostore"]}`, false); response.Allowed || response.Reason != "replay_conflict" {
+	if response := ask("target-subset-opted-in-00001", `{"resource":["inventory"]}`, false); response.Allowed || response.Reason != "replay_conflict" {
 		t.Fatalf("flipped opt-in on a used jti=%#v", response)
 	}
-	if response := ask("target-subset-array-0000001", `["gostore"]`, true); response.Allowed || response.Reason != "request_attestation_invalid" {
+	if response := ask("target-subset-array-0000001", `["inventory"]`, true); response.Allowed || response.Reason != "request_attestation_invalid" {
 		t.Fatalf("array payload with opt-in=%#v", response)
 	}
 }

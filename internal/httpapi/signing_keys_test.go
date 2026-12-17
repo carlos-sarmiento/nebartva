@@ -48,30 +48,30 @@ func TestSigningKeysRequiresSignerAndTracksLiveRegistry(t *testing.T) {
 		}
 		return result
 	}
-	proof, err := requestattestation.SignSigningKeysProof(m.arkKey, "host-signer", cfg.Server.PublicOrigin, "/v1/signing-keys/fossil", time.Now())
+	proof, err := requestattestation.SignSigningKeysProof(m.arkKey, "host-signer", cfg.Server.PublicOrigin, "/v1/signing-keys/agent-a", time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}
 	token := []string{requestattestation.SigningKeysProofScheme + proof}
-	lookup("fossil", nil, 401)
-	lookup("fossil", []string{"Bearer invalid"}, 401)
-	lookup("fossil", append(append([]string{}, token...), token...), 401)
-	result := lookup("fossil", token, 200)
+	lookup("agent-a", nil, 401)
+	lookup("agent-a", []string{"Bearer invalid"}, 401)
+	lookup("agent-a", append(append([]string{}, token...), token...), 401)
+	result := lookup("agent-a", token, 200)
 	if !result.Enabled || !reflect.DeepEqual(result.PublicKeys, []string{encodedPublic(m.agentKey)}) || result.RuntimeID != "" {
 		t.Fatalf("keys=%+v", result)
 	}
 	// Rotate the live registration without recreating the authority.
-	if err := m.persistent.SaveAgent(t.Context(), config.AgentConfig{ID: "fossil", Enabled: true, PublicKeys: []string{encodedPublic(m.arkKey)}}, false, "test", time.Now()); err != nil {
+	if err := m.persistent.SaveAgent(t.Context(), config.AgentConfig{ID: "agent-a", Enabled: true, PublicKeys: []string{encodedPublic(m.arkKey)}}, false, "test", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	result = lookup("fossil", token, 200)
+	result = lookup("agent-a", token, 200)
 	if !reflect.DeepEqual(result.PublicKeys, []string{encodedPublic(m.arkKey)}) {
 		t.Fatal("stale keys returned")
 	}
-	if err := m.persistent.SaveAgent(t.Context(), config.AgentConfig{ID: "fossil", Enabled: false, PublicKeys: []string{encodedPublic(m.arkKey)}}, false, "test", time.Now()); err != nil {
+	if err := m.persistent.SaveAgent(t.Context(), config.AgentConfig{ID: "agent-a", Enabled: false, PublicKeys: []string{encodedPublic(m.arkKey)}}, false, "test", time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []string{"fossil", "unknown", "unknown.principal"} {
+	for _, id := range []string{"agent-a", "unknown", "unknown.principal"} {
 		proof, err := requestattestation.SignSigningKeysProof(m.arkKey, "host-signer", cfg.Server.PublicOrigin, "/v1/signing-keys/"+id, time.Now())
 		if err != nil {
 			t.Fatal(err)
@@ -106,10 +106,10 @@ func TestSigningKeysRequiresSignerAndTracksLiveRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 	m.server.authority = authority.New(cfg, m.persistent)
-	lookup("fossil", token, 401)
+	lookup("agent-a", token, 401)
 	// No corresponding public endpoint.
 	rec := httptest.NewRecorder()
-	m.server.PublicHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/v1/signing-keys/fossil", nil))
+	m.server.PublicHandler().ServeHTTP(rec, httptest.NewRequest("GET", "/v1/signing-keys/agent-a", nil))
 	if rec.Code != 404 {
 		t.Fatalf("public listener status=%d", rec.Code)
 	}

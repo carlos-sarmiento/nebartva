@@ -513,8 +513,8 @@
             "expires_at": null,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -561,8 +561,8 @@
             "reason": "no_matching_grant",
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -737,8 +737,8 @@
             "expires_at": null,
             "retry": true,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -775,8 +775,8 @@
             "expires_at": null,
             "retry": true,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }

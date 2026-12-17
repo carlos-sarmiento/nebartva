@@ -8,6 +8,6 @@ maximum_request_bytes: 1048576
 maximum_body_bytes: 524288
 authority_url: "https://nebartva-service.example.test"
 runtimes:
-  - id: "openclaw"
+  - id: "agent-runtime"
     allowed_uids:
-      - 1025
+      - 10001

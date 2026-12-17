@@ -23,7 +23,7 @@ func TestIncludePrincipalOnDenialIsRelayOnlyAndOptIn(t *testing.T) {
 		return h.authority.AuthorizeAttested(t.Context(), registration, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(f.rewrite), Capability: requestattestation.Capability{Type: "ilekun.unknown", Payload: json.RawMessage(`{"server":"none"}`)}, IncludePrincipal: principal, IncludePrincipalOnDenial: onDenial})
 	}
 	direct := func(service string) string {
-		return h.attest(h.arkKey, "host-signer", h.local(h.agentKey, "fossil", "agent-host", f.start-10, f.start+290), service, f.rewrite, h.jti(), f.start+1)
+		return h.attest(h.arkKey, "host-signer", h.local(h.agentKey, "agent-a", "agent-runtime", f.start-10, f.start+290), service, f.rewrite, h.jti(), f.start+1)
 	}
 	refused := func(result requestattestation.AuthorizationResponse, err error, reason string) {
 		t.Helper()
@@ -37,13 +37,13 @@ func TestIncludePrincipalOnDenialIsRelayOnlyAndOptIn(t *testing.T) {
 	refused(result, err, requestattestation.PrincipalOnDenialNotPermittedReason)
 	result, err = authorize("ilekun", true, token, false, true)
 	refused(result, err, requestattestation.PrincipalOnDenialRequiresPrincipalReason)
-	// gostore is not a relay signer, so its registration flag does not help.
-	result, err = authorize("gostore", true, direct("gostore"), true, true)
+	// inventory is not a relay signer, so its registration flag does not help.
+	result, err = authorize("inventory", true, direct("inventory"), true, true)
 	refused(result, err, requestattestation.PrincipalOnDenialNotPermittedReason)
 
 	// The refusals did not consume the attestation.
 	result, err = authorize("ilekun", true, token, true, true)
-	want := requestattestation.VerifiedPrincipal{AgentID: "fossil", RuntimeID: "agent-host", SessionFingerprint: identity.Fingerprint(h.authority.cfg().FingerprintKey(), "fossil-session")}
+	want := requestattestation.VerifiedPrincipal{AgentID: "agent-a", RuntimeID: "agent-runtime", SessionFingerprint: identity.Fingerprint(h.authority.cfg().FingerprintKey(), "agent-a-session")}
 	if err != nil || result.Allowed || result.Reason != "no_matching_grant" || result.Principal == nil || *result.Principal != want {
 		t.Fatalf("denial principal: %#v %v", result, err)
 	}
@@ -67,7 +67,7 @@ func TestPrincipalOnDenialRegistrationRequiresRelay(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
 	on := true
-	for _, id := range []string{"gostore", "ilekun"} {
+	for _, id := range []string{"inventory", "ilekun"} {
 		registration, err := h.authority.ManagedService(ctx, id)
 		if err != nil {
 			t.Fatal(err)
@@ -75,7 +75,7 @@ func TestPrincipalOnDenialRegistrationRequiresRelay(t *testing.T) {
 		err = h.authority.SaveRegistration(ctx, "service", RegistrationInput{ID: id, Enabled: true, DisplayName: registration.DisplayName, CallbackOrigin: registration.CallbackOrigin, ExposePrincipalOnDenial: &on}, "operator")
 		service, _ := h.store.Service(ctx, id)
 		switch id {
-		case "gostore":
+		case "inventory":
 			if err == nil || err.Error() != "principal_on_denial_requires_relay" || service.ExposePrincipalOnDenial {
 				t.Fatalf("non-relay accepted: %v %#v", err, service)
 			}

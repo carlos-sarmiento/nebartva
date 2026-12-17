@@ -266,7 +266,7 @@ class ResourceConfig(BaseModel):
         return self.authority_url.removesuffix("/") + path
 
 
-# The name the vendored helper used; kept so consumers can migrate in place.
+# Older name for ResourceConfig, kept as an alias.
 NebartvaConfig = ResourceConfig
 
 

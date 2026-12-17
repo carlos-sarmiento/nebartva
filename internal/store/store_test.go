@@ -48,7 +48,7 @@ func TestAttestedAuthorizationExactRetryConflictRevocationAndConcurrency(t *test
 	}
 	defer persistent.Close()
 	publicKey, _, _ := ed25519.GenerateKey(nil)
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "callback-token"}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "callback-token"}}}
 	now := time.Unix(1_788_100_000, 0).UTC()
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestAttestedAuthorizationExactRetryConflictRevocationAndConcurrency(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "keyed-session"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "keyed-session"}
 	standing := true
 	option := domain.Option{Scope: domain.ScopeAgent, Standing: true}
 	validation := domain.ValidationResponse{Valid: true, CanonicalType: "canary.read", CanonicalPayload: json.RawMessage(`{"resource":"status"}`), RequestedOption: option, Display: domain.Display{Title: "Canary", Summary: "Read"}}
@@ -139,7 +139,7 @@ func TestReadFieldBundleAllowsOnlyApprovedFields(t *testing.T) {
 	}
 	defer persistent.Close()
 	publicKey, _, _ := ed25519.GenerateKey(nil)
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "passvault", DisplayName: "Secrets Broker", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://passwords.test", ValidationCallbackToken: "callback-token"}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(publicKey)}}}, Services: []config.ServiceConfig{{ID: "passvault", DisplayName: "Secrets Broker", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://passwords.test", ValidationCallbackToken: "callback-token"}}}
 	now := time.Unix(1_788_100_000, 0).UTC()
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
@@ -148,7 +148,7 @@ func TestReadFieldBundleAllowsOnlyApprovedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "one-session"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "one-session"}
 	payload := []byte(`{"fields":["username","password"],"item_id":"one","vault":{"email":"owner@example.test","origin":"https://vault.test"}}`)
 	standing := false
 	ttl := int64(300)
@@ -259,7 +259,7 @@ func TestRequestGrantAuthorizeAndRevoke(t *testing.T) {
 	public, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0).UTC()
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Nebartva Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: "callback-token"}},
 	}
 	if err := store.Bootstrap(ctx, cfg, now); err != nil {
@@ -278,7 +278,7 @@ func TestRequestGrantAuthorizeAndRevoke(t *testing.T) {
 		Display:         domain.Display{Title: "Canary read", Summary: "Read fixed green status"},
 	}
 	params := CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint-a"}, Service: service, Origin: "agent",
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint-a"}, Service: service, Origin: "agent",
 		Channel:    domain.Channel{Adapter: "ikat", Target: "channel"},
 		Input:      domain.GrantRequestInput{Purpose: "E2E", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeAgent, TTLSeconds: &ttl},
 		RawPayload: []byte(`{"resource":"status"}`), Requested: requested, CanonicalPayload: []byte(`{"resource":"status"}`), Validation: validation,
@@ -305,14 +305,14 @@ func TestRequestGrantAuthorizeAndRevoke(t *testing.T) {
 	if strings.Contains(string(grantJSON), "resource_owner") || strings.Contains(string(grantJSON), "additional_data") {
 		t.Fatalf("request-only additional data leaked into grant: %s", grantJSON)
 	}
-	result, err := store.Authorize(ctx, service, identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint-b"}, domain.ScopeAgent, "canary.read", []byte(`{"resource":"status"}`), "corr", now.Add(2*time.Minute))
+	result, err := store.Authorize(ctx, service, identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint-b"}, domain.ScopeAgent, "canary.read", []byte(`{"resource":"status"}`), "corr", now.Add(2*time.Minute))
 	if err != nil || !result.Allowed || result.GrantID != grant.ID {
 		t.Fatalf("authorize: %#v err=%v", result, err)
 	}
 	if err := store.RevokeGrant(ctx, grant.ID, "human", "human-1", "test", now.Add(3*time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	result, err = store.Authorize(ctx, service, identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint-a"}, domain.ScopeAgent, "canary.read", []byte(`{"resource":"status"}`), "corr", now.Add(4*time.Minute))
+	result, err = store.Authorize(ctx, service, identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint-a"}, domain.ScopeAgent, "canary.read", []byte(`{"resource":"status"}`), "corr", now.Add(4*time.Minute))
 	if err != nil || result.Allowed || result.Reason != "no_matching_grant" {
 		t.Fatalf("authorize after revoke: %#v err=%v", result, err)
 	}
@@ -327,7 +327,7 @@ func TestDecisionNonceAndSessionScopeFailClosed(t *testing.T) {
 	defer store.Close()
 	public, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0).UTC()
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}, Services: []config.ServiceConfig{{ID: "ssh", DisplayName: "Shell Access", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://ssh.example.test", ValidationCallbackToken: "callback-token"}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}, Services: []config.ServiceConfig{{ID: "ssh", DisplayName: "Shell Access", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://ssh.example.test", ValidationCallbackToken: "callback-token"}}}
 	if err := store.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
@@ -335,7 +335,7 @@ func TestDecisionNonceAndSessionScopeFailClosed(t *testing.T) {
 	ttl := int64(60)
 	option := domain.Option{Scope: domain.ScopeSession, TTLSeconds: &ttl}
 	validation := domain.ValidationResponse{Valid: true, CanonicalType: "ssh.connect", CanonicalPayload: json.RawMessage(`{"host":"dev"}`), RequestedOption: option, Display: domain.Display{Title: "SSH", Summary: "dev"}}
-	params := CreateRequestParams{Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "a"}, Service: service, Origin: "agent", Channel: domain.Channel{Adapter: "ikat", Target: "channel"}, Input: domain.GrantRequestInput{Purpose: "test", ServiceID: "ssh", Type: "ssh.connect", Payload: json.RawMessage(`{"host":"dev"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, RawPayload: []byte(`{"host":"dev"}`), Requested: option, CanonicalPayload: []byte(`{"host":"dev"}`), Validation: validation, DecisionNonce: "nonce", Now: now, LifetimeSeconds: int64(time.Hour / time.Second)}
+	params := CreateRequestParams{Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "a"}, Service: service, Origin: "agent", Channel: domain.Channel{Adapter: "ikat", Target: "channel"}, Input: domain.GrantRequestInput{Purpose: "test", ServiceID: "ssh", Type: "ssh.connect", Payload: json.RawMessage(`{"host":"dev"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, RawPayload: []byte(`{"host":"dev"}`), Requested: option, CanonicalPayload: []byte(`{"host":"dev"}`), Validation: validation, DecisionNonce: "nonce", Now: now, LifetimeSeconds: int64(time.Hour / time.Second)}
 	request, _, err := store.CreateRequest(ctx, params)
 	if err != nil {
 		t.Fatal(err)
@@ -347,11 +347,11 @@ func TestDecisionNonceAndSessionScopeFailClosed(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := store.Authorize(ctx, service, identity.Principal{AgentID: "fossil", SessionFingerprint: "b"}, domain.ScopeSession, "ssh.connect", []byte(`{"host":"dev"}`), "", now)
+	result, err := store.Authorize(ctx, service, identity.Principal{AgentID: "agent-a", SessionFingerprint: "b"}, domain.ScopeSession, "ssh.connect", []byte(`{"host":"dev"}`), "", now)
 	if err != nil || result.Allowed {
 		t.Fatalf("cross-session result=%#v err=%v", result, err)
 	}
-	if _, _, err := store.ReleaseGrant(ctx, grant.ID, identity.Principal{AgentID: "fossil", SessionFingerprint: "b"}, now); !errors.Is(err, ErrNotFound) {
+	if _, _, err := store.ReleaseGrant(ctx, grant.ID, identity.Principal{AgentID: "agent-a", SessionFingerprint: "b"}, now); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("cross-session release error=%v", err)
 	}
 }
@@ -366,7 +366,7 @@ func TestOperatorStandingOverrideAndReleaseApproval(t *testing.T) {
 	public, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0).UTC()
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: "callback-token"}},
 	}
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
@@ -378,7 +378,7 @@ func TestOperatorStandingOverrideAndReleaseApproval(t *testing.T) {
 	standing := domain.Option{Scope: domain.ScopeAgent, Standing: true}
 	validation := domain.ValidationResponse{Valid: true, CanonicalType: "canary.read", CanonicalPayload: json.RawMessage(`{"resource":"status"}`), RequestedOption: finite, Display: domain.Display{Title: "Canary", Summary: "Read status"}}
 	params := CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}, Service: service, Origin: "agent",
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}, Service: service, Origin: "agent",
 		Channel: domain.Channel{Adapter: "ikat", Target: "channel"}, Input: domain.GrantRequestInput{Purpose: "test", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl},
 		RawPayload: []byte(`{"resource":"status"}`), Requested: finite, CanonicalPayload: []byte(`{"resource":"status"}`), Validation: validation, DecisionNonce: "agent-nonce", Now: now, LifetimeSeconds: int64(time.Hour / time.Second),
 	}
@@ -396,7 +396,7 @@ func TestOperatorStandingOverrideAndReleaseApproval(t *testing.T) {
 	if err != nil || grant == nil || grant.ExpiresAt != nil || grant.Scope != domain.ScopeAgent {
 		t.Fatalf("standing override grant=%#v err=%v", grant, err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "different-session"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "different-session"}
 	released, releaseRequestID, err := persistent.ReleaseGrant(ctx, grant.ID, principal, now.Add(time.Minute))
 	if err != nil || released || releaseRequestID == "" {
 		t.Fatalf("release result: released=%v request=%q err=%v", released, releaseRequestID, err)
@@ -451,7 +451,7 @@ func TestRawCredentialsAndSessionIDsNeverEnterSQLite(t *testing.T) {
 	callbackToken := "NEBARTVA_CALLBACK_SECRET_CANARY_83B2E6D0"
 	rawSessionID := "NEBARTVA_RAW_SESSION_MUST_NOT_PERSIST_91C4"
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{config.Secret(serviceToken)}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: config.Secret(callbackToken)}},
 	}
 	now := time.Unix(1_787_880_000, 0).UTC()
@@ -462,7 +462,7 @@ func TestRawCredentialsAndSessionIDsNeverEnterSQLite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = persistent.Authorize(ctx, service, identity.Principal{AgentID: "fossil", SessionFingerprint: identity.Fingerprint([]byte("0123456789abcdef0123456789abcdef"), rawSessionID)}, domain.ScopeSession, "canary.read", []byte(`{"resource":"status"}`), "correlation", now)
+	_, err = persistent.Authorize(ctx, service, identity.Principal{AgentID: "agent-a", SessionFingerprint: identity.Fingerprint([]byte("0123456789abcdef0123456789abcdef"), rawSessionID)}, domain.ScopeSession, "canary.read", []byte(`{"resource":"status"}`), "correlation", now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -496,11 +496,11 @@ func TestOperatorDisablePersistsAcrossConfigRefresh(t *testing.T) {
 	defer persistent.Close()
 	public, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0).UTC()
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}, Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"first-service-token"}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: "callback-token"}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}, Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"first-service-token"}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: "callback-token"}}}
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	if err := persistent.SetAgentEnabled(ctx, "fossil", false, "operator", now); err != nil {
+	if err := persistent.SetAgentEnabled(ctx, "agent-a", false, "operator", now); err != nil {
 		t.Fatal(err)
 	}
 	if err := persistent.SetServiceEnabled(ctx, "canary", false, "operator", now); err != nil {
@@ -510,7 +510,7 @@ func TestOperatorDisablePersistsAcrossConfigRefresh(t *testing.T) {
 	if err := persistent.Bootstrap(ctx, cfg, now.Add(time.Minute)); err != nil {
 		t.Fatal(err)
 	}
-	if agent, _ := persistent.LookupAgent("fossil"); agent.Enabled {
+	if agent, _ := persistent.LookupAgent("agent-a"); agent.Enabled {
 		t.Fatal("config refresh undid operator agent disable")
 	}
 	if _, err := persistent.AuthenticateService(ctx, "first-service-token"); !errors.Is(err, ErrServiceDisabled) {
@@ -535,7 +535,7 @@ func TestNotificationRetryCallbackHealthAndExpiryAudit(t *testing.T) {
 	public, _, _ := ed25519.GenerateKey(nil)
 	now := time.Unix(1_787_880_000, 0).UTC()
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token"}, CallbackOrigin: "https://canary.example.test", ValidationCallbackToken: "callback-token"}},
 	}
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
@@ -549,7 +549,7 @@ func TestNotificationRetryCallbackHealthAndExpiryAudit(t *testing.T) {
 	option := domain.Option{Scope: domain.ScopeSession, TTLSeconds: &ttl}
 	validation := domain.ValidationResponse{Valid: true, CanonicalType: "canary.read", CanonicalPayload: json.RawMessage(`{"resource":"status"}`), RequestedOption: option, Display: domain.Display{Title: "Canary read", Summary: "Read status"}}
 	request, _, err := persistent.CreateRequest(ctx, CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
 		Channel:    domain.Channel{Adapter: "ikat", Target: "channel"},
 		Input:      domain.GrantRequestInput{Purpose: "retry", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl},
 		RawPayload: []byte(`{"resource":"status"}`), Requested: option, CanonicalPayload: []byte(`{"resource":"status"}`), Validation: validation,
@@ -570,14 +570,14 @@ func TestNotificationRetryCallbackHealthAndExpiryAudit(t *testing.T) {
 	if pending, err := persistent.PendingNotifications(ctx, now.Add(4*time.Second), 3*time.Second, 10); err != nil || len(pending) != 1 || pending[0].ID != request.ID {
 		t.Fatalf("eligible retries=%#v err=%v", pending, err)
 	}
-	if err := persistent.RecordCallbackResult(ctx, "canary", "fossil", "validation_unavailable", false, now); err != nil {
+	if err := persistent.RecordCallbackResult(ctx, "canary", "agent-a", "validation_unavailable", false, now); err != nil {
 		t.Fatal(err)
 	}
 	snapshot, err := persistent.OperatorSnapshot(ctx, now)
 	if err != nil || len(snapshot.Services) != 1 || snapshot.Services[0]["callback_healthy"] != false || snapshot.Services[0]["callback_error"] != "validation_unavailable" {
 		t.Fatalf("unhealthy callback snapshot=%#v err=%v", snapshot.Services, err)
 	}
-	if err := persistent.RecordCallbackResult(ctx, "canary", "fossil", "", true, now.Add(time.Second)); err != nil {
+	if err := persistent.RecordCallbackResult(ctx, "canary", "agent-a", "", true, now.Add(time.Second)); err != nil {
 		t.Fatal(err)
 	}
 	snapshot, err = persistent.OperatorSnapshot(ctx, now.Add(time.Second))
@@ -586,7 +586,7 @@ func TestNotificationRetryCallbackHealthAndExpiryAudit(t *testing.T) {
 	}
 	millenniumSeconds := int64(31_556_952_000)
 	millennium, _, err := persistent.CreateRequest(ctx, CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
 		Channel:    domain.Channel{Adapter: "ikat", Target: "channel"},
 		Input:      domain.GrantRequestInput{Purpose: "millennium", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl},
 		RawPayload: []byte(`{"resource":"status"}`), Requested: option, CanonicalPayload: []byte(`{"resource":"status"}`), Validation: validation,
@@ -599,7 +599,7 @@ func TestNotificationRetryCallbackHealthAndExpiryAudit(t *testing.T) {
 		t.Fatal(err)
 	}
 	never, _, err := persistent.CreateRequest(ctx, CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint"}, Service: service, Origin: "agent",
 		Channel:    domain.Channel{Adapter: "ikat", Target: "channel"},
 		Input:      domain.GrantRequestInput{Purpose: "never", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeSession, TTLSeconds: &ttl},
 		RawPayload: []byte(`{"resource":"status"}`), Requested: option, CanonicalPayload: []byte(`{"resource":"status"}`), Validation: validation,
@@ -646,7 +646,7 @@ func TestExcludedServiceWritesNoAuthorizationEventsButStillDecides(t *testing.T)
 	now := time.Unix(1_787_880_000, 0).UTC()
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
 		Audit:  config.AuditConfig{ExcludedEventServices: []string{"quiet"}},
-		Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{
 			{ID: "quiet", DisplayName: "Quiet", Enabled: true, ServiceTokens: []config.Secret{"quiet-service-token"}, CallbackOrigin: "https://quiet.example.test", ValidationCallbackToken: "quiet-callback-token"},
 			{ID: "loud", DisplayName: "Loud", Enabled: true, ServiceTokens: []config.Secret{"loud-service-token"}, CallbackOrigin: "https://loud.example.test", ValidationCallbackToken: "loud-callback-token"},
@@ -663,7 +663,7 @@ func TestExcludedServiceWritesNoAuthorizationEventsButStillDecides(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "fingerprint"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "fingerprint"}
 	payload := []byte(`{"resource":"status"}`)
 
 	// An excluded service still reaches a real decision: this deny is identical
@@ -712,7 +712,7 @@ func TestExcludedServiceWritesNoAuthorizationEventsButStillDecides(t *testing.T)
 	}
 
 	// Suppression is the audit row only; the grant itself is still durable.
-	if err := store.RecordAuthorizationFailure(ctx, "quiet", "fossil", domain.ScopeAgent, "request_attestation_invalid", "corr", now); err != nil {
+	if err := store.RecordAuthorizationFailure(ctx, "quiet", "agent-a", domain.ScopeAgent, "request_attestation_invalid", "corr", now); err != nil {
 		t.Fatal(err)
 	}
 	if got := countAuthorizationEvents(t, store, "quiet"); got != 0 {

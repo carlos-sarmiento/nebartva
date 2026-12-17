@@ -54,7 +54,7 @@ func TestRequestGrantDistinguishesUnknownDisabledAndBrokenService(t *testing.T) 
 	ttl := int64(60)
 	for serviceID, want := range map[string]string{"unknown": "service_not_registered", "disabled": "service_unavailable", "broken": "service_unavailable"} {
 		input := domain.GrantRequestInput{Purpose: "test", ServiceID: serviceID, Type: "example.read", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}
-		_, err := grantAuthority.RequestGrant(ctx, identity.Principal{AgentID: "fossil", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "test"}, input, "agent", nil)
+		_, err := grantAuthority.RequestGrant(ctx, identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"}, domain.Channel{Adapter: "ikat", Target: "test"}, input, "agent", nil)
 		if err == nil || err.Error() != want {
 			t.Fatalf("service %s: got %v, want %s", serviceID, err, want)
 		}
@@ -119,7 +119,7 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(30 * time.Second), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(24 * 60 * 60 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(forgePublic)}}, {ID: "orbit", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(oriPublic)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(forgePublic)}}, {ID: "agent-b", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(oriPublic)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{config.Secret(serviceToken)}, CallbackOrigin: validationServer.URL, ValidationCallbackToken: config.Secret(callbackToken)}},
 	}
 	persistent, err := store.Open(t.Context(), t.TempDir())
@@ -135,7 +135,7 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 	grantAuthority := New(cfg, persistent, adapter)
 	grantAuthority.now = func() time.Time { return now }
 	assertion, err := requestattestation.SignApprovalProof(forgePrivate, requestattestation.ApprovalProofClaims{
-		Version: requestattestation.ApprovalProofVersion, AgentID: "fossil", SessionID: "signed-session", RuntimeID: "openclaw",
+		Version: requestattestation.ApprovalProofVersion, AgentID: "agent-a", SessionID: "signed-session", RuntimeID: "openclaw",
 		IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.ApprovalAudience,
 		ApprovalChannel: &domain.Channel{Adapter: "ikat", Target: "signed-channel"},
 	})
@@ -143,11 +143,11 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 		t.Fatal(err)
 	}
 	verifiedPrincipal, verifiedChannel, err := grantAuthority.VerifyApprovalSession(assertion)
-	if err != nil || verifiedPrincipal.AgentID != "fossil" || verifiedChannel.Target != "signed-channel" {
+	if err != nil || verifiedPrincipal.AgentID != "agent-a" || verifiedChannel.Target != "signed-channel" {
 		t.Fatalf("signed approval session: principal=%#v channel=%#v err=%v", verifiedPrincipal, verifiedChannel, err)
 	}
 	withoutChannel, err := requestattestation.SignApprovalProof(forgePrivate, requestattestation.ApprovalProofClaims{
-		Version: requestattestation.ApprovalProofVersion, AgentID: "fossil", SessionID: "signed-session", RuntimeID: "openclaw",
+		Version: requestattestation.ApprovalProofVersion, AgentID: "agent-a", SessionID: "signed-session", RuntimeID: "openclaw",
 		IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.ApprovalAudience,
 	})
 	if err != nil {
@@ -157,7 +157,7 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 		t.Fatalf("channel-less assertion accepted: %v", err)
 	}
 	signerAssertion, err := requestattestation.SignLocalAssertion(forgePrivate, requestattestation.LocalAssertionClaims{
-		Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "signed-session", RuntimeID: "openclaw",
+		Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "signed-session", RuntimeID: "openclaw",
 		IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience,
 	})
 	if err != nil {
@@ -168,7 +168,7 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 	}
 	standing := true
 	input := domain.GrantRequestInput{Purpose: "Canary E2E", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeAgent, Standing: &standing}
-	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}, domain.Channel{Adapter: "ikat", Target: "channel-1"}, input, "agent", nil)
+	result, err := grantAuthority.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}, domain.Channel{Adapter: "ikat", Target: "channel-1"}, input, "agent", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -204,15 +204,15 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decision, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "fossil", SessionFingerprint: "session-b"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
+	decision, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-b"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
 	if err != nil || !decision.Allowed {
 		t.Fatalf("second session decision=%#v err=%v", decision, err)
 	}
-	other, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "orbit", SessionFingerprint: "session-x"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
+	other, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "agent-b", SessionFingerprint: "session-x"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
 	if err != nil || other.Allowed {
 		t.Fatalf("other agent decision=%#v err=%v", other, err)
 	}
-	releaseResult, err := grantAuthority.Release(t.Context(), decision.GrantID, identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"})
+	releaseResult, err := grantAuthority.Release(t.Context(), decision.GrantID, identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"})
 	if err != nil || !releaseResult.Pending || adapter.release.ID != "" {
 		t.Fatalf("release result=%#v published=%#v err=%v", releaseResult, adapter.release, err)
 	}
@@ -231,7 +231,7 @@ func TestStandingGrantWorksAcrossSessionsAndRevokesOnline(t *testing.T) {
 	if adapter.releaseSettled != 0 {
 		t.Fatal("operator decision posted an unannounced release to Ikat")
 	}
-	denied, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
+	denied, err := grantAuthority.Authorize(t.Context(), service, identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}, AuthorizeInput{Scope: domain.ScopeAgent, Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`)})
 	if err != nil || denied.Allowed {
 		t.Fatalf("revoked decision=%#v err=%v", denied, err)
 	}

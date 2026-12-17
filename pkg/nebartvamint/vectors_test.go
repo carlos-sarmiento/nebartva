@@ -49,9 +49,23 @@ type vector struct {
 	Token  string          `json:"token"`
 }
 
-// vectorSeed derives a fixed 32-byte test seed. Never use these keys outside
-// tests.
+// pinnedSeeds holds seeds kept byte-for-byte when a key label was renamed,
+// so the keys and every token signed with them stay identical.
+var pinnedSeeds = map[string]string{
+	"agent-a-key": "H6M6YpsR2Zcc8Vu2qnHJfaa1HW70PifnAI4uv-nRVfc", // gitleaks:allow (test-only seed)
+}
+
+// vectorSeed returns a fixed 32-byte test seed: the pinned seed for a label
+// in pinnedSeeds, otherwise one derived from the label. Never use these keys
+// outside tests.
 func vectorSeed(name string) []byte {
+	if pinned, ok := pinnedSeeds[name]; ok {
+		seed, err := base64.RawURLEncoding.DecodeString(pinned)
+		if err != nil || len(seed) != 32 {
+			panic("bad pinned seed for " + name)
+		}
+		return seed
+	}
 	seed := sha256.Sum256([]byte("nebartvamint test vector key " + name))
 	return seed[:]
 }
@@ -74,7 +88,7 @@ func vectorKey(algorithm, name string) crypto.Signer {
 
 func buildVectors(t *testing.T, algorithm string) vectorFile {
 	t.Helper()
-	keys := []string{"ilekun-issuer", "ilekun-signer", "ilekun-relay", "fossil-agent", "host-key"}
+	keys := []string{"ilekun-issuer", "ilekun-signer", "ilekun-relay", "agent-a-key", "host-key"}
 	file := vectorFile{
 		Comment:    "Synthetic test vectors for pkg/nebartvamint. Seeds are unpadded base64url ML-DSA-65 seeds (crypto/mldsa NewPrivateKey). ML-DSA-65 signatures are randomized: a re-minted token has the same header and payload but a different signature. Never use these keys outside tests.",
 		Algorithm:  algorithm,
@@ -119,21 +133,21 @@ func buildVectors(t *testing.T, algorithm string) vectorFile {
 		return token
 	}
 
-	issuerLocal := add("issuer-local-session", "local-session", "ilekun-issuer", LocalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "tok_01JABCDEF0123456789", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 300})
-	add("issuer-approval-session-operator", "approval-session", "ilekun-issuer", ApprovalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "tok_01JABCDEF0123456789", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 300, ApprovalChannel: &OperatorChannel})
-	add("issuer-agent-session", "agent-session", "ilekun-issuer", AgentSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "tok_01JABCDEF0123456789", IssuedAt: VectorTime})
+	issuerLocal := add("issuer-local-session", "local-session", "ilekun-issuer", LocalSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "tok_01JABCDEF0123456789", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 300})
+	add("issuer-approval-session-operator", "approval-session", "ilekun-issuer", ApprovalSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "tok_01JABCDEF0123456789", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 300, ApprovalChannel: &OperatorChannel})
+	add("issuer-agent-session", "agent-session", "ilekun-issuer", AgentSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "tok_01JABCDEF0123456789", IssuedAt: VectorTime})
 	body := []byte(`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"search","arguments":{"q":"a<b&c"}}}`)
-	add("issuer-request-attestation", "request-attestation", "ilekun-signer", RequestAttestationClaims{SignerID: "ilekun", Assertion: issuerLocal, ServiceID: "gostore", Request: NewBinding("POST", "/mcp", "application/json", "idem-0001", body), JTI: "issuer-request-attestation-0001", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30})
-	agentLocal := add("agent-local-session", "local-session", "fossil-agent", LocalSessionClaims{AgentID: "fossil", SessionID: "fossil-session-0001&<>", RuntimeID: "agent-host", IssuedAt: VectorTime - 10, ExpiresAt: VectorTime + 290})
-	inboundBody := []byte(`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"gog__search","arguments":{"q":"a<b&c"}}}`)
+	add("issuer-request-attestation", "request-attestation", "ilekun-signer", RequestAttestationClaims{SignerID: "ilekun", Assertion: issuerLocal, ServiceID: "inventory", Request: NewBinding("POST", "/mcp", "application/json", "idem-0001", body), JTI: "issuer-request-attestation-0001", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30})
+	agentLocal := add("agent-local-session", "local-session", "agent-a-key", LocalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session-0001&<>", RuntimeID: "agent-runtime", IssuedAt: VectorTime - 10, ExpiresAt: VectorTime + 290})
+	inboundBody := []byte(`{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"inventory__search","arguments":{"q":"a<b&c"}}}`)
 	inbound := add("agent-inbound-attestation", "request-attestation", "host-key", RequestAttestationClaims{SignerID: "host-signer", Assertion: agentLocal, ServiceID: "ilekun", Request: NewBinding("POST", "/mcp", "application/json", "", inboundBody), JTI: "agent-inbound-attestation-0001", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30})
-	add("relayed-attestation", "relayed-attestation", "ilekun-relay", RelayedAttestationClaims{RelayID: "ilekun", ServiceID: "gostore", Inbound: inbound, Request: NewBinding("POST", "/mcp/", "application/json", "idem-0002", body), JTI: "relayed-attestation-0001", IssuedAt: VectorTime + 1, ExpiresAt: VectorTime + 31})
+	add("relayed-attestation", "relayed-attestation", "ilekun-relay", RelayedAttestationClaims{RelayID: "ilekun", ServiceID: "inventory", Inbound: inbound, Request: NewBinding("POST", "/mcp/", "application/json", "idem-0002", body), JTI: "relayed-attestation-0001", IssuedAt: VectorTime + 1, ExpiresAt: VectorTime + 31})
 	// An agent's request_grant call relayed by Ilekun to the authority's own
 	// MCP endpoint. The local session carries the approval channel.
-	channelLocal := add("agent-local-session-channel", "local-session", "fossil-agent", LocalSessionClaims{AgentID: "fossil", SessionID: "fossil-session-0001&<>", RuntimeID: "agent-host", IssuedAt: VectorTime - 10, ExpiresAt: VectorTime + 290, ApprovalChannel: &Channel{Adapter: "ikat", Target: "room-0001"}})
-	grantBody := []byte(`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"nebartva__request_grant","arguments":{"purpose":"read","service":"gostore","type":"gostore.read","payload":{},"scope":"session","ttl_seconds":600}}}`)
+	channelLocal := add("agent-local-session-channel", "local-session", "agent-a-key", LocalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session-0001&<>", RuntimeID: "agent-runtime", IssuedAt: VectorTime - 10, ExpiresAt: VectorTime + 290, ApprovalChannel: &Channel{Adapter: "ikat", Target: "room-0001"}})
+	grantBody := []byte(`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"nebartva__request_grant","arguments":{"purpose":"read","service":"inventory","type":"inventory.read","payload":{},"scope":"session","ttl_seconds":600}}}`)
 	authorityInbound := add("agent-authority-inbound-attestation", "request-attestation", "host-key", RequestAttestationClaims{SignerID: "host-signer", Assertion: channelLocal, ServiceID: "ilekun", Request: NewBinding("POST", "/mcp", "application/json", "", grantBody), JTI: "agent-authority-inbound-0001", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30})
-	authorityBody := []byte(`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"request_grant","arguments":{"purpose":"read","service":"gostore","type":"gostore.read","payload":{},"scope":"session","ttl_seconds":600}}}`)
+	authorityBody := []byte(`{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"request_grant","arguments":{"purpose":"read","service":"inventory","type":"inventory.read","payload":{},"scope":"session","ttl_seconds":600}}}`)
 	add("relayed-authority-attestation", "relayed-attestation", "ilekun-relay", RelayedAttestationClaims{RelayID: "ilekun", ServiceID: AuthorityServiceID, Inbound: authorityInbound, Request: NewBinding("POST", "/mcp", "application/json", "", authorityBody), JTI: "relayed-authority-attestation-0001", IssuedAt: VectorTime + 1, ExpiresAt: VectorTime + 31})
 	return file
 }
@@ -305,12 +319,12 @@ func decodeVectorClaims[T any](t *testing.T, raw json.RawMessage) T {
 
 func TestMintRejectsInvalidClaims(t *testing.T) {
 	key := vectorKey(AlgorithmMLDSA65, "ilekun-issuer")
-	good := LocalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
+	good := LocalSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
 	if _, err := LocalSession(key, good); err != nil {
 		t.Fatal(err)
 	}
 	for name, mutate := range map[string]func(*LocalSessionClaims){
-		"agent uppercase":   func(c *LocalSessionClaims) { c.AgentID = "Fossil" },
+		"agent uppercase":   func(c *LocalSessionClaims) { c.AgentID = "Agent-a" },
 		"issued suffix":     func(c *LocalSessionClaims) { c.AgentID = "ilekun.Claude" },
 		"two dots":          func(c *LocalSessionClaims) { c.AgentID = "ilekun.a.b" },
 		"empty session":     func(c *LocalSessionClaims) { c.SessionID = "" },
@@ -325,7 +339,7 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 			t.Fatalf("%s accepted", name)
 		}
 	}
-	approval := ApprovalSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
+	approval := ApprovalSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "session", RuntimeID: "ilekun", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60}
 	for _, channel := range []Channel{{Adapter: "operator", Target: "chat"}, {Adapter: "slack", Target: "x"}, {Adapter: "ikat"}, {Adapter: "webhook"}, {Adapter: "webhook", Target: "Pager"}} {
 		approval.ApprovalChannel = &channel
 		if _, err := ApprovalSession(key, approval); err == nil {
@@ -345,7 +359,7 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 		}
 	}
 	binding := NewBinding("POST", "/mcp", "application/json", "", []byte("{}"))
-	attestation := RequestAttestationClaims{SignerID: "ilekun", Assertion: "a.b.c", ServiceID: "gostore", Request: binding, JTI: "jti-with-at-least-22-chars", IssuedAt: VectorTime, ExpiresAt: VectorTime + 61}
+	attestation := RequestAttestationClaims{SignerID: "ilekun", Assertion: "a.b.c", ServiceID: "inventory", Request: binding, JTI: "jti-with-at-least-22-chars", IssuedAt: VectorTime, ExpiresAt: VectorTime + 61}
 	if _, err := RequestAttestation(key, attestation); err == nil {
 		t.Fatal("61 second attestation accepted")
 	}
@@ -354,25 +368,25 @@ func TestMintRejectsInvalidClaims(t *testing.T) {
 	if _, err := RequestAttestation(key, attestation); err == nil {
 		t.Fatal("idempotency key without header accepted")
 	}
-	relayed := RelayedAttestationClaims{RelayID: "ilekun", ServiceID: "gostore", Inbound: strings.Repeat("a", MaximumCompactBytes+1), Request: binding, JTI: "jti-with-at-least-22-chars", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30}
+	relayed := RelayedAttestationClaims{RelayID: "ilekun", ServiceID: "inventory", Inbound: strings.Repeat("a", MaximumCompactBytes+1), Request: binding, JTI: "jti-with-at-least-22-chars", IssuedAt: VectorTime, ExpiresAt: VectorTime + 30}
 	if _, err := RelayedAttestation(key, relayed); err == nil {
 		t.Fatal("oversized inbound accepted")
 	}
-	if _, err := AgentSession(ed25519.PrivateKey{1}, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: 1}); err == nil {
+	if _, err := AgentSession(ed25519.PrivateKey{1}, AgentSessionClaims{AgentID: "agent-a", SessionID: "s", IssuedAt: 1}); err == nil {
 		t.Fatal("short key accepted")
 	}
 	other, err := mldsa.GenerateKey(mldsa.MLDSA44())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := AgentSession(other, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: 1}); err == nil {
+	if _, err := AgentSession(other, AgentSessionClaims{AgentID: "agent-a", SessionID: "s", IssuedAt: 1}); err == nil {
 		t.Fatal("ML-DSA-44 key accepted")
 	}
 }
 
 // TestMLDSAHeaders pins the ML-DSA-65 headers and the kid derivation.
 func TestMLDSAHeaders(t *testing.T) {
-	key := vectorKey(AlgorithmMLDSA65, "fossil-agent")
+	key := vectorKey(AlgorithmMLDSA65, "agent-a-key")
 	public := key.Public().(*mldsa.PublicKey)
 	if encoded := PublicKey(public); len(encoded) != 2603 {
 		t.Fatalf("public key length %d", len(encoded))
@@ -381,17 +395,17 @@ func TestMLDSAHeaders(t *testing.T) {
 	if KeyID(public) != "sha256:"+base64.RawURLEncoding.EncodeToString(digest[:]) {
 		t.Fatal("kid is not the SHA-256 of the raw key")
 	}
-	legacy, err := AgentSession(key, AgentSessionClaims{AgentID: "fossil", SessionID: "s", IssuedAt: VectorTime})
+	legacy, err := AgentSession(key, AgentSessionClaims{AgentID: "agent-a", SessionID: "s", IssuedAt: VectorTime})
 	if err != nil || !strings.HasPrefix(legacy, base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"ML-DSA-65"}`))+".") || !verifyToken(public, legacy) {
 		t.Fatalf("agent session header: %v", err)
 	}
-	local, err := LocalSession(key, LocalSessionClaims{AgentID: "fossil", SessionID: "s", RuntimeID: "agent-host", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60})
+	local, err := LocalSession(key, LocalSessionClaims{AgentID: "agent-a", SessionID: "s", RuntimeID: "agent-runtime", IssuedAt: VectorTime, ExpiresAt: VectorTime + 60})
 	header, _ := base64.RawURLEncoding.DecodeString(strings.Split(local, ".")[0])
 	if err != nil || string(header) != `{"alg":"ML-DSA-65","kid":"`+KeyID(public)+`","typ":"nebartva-local-session+jws"}` {
 		t.Fatalf("local session header %s: %v", header, err)
 	}
 	// A token never verifies under the other algorithm's key.
-	if verifyToken(vectorKey(algorithmEdDSA, "fossil-agent").Public(), local) {
+	if verifyToken(vectorKey(algorithmEdDSA, "agent-a-key").Public(), local) {
 		t.Fatal("ML-DSA-65 token verified with an Ed25519 key")
 	}
 }

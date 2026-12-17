@@ -15,7 +15,7 @@ Scope = Literal["session", "agent"]
 
 SERVICE_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}", re.ASCII)
 # A registered agent ID, or a principal issuer's prefix, a dot, and a suffix,
-# for example ``ilekun.clover-laptop``.
+# for example ``ilekun.dev-laptop``.
 AGENT_ID = re.compile(
     r"[a-z0-9][a-z0-9_-]{0,63}|[a-z0-9][a-z0-9_-]{0,62}\.[a-z0-9-]{1,64}", re.ASCII
 )

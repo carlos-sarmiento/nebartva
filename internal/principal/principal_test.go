@@ -20,7 +20,7 @@ func TestMatchResolvesOnlyTheOwningIssuer(t *testing.T) {
 		"off.claude":                        {true, false},
 		"other.claude":                      {false, false},
 		"ilekun":                            {false, false},
-		"fossil":                            {false, false},
+		"agent-a":                           {false, false},
 	} {
 		issuer, matched, ok := issuers.Match(agentID)
 		if matched != want[0] || ok != want[1] || (matched && !strings.HasPrefix(agentID, issuer.Prefix)) {
@@ -38,7 +38,7 @@ func TestShapes(t *testing.T) {
 			t.Fatalf("ValidPrefix(%q) != %v", prefix, valid)
 		}
 	}
-	for agentID, issued := range map[string]bool{"ilekun.claude": true, "fossil": false, "other.x": true, "a.b.c": false, "ilekun.": false} {
+	for agentID, issued := range map[string]bool{"ilekun.claude": true, "agent-a": false, "other.x": true, "a.b.c": false, "ilekun.": false} {
 		if IsIssued(agentID) != issued {
 			t.Fatalf("IsIssued(%q) != %v", agentID, issued)
 		}

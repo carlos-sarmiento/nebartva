@@ -37,7 +37,7 @@ before(async () => {
           scope: "agent",
           expires_at: null,
           retry: false,
-          principal: { agent_id: "fossil", runtime_id: "agent-host", session_fingerprint: "f" },
+          principal: { agent_id: "agent-a", runtime_id: "agent-runtime", session_fingerprint: "f" },
         }),
       );
     });
@@ -69,7 +69,7 @@ const facts = {
 test("the CA transport trusts ca_file and verifies the authority", async () => {
   redirect = false;
   const verified = await new Authorizer(configWith(cert)).authorize(facts);
-  assert.equal(verified.agentId, "fossil");
+  assert.equal(verified.agentId, "agent-a");
 });
 
 test("without ca_file the private CA is not trusted", async () => {

@@ -69,7 +69,7 @@ func TestRevocationPushDeliveryRetryAndAbandonment(t *testing.T) {
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(3600 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{
 			{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"canary-service-token-with-at-least-32-bytes"}, CallbackOrigin: server.URL, ValidationCallbackToken: config.Secret(callbackToken)},
 			{ID: "quiet", DisplayName: "Quiet", Enabled: true, ServiceTokens: []config.Secret{"quiet-service-token-with-at-least-32-bytes"}, CallbackOrigin: server.URL, ValidationCallbackToken: config.Secret(callbackToken)},
@@ -90,7 +90,7 @@ func TestRevocationPushDeliveryRetryAndAbandonment(t *testing.T) {
 	// Every revoking call returns before its push; wait so assertions and clock
 	// changes never race the background worker.
 	settle := func() { grantAuthority.revocationWorkers.Wait() }
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}
 	seeded := 0
 	seed := func(serviceID string, ttl *int64) string {
 		t.Helper()
@@ -321,7 +321,7 @@ func TestRevocationPushIsolatesSlowServices(t *testing.T) {
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(3600 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{service("slow"), service("fast")},
 	}
 	persistent, err := store.Open(t.Context(), t.TempDir())
@@ -337,7 +337,7 @@ func TestRevocationPushIsolatesSlowServices(t *testing.T) {
 	var clock sync.Mutex
 	grantAuthority.now = func() time.Time { clock.Lock(); defer clock.Unlock(); return now }
 	advance := func(d time.Duration) { clock.Lock(); now = now.Add(d); clock.Unlock() }
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}
 	seeded := 0
 	revoke := func(serviceID string) string {
 		t.Helper()

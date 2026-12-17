@@ -16,7 +16,7 @@ request_attestation:
       public_keys:
         - "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA"
       allowed_agents:
-        - "fossil"
+        - "agent-a"
       allowed_runtimes:
         - "openclaw"
     # Ilekun signs for its token principals (see principal_issuers).
@@ -63,7 +63,7 @@ channels:
       operator_url: "https://nebartva.example.test/operator"
 # Legacy one-time import. Runtime agent registrations are database-owned.
 agents:
-  - id: "fossil"
+  - id: "agent-a"
     enabled: true
     public_keys:
       - "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA"

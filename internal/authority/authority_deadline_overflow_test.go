@@ -9,8 +9,8 @@ import (
 	"github.com/carlos-sarmiento/nebartva/internal/identity"
 )
 
-// TestRequestGrantSupportedLifetimeShortCallerDeadline is the regression for the
-// lifetime overflow finding. 31556952000 seconds is a supported, already-tested
+// TestRequestGrantSupportedLifetimeShortCallerDeadline guards against lifetime
+// overflow in the caller-deadline clamp. 31556952000 seconds is a supported, already-tested
 // lifetime for config/store, but time.Duration(lifetime) * time.Second overflows
 // int64 nanoseconds. The old now.Add(time.Duration(lifetime) * time.Second)
 // wrapped into a past bound, so a finite caller deadline was clamped into the
@@ -21,7 +21,7 @@ func TestRequestGrantSupportedLifetimeShortCallerDeadline(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, supportedLifetime, base, nil)
 	result, err := grantAuthority.RequestGrant(t.Context(),
-		identity.Principal{AgentID: "fossil", SessionFingerprint: "session"},
+		identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"},
 		domain.Channel{Adapter: "ikat", Target: "channel"},
 		deadlineInput(base.Add(10*time.Minute).UTC().Format(time.RFC3339)),
 		"agent", nil)
@@ -34,7 +34,7 @@ func TestRequestGrantSupportedLifetimeShortCallerDeadline(t *testing.T) {
 }
 
 // TestRequestGrantMaxInt64LifetimeShortCallerDeadline is the end-to-end extreme
-// for the lifetime overflow fix: with a MaxInt64 configured lifetime, both the
+// for lifetime overflow: with a MaxInt64 configured lifetime, both the
 // authority and the store saturate their integer-second configured bounds, so
 // the short, strictly-future caller deadline is accepted and preserved rather
 // than clamped into the past by an overflowed configured bound.
@@ -42,7 +42,7 @@ func TestRequestGrantMaxInt64LifetimeShortCallerDeadline(t *testing.T) {
 	base := time.Unix(1_787_880_000, 0).UTC()
 	grantAuthority, persistent := newDeadlineAuthority(t, math.MaxInt64, base, nil)
 	result, err := grantAuthority.RequestGrant(t.Context(),
-		identity.Principal{AgentID: "fossil", SessionFingerprint: "session"},
+		identity.Principal{AgentID: "agent-a", SessionFingerprint: "session"},
 		domain.Channel{Adapter: "ikat", Target: "channel"},
 		deadlineInput(base.Add(10*time.Minute).UTC().Format(time.RFC3339)),
 		"agent", nil)

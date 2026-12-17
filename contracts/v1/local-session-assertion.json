@@ -1,6 +1,6 @@
 {
   "version": "nebartva.local-session.v1",
-  "agent_id": "fossil",
+  "agent_id": "agent-a",
   "session_id": "synthetic-logical-session",
   "runtime_id": "openclaw",
   "iat": 1788100000,

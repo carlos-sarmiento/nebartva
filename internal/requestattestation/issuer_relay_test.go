@@ -54,13 +54,13 @@ func TestApprovalChannelAcceptsOnlyIkatOperatorUIAndWebhook(t *testing.T) {
 
 func TestValidAgentIDAcceptsIssuerShape(t *testing.T) {
 	for value, valid := range map[string]bool{
-		"fossil":                            true,
-		"ilekun.clover-laptop":              true,
+		"agent-a":                           true,
+		"ilekun.dev-laptop":                 true,
 		"ilekun." + strings.Repeat("a", 64): true,
 		"ilekun." + strings.Repeat("a", 65): false,
 		"ilekun.":                           false,
 		".claude":                           false,
-		"ilekun.clover_laptop":              false,
+		"ilekun.dev_laptop":                 false,
 		"ilekun.a.b":                        false,
 		"Ilekun.claude":                     false,
 	} {
@@ -74,7 +74,7 @@ func TestIssuerPrincipalsNeverFallBackToAgents(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	issuerPublic, issuerPrivate, _ := ed25519.GenerateKey(nil)
 	agentPublic, agentPrivate, _ := ed25519.GenerateKey(nil)
-	agents := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{agentPublic}}, "ilekun.claude": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
+	agents := testAgents{"agent-a": {enabled: true, keys: []crypto.PublicKey{agentPublic}}, "ilekun.claude": {enabled: true, keys: []crypto.PublicKey{agentPublic}}}
 	registry := testIssuers{testAgents: agents, prefix: "ilekun.", runtime: "ilekun", keys: []crypto.PublicKey{issuerPublic}, enabled: true}
 	claims := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "ilekun.claude", SessionID: "s", RuntimeID: "ilekun", IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 60, Audience: LocalAudience}
 	sign := func(key ed25519.PrivateKey, claims LocalAssertionClaims) string {
@@ -96,7 +96,7 @@ func TestIssuerPrincipalsNeverFallBackToAgents(t *testing.T) {
 		t.Fatal("issuer-shaped ID resolved through the agent registry")
 	}
 	wrongRuntime := claims
-	wrongRuntime.RuntimeID = "agent-host"
+	wrongRuntime.RuntimeID = "agent-runtime"
 	if _, _, err := VerifyLocalAssertion(sign(issuerPrivate, wrongRuntime), registry, now, 0); err == nil {
 		t.Fatal("issuer asserted another runtime")
 	}
@@ -106,7 +106,7 @@ func TestIssuerPrincipalsNeverFallBackToAgents(t *testing.T) {
 		t.Fatal("disabled issuer accepted")
 	}
 	ordinary := claims
-	ordinary.AgentID = "fossil"
+	ordinary.AgentID = "agent-a"
 	if _, _, err := VerifyLocalAssertion(sign(agentPrivate, ordinary), registry, now, 0); err != nil {
 		t.Fatalf("ordinary agent rejected: %v", err)
 	}
@@ -116,7 +116,7 @@ func TestTokenTypeAndPerTypeSizeBounds(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	_, key, _ := ed25519.GenerateKey(nil)
 	binding := RequestBinding{Method: "POST", PathQuery: "/mcp", Headers: map[string]string{}, BodySHA256: BodyDigest(nil)}
-	relayed, err := SignRelayedAttestation(key, RelayedAttestationClaims{Version: RelayedVersion, RelayID: "ilekun", ServiceID: "gostore", Inbound: "a.b.c", Request: binding, JTI: strings.Repeat("j", 22), IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 30})
+	relayed, err := SignRelayedAttestation(key, RelayedAttestationClaims{Version: RelayedVersion, RelayID: "ilekun", ServiceID: "inventory", Inbound: "a.b.c", Request: binding, JTI: strings.Repeat("j", 22), IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 30})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +134,7 @@ func TestTokenTypeAndPerTypeSizeBounds(t *testing.T) {
 	if _, _, _, _, err := decode(oversized, AttestationType, MaximumCompactBytes); err == nil {
 		t.Fatal("oversized v1 attestation decoded")
 	}
-	if _, err := VerifyRelayedAttestation(relayed, testSigners{}, testAgents{}, "gostore", now, 0); err == nil {
+	if _, err := VerifyRelayedAttestation(relayed, testSigners{}, testAgents{}, "inventory", now, 0); err == nil {
 		t.Fatal("relay without registration accepted")
 	}
 	for _, mutate := range []func(*RelayedAttestationClaims){
@@ -146,7 +146,7 @@ func TestTokenTypeAndPerTypeSizeBounds(t *testing.T) {
 		func(c *RelayedAttestationClaims) { c.ExpiresAt = c.IssuedAt + 61 },
 		func(c *RelayedAttestationClaims) { c.Request.BodySHA256 = "" },
 	} {
-		claims := RelayedAttestationClaims{Version: RelayedVersion, RelayID: "ilekun", ServiceID: "gostore", Inbound: "a.b.c", Request: binding, JTI: strings.Repeat("j", 22), IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 30}
+		claims := RelayedAttestationClaims{Version: RelayedVersion, RelayID: "ilekun", ServiceID: "inventory", Inbound: "a.b.c", Request: binding, JTI: strings.Repeat("j", 22), IssuedAt: now.Unix(), ExpiresAt: now.Unix() + 30}
 		mutate(&claims)
 		if ValidateRelayedClaims(claims) == nil {
 			t.Fatalf("invalid relayed claims accepted: %#v", claims.Request)

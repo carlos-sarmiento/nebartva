@@ -16,8 +16,8 @@ func agentListConfig() *config.Config {
 	return &config.Config{
 		Identity: config.IdentityConfig{SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("f", 32))))},
 		Agents: []config.AgentConfig{
-			{ID: "orbit", Enabled: true, PublicKeys: []string{key}},
-			{ID: "fossil", Enabled: true, PublicKeys: []string{key}},
+			{ID: "agent-b", Enabled: true, PublicKeys: []string{key}},
+			{ID: "agent-a", Enabled: true, PublicKeys: []string{key}},
 		},
 		Services: []config.ServiceConfig{
 			{ID: "ilekun", DisplayName: "Ilekun", Enabled: true, ServiceTokens: []config.Secret{"ilekun-token"}, CallbackOrigin: "https://ilekun.test", ValidationCallbackToken: "ilekun-callback", ListAgents: true},
@@ -44,14 +44,14 @@ func TestAgentListExcludesIssuedPrincipalsAndIncludesDisabled(t *testing.T) {
 	if err := persistent.SetIssuedPrincipalEnabled(ctx, "ilekun.bearer-1", true, "operator", now); err != nil {
 		t.Fatal(err)
 	}
-	if err := persistent.SetAgentEnabled(ctx, "fossil", false, "operator", now); err != nil {
+	if err := persistent.SetAgentEnabled(ctx, "agent-a", false, "operator", now); err != nil {
 		t.Fatal(err)
 	}
 	agents, err := persistent.AgentList(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []AgentListEntry{{ID: "fossil", Enabled: false}, {ID: "orbit", Enabled: true}}
+	want := []AgentListEntry{{ID: "agent-a", Enabled: false}, {ID: "agent-b", Enabled: true}}
 	if len(agents) != len(want) {
 		t.Fatalf("agents=%#v want %#v", agents, want)
 	}
@@ -74,7 +74,7 @@ func TestAgentListExcludesIssuedPrincipalsAndIncludesDisabled(t *testing.T) {
 	for _, row := range snapshot.Agents {
 		snapshotIDs = append(snapshotIDs, row["id"].(string))
 	}
-	if strings.Join(snapshotIDs, ",") != "fossil,orbit" {
+	if strings.Join(snapshotIDs, ",") != "agent-a,agent-b" {
 		t.Fatalf("snapshot agents=%v, want the same set as AgentList", snapshotIDs)
 	}
 }

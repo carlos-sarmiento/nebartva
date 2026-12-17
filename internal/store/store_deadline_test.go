@@ -24,7 +24,7 @@ func newDeadlineFixture(t *testing.T, now time.Time) *Store {
 	t.Cleanup(func() { persistent.Close() })
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"canary-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "canary-callback"}},
 	}
 	if err := persistent.Bootstrap(ctx, cfg, now); err != nil {
@@ -39,7 +39,7 @@ func deadlineParams(purpose string, deadline *time.Time, now time.Time, lifetime
 	option := domain.Option{Scope: domain.ScopeSession, TTLSeconds: &ttl}
 	validation := domain.ValidationResponse{Valid: true, CanonicalType: "canary.read", CanonicalPayload: payload, RequestedOption: option, Display: domain.Display{Title: "Canary", Summary: "Read"}}
 	return CreateRequestParams{
-		Principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"},
+		Principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"},
 		Service:   domain.Service{ID: "canary"}, Origin: "agent", Channel: domain.Channel{Adapter: "ikat", Target: "channel"},
 		Input:      domain.GrantRequestInput{Purpose: purpose, ServiceID: "canary", Type: "canary.read", Payload: payload, Scope: domain.ScopeSession, TTLSeconds: &ttl},
 		RawPayload: payload, Requested: option, CanonicalPayload: payload, Validation: validation, DecisionNonce: "nonce", Now: now, ExpiresAt: deadline, LifetimeSeconds: lifetime,

@@ -116,9 +116,9 @@ func TestIkatDecisionDeliveryFailureIsANormalUnmentionedMessage(t *testing.T) {
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/api/v1/channels/channel-1/messages/message-1":
-			_ = json.NewEncoder(w).Encode(map[string]any{"content": "**Verified agent:** `fossil`", "author": map[string]string{"id": "bot-1"}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"content": "**Verified agent:** `agent-a`", "author": map[string]string{"id": "bot-1"}})
 		case "/api/v1/channels/channel-1/members":
-			_ = json.NewEncoder(w).Encode(map[string]any{"items": []map[string]any{{"user": map[string]string{"id": "approver-1"}}, {"user": map[string]string{"id": "agent-1", "username": "fossil", "type": "bot"}}}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"items": []map[string]any{{"user": map[string]string{"id": "approver-1"}}, {"user": map[string]string{"id": "agent-1", "username": "agent-a", "type": "bot"}}}})
 		case "/api/v1/messages":
 			_ = json.NewDecoder(r.Body).Decode(&posted)
 		case "/api/v1/interactions/interaction-1/callback":

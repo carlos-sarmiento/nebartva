@@ -30,21 +30,21 @@ func rejectionFixture(t *testing.T) (*Service, requestattestation.SignerRequest)
 	useTestAuthority(t, service, public)
 	service.now = func() time.Time { return now }
 	assertion, err := requestattestation.SignLocalAssertion(private, requestattestation.LocalAssertionClaims{
-		Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "host",
+		Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "host",
 		IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return service, requestattestation.SignerRequest{
-		Version: requestattestation.SignerProtocolVersion, Assertion: assertion, ServiceID: "router-mcp", Method: "POST", PathQuery: "/mcp",
+		Version: requestattestation.SignerProtocolVersion, Assertion: assertion, ServiceID: "tools-mcp", Method: "POST", PathQuery: "/mcp",
 		Headers: map[string]string{"content-type": "application/json"}, BodyBase64: base64.RawURLEncoding.EncodeToString([]byte("{}")),
 	}
 }
 
 func TestSignerAcceptsServiceIDsWithoutLocalRegistration(t *testing.T) {
 	service, request := rejectionFixture(t)
-	for _, id := range []string{"router-mcp", "new-service", "nebartva"} {
+	for _, id := range []string{"tools-mcp", "new-service", "nebartva"} {
 		request.ServiceID = id
 		request.Method = "DELETE"
 		request.PathQuery = "/api/new-route?exact=1"

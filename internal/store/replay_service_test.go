@@ -44,7 +44,7 @@ PRAGMA user_version=7;`); err != nil {
 		want         bool
 	}{
 		{"ilekun", "authenticated-jti", true},
-		{"gostore", "authenticated-jti", false},
+		{"inventory", "authenticated-jti", false},
 		{"ilekun", "unknown-jti", false},
 	} {
 		if consumed, err := persistent.AttestationConsumed(t.Context(), test.service, "ark", test.jti); err != nil || consumed != test.want {

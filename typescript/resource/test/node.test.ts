@@ -83,7 +83,7 @@ test("verifies with the raw target and exact headers", async () => {
   const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "read" } });
   const response = await raw(rawRequest("/files/a%20b%2Fc.txt?q=caf%C3%A9", [`Nebartva-Request: ${ATTESTATION}`, "Content-Type: application/json"], body));
   assert.equal(response.status, 200);
-  assert.deepEqual(JSON.parse(response.body), { kind: "authorization", agent: "fossil", bytes: body.length, method: "tools/call" });
+  assert.deepEqual(JSON.parse(response.body), { kind: "authorization", agent: "agent-a", bytes: body.length, method: "tools/call" });
   assert.deepEqual(authority.sent.at(-1)!.json.observed_request, {
     method: "POST",
     path_query: "/files/a%20b%2Fc.txt?q=caf%C3%A9",
@@ -125,7 +125,7 @@ test("streaming upload with a precomputed digest", async () => {
 });
 
 test("callback routes", async () => {
-  const body = JSON.stringify({ agent_id: "fossil", session_fingerprint: "f", type: "example.access", payload: { resource: "example" }, requested: { scope: "session", standing: false, ttl_seconds: 60 } });
+  const body = JSON.stringify({ agent_id: "agent-a", session_fingerprint: "f", type: "example.access", payload: { resource: "example" }, requested: { scope: "session", standing: false, ttl_seconds: 60 } });
   const validate = await raw(rawRequest("/.well-known/nebartva/validate", [`Authorization: Bearer ${VALIDATION_TOKEN}`], body));
   assert.deepEqual([validate.status, JSON.parse(validate.body)], [200, { valid: false, rejection_code: "scope_unsupported" }]);
   const revoke = await raw(rawRequest("/.well-known/nebartva/revocations", [`Authorization: Bearer ${VALIDATION_TOKEN}`], '{"grant_id":"g-9","revoked_at":"2026-08-28T00:20:00Z"}'));

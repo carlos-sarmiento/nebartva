@@ -38,7 +38,7 @@ func TestValidationCallbackCanonicalizesExactEcho(t *testing.T) {
 	callbackToken := "callback-token-with-at-least-thirty-two-bytes"
 	service := &e2eService{validation: map[string]bool{tokenHash(callbackToken): true}}
 	input := domain.ValidationRequest{
-		AgentID:            "fossil",
+		AgentID:            "agent-a",
 		SessionFingerprint: "fingerprint",
 		Type:               capabilityType,
 		Payload:            json.RawMessage(`{ "message" : "hello e2e" }`),
@@ -73,7 +73,7 @@ func TestMCPEchoUsesRequestAttestationAndFailsClosed(t *testing.T) {
 	serviceToken := "service-token-with-at-least-thirty-two-bytes"
 	rpc := []byte(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"e2e_echo","arguments":{"message":"hello e2e"}}}`)
 	mode := "deny"
-	principal := &requestattestation.VerifiedPrincipal{AgentID: "fossil", RuntimeID: "agent-host", SessionFingerprint: "fingerprint"}
+	principal := &requestattestation.VerifiedPrincipal{AgentID: "agent-a", RuntimeID: "agent-runtime", SessionFingerprint: "fingerprint"}
 	authorityServer := httptest.NewTLSServer(http.HandlerFunc(func(response http.ResponseWriter, request *http.Request) {
 		if request.URL.Path != "/v1/request-authorize" || request.Header.Get("Authorization") != "Bearer "+serviceToken {
 			t.Fatalf("unexpected authority request: %s", request.URL.Path)
@@ -115,7 +115,7 @@ func TestMCPEchoUsesRequestAttestationAndFailsClosed(t *testing.T) {
 	}
 	mode = "allow"
 	allowedPayload, allowedError := decodeMCPText(t, invoke())
-	if allowedError || allowedPayload["value"] != "hello e2e" || allowedPayload["grant_id"] != "grant-1" || allowedPayload["agent_id"] != "fossil" {
+	if allowedError || allowedPayload["value"] != "hello e2e" || allowedPayload["grant_id"] != "grant-1" || allowedPayload["agent_id"] != "agent-a" {
 		t.Fatalf("allowed=%#v", allowedPayload)
 	}
 	mode = "session-lease"

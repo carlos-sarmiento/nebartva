@@ -73,17 +73,17 @@ func newIlekunHarness(t *testing.T, mutate func(*config.Config)) *ilekunHarness 
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(30 * time.Second), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(86400 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{publicKey(h.agentKey)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{publicKey(h.agentKey)}}},
 		PrincipalIssuers: []config.PrincipalIssuerConfig{
 			{ID: "ilekun", Enabled: true, PublicKeys: []string{publicKey(h.issuerKey)}, AgentIDPrefix: "ilekun.", RuntimeID: "ilekun"},
 			{ID: "off", Enabled: false, PublicKeys: []string{publicKey(h.offKey)}, AgentIDPrefix: "off.", RuntimeID: "off"},
 		},
-		Services: []config.ServiceConfig{service("ilekun"), service("gostore"), service("scribe"), service("almanac"), service("off-relay")},
+		Services: []config.ServiceConfig{service("ilekun"), service("inventory"), service("wiki"), service("docs"), service("off-relay")},
 		RequestAttestation: &config.RequestAttestationConfig{
 			FutureClockSkew:      duration.Duration(5 * time.Second),
 			ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("replay-fingerprint-key-32-bytes!"))),
 			Signers: []config.RequestSignerConfig{
-				{ID: "host-signer", Enabled: true, PublicKeys: []string{publicKey(h.arkKey)}, AllowedRuntimes: []string{"agent-host"}},
+				{ID: "host-signer", Enabled: true, PublicKeys: []string{publicKey(h.arkKey)}, AllowedRuntimes: []string{"agent-runtime"}},
 				{ID: "ilekun", Enabled: true, AllowRelay: true, PublicKeys: []string{publicKey(h.signerKey), publicKey(h.relayKey)}, AllowedRuntimes: []string{"ilekun"}},
 				{ID: "off-relay", Enabled: false, AllowRelay: true, PublicKeys: []string{publicKey(h.offKey)}, AllowedRuntimes: []string{"ilekun"}},
 			},
@@ -228,21 +228,21 @@ func TestIssuerPrincipalProofs(t *testing.T) {
 	now := h.now.Unix()
 
 	// Approval proof naming the operator channel.
-	principal, approvalChannel, err := h.authority.VerifyApprovalSession(h.approval(h.issuerKey, "ilekun.clover-laptop", "ilekun", &nebartvamint.OperatorChannel))
-	if err != nil || principal.AgentID != "ilekun.clover-laptop" || approvalChannel.Adapter != "operator" || approvalChannel.Target != "ui" {
+	principal, approvalChannel, err := h.authority.VerifyApprovalSession(h.approval(h.issuerKey, "ilekun.dev-laptop", "ilekun", &nebartvamint.OperatorChannel))
+	if err != nil || principal.AgentID != "ilekun.dev-laptop" || approvalChannel.Adapter != "operator" || approvalChannel.Target != "ui" {
 		t.Fatalf("issuer approval proof: %#v %#v %v", principal, approvalChannel, err)
 	}
-	if principal.SessionFingerprint != identity.Fingerprint(h.authority.cfg().FingerprintKey(), "ilekun.clover-laptop-session") {
+	if principal.SessionFingerprint != identity.Fingerprint(h.authority.cfg().FingerprintKey(), "ilekun.dev-laptop-session") {
 		t.Fatal("issuer session fingerprint is not keyed on the session ID")
 	}
 
 	// Legacy V1 Agent-Session token.
-	legacy, err := nebartvamint.AgentSession(h.issuerKey, nebartvamint.AgentSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "ilekun.clover-laptop-session", IssuedAt: now})
+	legacy, err := nebartvamint.AgentSession(h.issuerKey, nebartvamint.AgentSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "ilekun.dev-laptop-session", IssuedAt: now})
 	if err != nil {
 		t.Fatal(err)
 	}
 	legacyPrincipal, err := h.authority.VerifyAgent(legacy)
-	if err != nil || legacyPrincipal.AgentID != "ilekun.clover-laptop" || legacyPrincipal.SessionFingerprint != principal.SessionFingerprint {
+	if err != nil || legacyPrincipal.AgentID != "ilekun.dev-laptop" || legacyPrincipal.SessionFingerprint != principal.SessionFingerprint {
 		t.Fatalf("issuer legacy token: %#v %v", legacyPrincipal, err)
 	}
 	longSuffix, err := nebartvamint.AgentSession(h.issuerKey, nebartvamint.AgentSessionClaims{AgentID: "ilekun." + strings.Repeat("a", 64), SessionID: "s", IssuedAt: now})
@@ -255,9 +255,9 @@ func TestIssuerPrincipalProofs(t *testing.T) {
 
 	// Local assertion nested in an Ilekun-signed request attestation.
 	binding := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))
-	attestation := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.clover-laptop", "ilekun", now, now+300), "gostore", binding, h.jti(), now)
-	verified, err := h.authority.verifyBoundRequest(t.Context(), "gostore", attestation, observed(binding))
-	if err != nil || verified.Principal.AgentID != "ilekun.clover-laptop" || verified.Principal.RuntimeID != "ilekun" {
+	attestation := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.dev-laptop", "ilekun", now, now+300), "inventory", binding, h.jti(), now)
+	verified, err := h.authority.verifyBoundRequest(t.Context(), "inventory", attestation, observed(binding))
+	if err != nil || verified.Principal.AgentID != "ilekun.dev-laptop" || verified.Principal.RuntimeID != "ilekun" {
 		t.Fatalf("issuer attestation: %#v %v", verified.Principal, err)
 	}
 
@@ -268,14 +268,14 @@ func TestIssuerPrincipalProofs(t *testing.T) {
 		runtime    string
 		skipLegacy bool
 	}{
-		"wrong runtime":            {h.issuerKey, "ilekun.clover-laptop", "agent-host", true},
-		"unknown prefix":           {h.issuerKey, "other.clover-laptop", "ilekun", false},
-		"disabled issuer":          {h.offKey, "off.clover-laptop", "off", false},
-		"agent key for issued id":  {h.agentKey, "ilekun.clover-laptop", "ilekun", false},
-		"issuer key for agent":     {h.issuerKey, "fossil", "ilekun", false},
-		"suffix with underscore":   {h.issuerKey, "ilekun.clover_laptop", "ilekun", false},
+		"wrong runtime":            {h.issuerKey, "ilekun.dev-laptop", "agent-runtime", true},
+		"unknown prefix":           {h.issuerKey, "other.dev-laptop", "ilekun", false},
+		"disabled issuer":          {h.offKey, "off.dev-laptop", "off", false},
+		"agent key for issued id":  {h.agentKey, "ilekun.dev-laptop", "ilekun", false},
+		"issuer key for agent":     {h.issuerKey, "agent-a", "ilekun", false},
+		"suffix with underscore":   {h.issuerKey, "ilekun.dev_laptop", "ilekun", false},
 		"suffix too long":          {h.issuerKey, "ilekun." + strings.Repeat("a", 65), "ilekun", false},
-		"other issuer's prefix id": {h.issuerKey, "off.clover-laptop", "ilekun", false},
+		"other issuer's prefix id": {h.issuerKey, "off.dev-laptop", "ilekun", false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			// Signed without the minting package's checks, so shapes it
@@ -290,21 +290,21 @@ func TestIssuerPrincipalProofs(t *testing.T) {
 				}
 			}
 			assertion := rawJWS(t, test.key, requestattestation.LocalAssertionType, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: test.agentID, SessionID: "s", RuntimeID: test.runtime, IssuedAt: now, ExpiresAt: now + 300, Audience: requestattestation.LocalAudience})
-			token := rawJWS(t, h.signerKey, requestattestation.AttestationType, requestattestation.AttestationClaims{Version: requestattestation.AttestationVersion, SignerID: "ilekun", Assertion: assertion, ServiceID: "gostore", Request: observed(binding), JTI: h.jti(), IssuedAt: now, ExpiresAt: now + 30})
-			if _, err := h.authority.verifyBoundRequest(t.Context(), "gostore", token, observed(binding)); err == nil {
+			token := rawJWS(t, h.signerKey, requestattestation.AttestationType, requestattestation.AttestationClaims{Version: requestattestation.AttestationVersion, SignerID: "ilekun", Assertion: assertion, ServiceID: "inventory", Request: observed(binding), JTI: h.jti(), IssuedAt: now, ExpiresAt: now + 30})
+			if _, err := h.authority.verifyBoundRequest(t.Context(), "inventory", token, observed(binding)); err == nil {
 				t.Fatal("local assertion accepted")
 			}
 		})
 	}
 
 	// The raw signer itself produces tokens the verifier accepts.
-	rawLegacy := rawJWS(t, h.issuerKey, "", identity.Claims{AgentID: "ilekun.clover-laptop", SessionID: "s", IssuedAt: now})
+	rawLegacy := rawJWS(t, h.issuerKey, "", identity.Claims{AgentID: "ilekun.dev-laptop", SessionID: "s", IssuedAt: now})
 	if _, err := h.authority.VerifyAgent(rawLegacy); err != nil {
 		t.Fatalf("raw legacy token rejected: %v", err)
 	}
 
 	// A disabled issuer reports agent_disabled for legacy tokens.
-	disabledLegacy, err := nebartvamint.AgentSession(h.offKey, nebartvamint.AgentSessionClaims{AgentID: "off.clover-laptop", SessionID: "s", IssuedAt: now})
+	disabledLegacy, err := nebartvamint.AgentSession(h.offKey, nebartvamint.AgentSessionClaims{AgentID: "off.dev-laptop", SessionID: "s", IssuedAt: now})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,10 +314,10 @@ func TestIssuerPrincipalProofs(t *testing.T) {
 
 	// The operator registration API never creates an agent inside an
 	// issuer namespace.
-	if err := h.authority.SaveRegistration(t.Context(), "agent", RegistrationInput{ID: "ilekun.clover-laptop", Create: true, Enabled: true, PublicKeys: []string{publicKey(h.agentKey)}}, "operator"); err == nil {
+	if err := h.authority.SaveRegistration(t.Context(), "agent", RegistrationInput{ID: "ilekun.dev-laptop", Create: true, Enabled: true, PublicKeys: []string{publicKey(h.agentKey)}}, "operator"); err == nil {
 		t.Fatal("registration of an issuer agent ID accepted")
 	}
-	if err := h.authority.SetAgentEnabled(t.Context(), "other.clover-laptop", false, "operator"); err == nil {
+	if err := h.authority.SetAgentEnabled(t.Context(), "other.dev-laptop", false, "operator"); err == nil {
 		t.Fatal("principal of an unconfigured issuer toggled")
 	}
 }
@@ -333,52 +333,52 @@ func TestOperatorDisablesOneIssuerPrincipal(t *testing.T) {
 			t.Fatal(err)
 		}
 		_, legacyErr := h.authority.VerifyAgent(legacy)
-		token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, agentID, "ilekun", now, now+300), "gostore", binding, h.jti(), now)
-		_, localErr := h.authority.verifyBoundRequest(t.Context(), "gostore", token, observed(binding))
+		token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, agentID, "ilekun", now, now+300), "inventory", binding, h.jti(), now)
+		_, localErr := h.authority.verifyBoundRequest(t.Context(), "inventory", token, observed(binding))
 		return []error{approvalErr, legacyErr, localErr}
 	}
 	// A principal that never requested a grant has no row yet; disabling it
 	// records one.
-	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.clover-laptop", false, "operator"); err != nil {
+	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.dev-laptop", false, "operator"); err != nil {
 		t.Fatal(err)
 	}
-	for i, err := range proofs("ilekun.clover-laptop") {
+	for i, err := range proofs("ilekun.dev-laptop") {
 		if err == nil {
 			t.Fatalf("proof %d of a disabled issuer principal accepted", i)
 		}
 	}
 	if _, err := h.authority.VerifyAgent(func() string {
-		token, _ := nebartvamint.AgentSession(h.issuerKey, nebartvamint.AgentSessionClaims{AgentID: "ilekun.clover-laptop", SessionID: "s", IssuedAt: now})
+		token, _ := nebartvamint.AgentSession(h.issuerKey, nebartvamint.AgentSessionClaims{AgentID: "ilekun.dev-laptop", SessionID: "s", IssuedAt: now})
 		return token
 	}()); err != identity.ErrDisabled {
 		t.Fatalf("disabled principal legacy error=%v", err)
 	}
-	for i, err := range proofs("ilekun.cobalt") {
+	for i, err := range proofs("ilekun.workstation") {
 		if err != nil {
 			t.Fatalf("proof %d of another principal rejected: %v", i, err)
 		}
 	}
 	snapshot, err := h.authority.OperatorSnapshot(t.Context())
-	if err != nil || len(snapshot.IssuerPrincipals) != 1 || snapshot.IssuerPrincipals[0]["id"] != "ilekun.clover-laptop" || snapshot.IssuerPrincipals[0]["enabled"] != false || snapshot.IssuerPrincipals[0]["issuer_id"] != "ilekun" {
+	if err != nil || len(snapshot.IssuerPrincipals) != 1 || snapshot.IssuerPrincipals[0]["id"] != "ilekun.dev-laptop" || snapshot.IssuerPrincipals[0]["enabled"] != false || snapshot.IssuerPrincipals[0]["issuer_id"] != "ilekun" {
 		t.Fatalf("issuer principals=%#v err=%v", snapshot.IssuerPrincipals, err)
 	}
-	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.clover-laptop", true, "operator"); err != nil {
+	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.dev-laptop", true, "operator"); err != nil {
 		t.Fatal(err)
 	}
-	for i, err := range proofs("ilekun.clover-laptop") {
+	for i, err := range proofs("ilekun.dev-laptop") {
 		if err != nil {
 			t.Fatalf("proof %d of a re-enabled principal rejected: %v", i, err)
 		}
 	}
 	// A disabled principal's later grant requests keep it disabled.
-	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.clover-laptop", false, "operator"); err != nil {
+	if err := h.authority.SetAgentEnabled(t.Context(), "ilekun.dev-laptop", false, "operator"); err != nil {
 		t.Fatal(err)
 	}
 	ttl := int64(60)
-	if _, err := h.authority.RequestGrant(t.Context(), identity.Principal{AgentID: "ilekun.clover-laptop", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "p", ServiceID: "gostore", Type: "gostore.read", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil); err != nil {
+	if _, err := h.authority.RequestGrant(t.Context(), identity.Principal{AgentID: "ilekun.dev-laptop", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "p", ServiceID: "inventory", Type: "inventory.read", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := h.authority.VerifyApprovalSession(h.approval(h.issuerKey, "ilekun.clover-laptop", "ilekun", &nebartvamint.OperatorChannel)); err == nil {
+	if _, _, err := h.authority.VerifyApprovalSession(h.approval(h.issuerKey, "ilekun.dev-laptop", "ilekun", &nebartvamint.OperatorChannel)); err == nil {
 		t.Fatal("grant request re-enabled a disabled principal")
 	}
 }
@@ -386,13 +386,13 @@ func TestOperatorDisablesOneIssuerPrincipal(t *testing.T) {
 func TestOperatorChannelGrantLifecycle(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	now := h.now.Unix()
-	payload := json.RawMessage(`{"server":"gostore","access":"read"}`)
-	h.grantViaOperator(h.approval(h.issuerKey, "ilekun.clover-laptop", "ilekun", &nebartvamint.OperatorChannel), "ilekun", "ilekun.server", payload, true)
+	payload := json.RawMessage(`{"server":"inventory","access":"read"}`)
+	h.grantViaOperator(h.approval(h.issuerKey, "ilekun.dev-laptop", "ilekun", &nebartvamint.OperatorChannel), "ilekun", "ilekun.server", payload, true)
 
 	// The approved grant is keyed on the issuer principal's agent ID.
 	binding := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{"jsonrpc":"2.0","id":2,"method":"tools/call"}`))
 	authorize := func(jti string) requestattestation.AuthorizationResponse {
-		token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.clover-laptop", "ilekun", now, now+300), "ilekun", binding, jti, now)
+		token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.dev-laptop", "ilekun", now, now+300), "ilekun", binding, jti, now)
 		result, err := h.authority.AuthorizeAttested(t.Context(), h.services["ilekun"], requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(binding), Capability: requestattestation.Capability{Type: "ilekun.server", Payload: payload}})
 		if err != nil {
 			t.Fatal(err)
@@ -406,37 +406,37 @@ func TestOperatorChannelGrantLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(snapshot.ActiveGrants) != 1 || snapshot.ActiveGrants[0]["agent_id"] != "ilekun.clover-laptop" {
+	if len(snapshot.ActiveGrants) != 1 || snapshot.ActiveGrants[0]["agent_id"] != "ilekun.dev-laptop" {
 		t.Fatalf("active grants=%#v", snapshot.ActiveGrants)
 	}
 	for _, agent := range snapshot.Agents {
-		if agent["id"] != "fossil" {
+		if agent["id"] != "agent-a" {
 			t.Fatalf("issuer principal listed as an agent registration: %#v", snapshot.Agents)
 		}
 	}
 	if len(snapshot.PrincipalIssuers) != 2 || snapshot.PrincipalIssuers[0]["id"] != "ilekun" || snapshot.PrincipalIssuers[0]["agent_id_prefix"] != "ilekun." || snapshot.PrincipalIssuers[0]["enabled"] != true || snapshot.PrincipalIssuers[0]["active_key_count"] != 1 || snapshot.PrincipalIssuers[1]["enabled"] != false {
 		t.Fatalf("principal issuers=%#v", snapshot.PrincipalIssuers)
 	}
-	history, err := h.authority.AuthorizationHistory(t.Context(), store.AuthorizationFilter{HistoryQuery: store.HistoryQuery{Clauses: []store.HistoryClause{{Field: "agent", Values: []string{"ilekun.clover-laptop"}}}, Limit: 10}})
+	history, err := h.authority.AuthorizationHistory(t.Context(), store.AuthorizationFilter{HistoryQuery: store.HistoryQuery{Clauses: []store.HistoryClause{{Field: "agent", Values: []string{"ilekun.dev-laptop"}}}, Limit: 10}})
 	if err != nil || len(history.Items) != 1 {
 		t.Fatalf("history=%#v err=%v", history, err)
 	}
 
 	// A denied operator-channel request creates no grant.
-	h.grantViaOperator(h.approval(h.issuerKey, "ilekun.cobalt", "ilekun", &nebartvamint.OperatorChannel), "ilekun", "ilekun.server", payload, false)
-	token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.cobalt", "ilekun", now, now+300), "ilekun", binding, h.jti(), now)
+	h.grantViaOperator(h.approval(h.issuerKey, "ilekun.workstation", "ilekun", &nebartvamint.OperatorChannel), "ilekun", "ilekun.server", payload, false)
+	token := h.attest(h.signerKey, "ilekun", h.local(h.issuerKey, "ilekun.workstation", "ilekun", now, now+300), "ilekun", binding, h.jti(), now)
 	denied, err := h.authority.AuthorizeAttested(t.Context(), h.services["ilekun"], requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(binding), Capability: requestattestation.Capability{Type: "ilekun.server", Payload: payload}})
 	if err != nil || denied.Allowed {
 		t.Fatalf("denied request authorized: %#v %v", denied, err)
 	}
 
 	// A registered agent may also name the operator channel.
-	h.grantViaOperator(h.approval(h.agentKey, "fossil", "agent-host", &nebartvamint.OperatorChannel), "gostore", "gostore.read", json.RawMessage(`{}`), true)
+	h.grantViaOperator(h.approval(h.agentKey, "agent-a", "agent-runtime", &nebartvamint.OperatorChannel), "inventory", "inventory.read", json.RawMessage(`{}`), true)
 
 	// An operator-channel request that nobody decides expires through
 	// maintenance like any other, with nothing to settle in a channel.
 	ttl := int64(3600)
-	late, err := h.authority.RequestGrant(t.Context(), identity.Principal{AgentID: "ilekun.late", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "late", ServiceID: "gostore", Type: "gostore.read", Payload: json.RawMessage(`{"late":true}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil)
+	late, err := h.authority.RequestGrant(t.Context(), identity.Principal{AgentID: "ilekun.late", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "late", ServiceID: "inventory", Type: "inventory.read", Payload: json.RawMessage(`{"late":true}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil)
 	if err != nil || late.NotificationState != "delivered" {
 		t.Fatalf("late request=%#v err=%v", late, err)
 	}
@@ -453,7 +453,7 @@ func TestOperatorChannelGrantLifecycle(t *testing.T) {
 
 	// Only the exact operator target is accepted in a signed proof.
 	for _, bad := range []nebartvamint.Channel{{Adapter: "operator", Target: "chat"}, {Adapter: "operator"}} {
-		claims := requestattestation.ApprovalProofClaims{Version: requestattestation.ApprovalProofVersion, AgentID: "ilekun.clover-laptop", SessionID: "s", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 60, Audience: requestattestation.ApprovalAudience, ApprovalChannel: &domain.Channel{Adapter: bad.Adapter, Target: bad.Target}}
+		claims := requestattestation.ApprovalProofClaims{Version: requestattestation.ApprovalProofVersion, AgentID: "ilekun.dev-laptop", SessionID: "s", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 60, Audience: requestattestation.ApprovalAudience, ApprovalChannel: &domain.Channel{Adapter: bad.Adapter, Target: bad.Target}}
 		if requestattestation.ValidateApprovalProofClaims(claims) == nil {
 			t.Fatalf("channel %#v accepted", bad)
 		}
@@ -465,7 +465,7 @@ func TestOperatorChannelRequiresRegisteredAdapter(t *testing.T) {
 	withoutOperator := New(h.authority.cfg(), h.store, &fakeAdapter{})
 	withoutOperator.now = h.authority.now
 	ttl := int64(60)
-	_, err := withoutOperator.RequestGrant(t.Context(), identity.Principal{AgentID: "fossil", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "p", ServiceID: "gostore", Type: "gostore.read", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil)
+	_, err := withoutOperator.RequestGrant(t.Context(), identity.Principal{AgentID: "agent-a", SessionFingerprint: "f"}, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "p", ServiceID: "inventory", Type: "inventory.read", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession, TTLSeconds: &ttl}, "agent", nil)
 	if err == nil || err.Error() != "approval_channel_required" {
 		t.Fatalf("unregistered operator adapter error=%v", err)
 	}

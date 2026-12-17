@@ -71,7 +71,7 @@ func decodeMCPText(t *testing.T, response *httptest.ResponseRecorder) (map[strin
 func TestValidationCallbackAcceptsOnlyFixedCapability(t *testing.T) {
 	callbackToken := "callback-token-with-at-least-thirty-two-bytes"
 	service := &canary{validation: map[string]bool{tokenHash(callbackToken): true}}
-	requestBody := domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}}
+	requestBody := domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}}
 	encoded, _ := json.Marshal(requestBody)
 	request := httptest.NewRequest(http.MethodPost, "/.well-known/nebartva/validate", bytes.NewReader(encoded))
 	request.Header.Set("Authorization", "Bearer "+callbackToken)
@@ -251,11 +251,11 @@ func TestDisposableRequestAttestationCanaryPath(t *testing.T) {
 	cfg := &config.Config{
 		Server:             config.ServerConfig{PublicBind: "127.0.0.1:0", ServiceBind: "127.0.0.1:0", DataDir: dataDir, PublicOrigin: "https://nebartva.example.test"},
 		Identity:           config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(5 * time.Second), SessionFingerprintKey: config.Secret(fingerprintKey)},
-		RequestAttestation: &config.RequestAttestationConfig{FutureClockSkew: duration.Duration(5 * time.Second), ReplayFingerprintKey: config.Secret(replayKey), Signers: []config.RequestSignerConfig{{ID: "local", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(signerPublic)}, AllowedAgents: []string{"fossil"}, AllowedRuntimes: []string{"openclaw-host"}}}},
+		RequestAttestation: &config.RequestAttestationConfig{FutureClockSkew: duration.Duration(5 * time.Second), ReplayFingerprintKey: config.Secret(replayKey), Signers: []config.RequestSignerConfig{{ID: "local", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(signerPublic)}, AllowedAgents: []string{"agent-a"}, AllowedRuntimes: []string{"openclaw-host"}}}},
 		Requests:           config.RequestConfig{Lifetime: duration.Duration(24 * 60 * 60 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:              config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 1000},
 		Browser:            config.BrowserConfig{Host: "nebartva.example.test", Issuer: "https://id.example.test", TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}},
-		Agents:             []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPublic)}}},
+		Agents:             []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPublic)}}},
 		Services:           []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{config.Secret(serviceToken)}, CallbackOrigin: validationServer.URL, ValidationCallbackToken: config.Secret(callbackToken)}},
 	}
 	persistent, err := store.Open(t.Context(), dataDir)
@@ -303,7 +303,7 @@ func TestDisposableRequestAttestationCanaryPath(t *testing.T) {
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	localClaims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "sensitive-raw-session-id", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: requestattestation.LocalAudience}
+	localClaims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "sensitive-raw-session-id", RuntimeID: "openclaw-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: requestattestation.LocalAudience}
 	approvalChannel := domain.Channel{Adapter: "ikat", Target: "synthetic-channel"}
 	assertion, err := requestattestation.SignLocalAssertion(agentPrivate, localClaims)
 	if err != nil {
@@ -333,7 +333,7 @@ func TestDisposableRequestAttestationCanaryPath(t *testing.T) {
 	if noGrant.Code != http.StatusOK || !noGrantError || noGrantPayload["error"] != "no_matching_grant" {
 		t.Fatalf("no grant: %d %s", noGrant.Code, noGrant.Body.String())
 	}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: identity.Fingerprint(cfg.FingerprintKey(), localClaims.SessionID), IssuedAt: now}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: identity.Fingerprint(cfg.FingerprintKey(), localClaims.SessionID), IssuedAt: now}
 	standing := true
 	grantRequest, err := grantAuthority.RequestGrant(t.Context(), principal, approvalChannel, domain.GrantRequestInput{Purpose: "Disposable Canary proof", ServiceID: "canary", Type: "canary.read", Payload: fixedPayload, Scope: domain.ScopeAgent, Standing: &standing}, "service", nil)
 	if err != nil {

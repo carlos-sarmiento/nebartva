@@ -18,13 +18,13 @@ func TestDeleteAgentRefusesLiveStateThenRemovesHistory(t *testing.T) {
 	if _, release, err := f.store.ReleaseGrant(ctx, grant.ID, f.principal, now); err != nil || release == "" {
 		t.Fatalf("release=%q err=%v", release, err)
 	}
-	if err := f.store.DeleteAgent(ctx, "fossil", "operator", now); !errors.Is(err, ErrAgentEnabled) {
+	if err := f.store.DeleteAgent(ctx, "agent-a", "operator", now); !errors.Is(err, ErrAgentEnabled) {
 		t.Fatalf("enabled agent: %v", err)
 	}
-	if err := f.store.SetAgentEnabled(ctx, "fossil", false, "operator", now); err != nil {
+	if err := f.store.SetAgentEnabled(ctx, "agent-a", false, "operator", now); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.store.DeleteAgent(ctx, "fossil", "operator", now); !errors.Is(err, ErrAgentHasActiveGrants) {
+	if err := f.store.DeleteAgent(ctx, "agent-a", "operator", now); !errors.Is(err, ErrAgentHasActiveGrants) {
 		t.Fatalf("live grant: %v", err)
 	}
 	// Once the grant lapses, a still-pending request blocks the delete.
@@ -38,20 +38,20 @@ func TestDeleteAgentRefusesLiveStateThenRemovesHistory(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.store.DeleteAgent(ctx, "fossil", "operator", later); !errors.Is(err, ErrAgentHasPending) {
+	if err := f.store.DeleteAgent(ctx, "agent-a", "operator", later); !errors.Is(err, ErrAgentHasPending) {
 		t.Fatalf("pending request: %v", err)
 	}
 	// After the pending request lapses too, the agent and its history go.
 	gone := later.Add(time.Hour)
-	if err := f.store.DeleteAgent(ctx, "fossil", "operator", gone); err != nil {
+	if err := f.store.DeleteAgent(ctx, "agent-a", "operator", gone); err != nil {
 		t.Fatal(err)
 	}
 	for _, query := range []string{
-		`SELECT COUNT(*) FROM agents WHERE id='fossil'`,
-		`SELECT COUNT(*) FROM agent_keys WHERE agent_id='fossil'`,
-		`SELECT COUNT(*) FROM requests WHERE agent_id='fossil'`,
-		`SELECT COUNT(*) FROM grants WHERE agent_id='fossil'`,
-		`SELECT COUNT(*) FROM grant_release_requests WHERE agent_id='fossil'`,
+		`SELECT COUNT(*) FROM agents WHERE id='agent-a'`,
+		`SELECT COUNT(*) FROM agent_keys WHERE agent_id='agent-a'`,
+		`SELECT COUNT(*) FROM requests WHERE agent_id='agent-a'`,
+		`SELECT COUNT(*) FROM grants WHERE agent_id='agent-a'`,
+		`SELECT COUNT(*) FROM grant_release_requests WHERE agent_id='agent-a'`,
 		`SELECT COUNT(*) FROM channel_notifications`,
 	} {
 		var n int
@@ -59,18 +59,18 @@ func TestDeleteAgentRefusesLiveStateThenRemovesHistory(t *testing.T) {
 			t.Errorf("%s = %d, err=%v", query, n, err)
 		}
 	}
-	if _, ok := f.store.LookupAgent("fossil"); ok {
+	if _, ok := f.store.LookupAgent("agent-a"); ok {
 		t.Fatal("deleted agent still cached")
 	}
 	var metadata string
-	if err := f.store.db.QueryRow(`SELECT metadata FROM audit_events WHERE event_type='agent.deleted' AND object_id='fossil'`).Scan(&metadata); err != nil {
+	if err := f.store.db.QueryRow(`SELECT metadata FROM audit_events WHERE event_type='agent.deleted' AND object_id='agent-a'`).Scan(&metadata); err != nil {
 		t.Fatalf("no audit event: %v", err)
 	}
 	var removed map[string]int
 	if json.Unmarshal([]byte(metadata), &removed) != nil || removed["requests"] != 2 || removed["grants"] != 1 || removed["release_requests"] != 1 {
 		t.Fatalf("audit metadata %s", metadata)
 	}
-	if err := f.store.DeleteAgent(ctx, "fossil", "operator", gone); !errors.Is(err, ErrNotFound) {
+	if err := f.store.DeleteAgent(ctx, "agent-a", "operator", gone); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("second delete: %v", err)
 	}
 }

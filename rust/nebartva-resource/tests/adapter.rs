@@ -84,7 +84,7 @@ impl Transport for Fake {
 }
 
 fn principal() -> Value {
-    json!({"agent_id": "fossil", "runtime_id": "agent-host", "session_fingerprint": "fp"})
+    json!({"agent_id": "agent-a", "runtime_id": "agent-runtime", "session_fingerprint": "fp"})
 }
 
 fn allow(scope: &str, expires_at: Value) -> Value {
@@ -150,7 +150,7 @@ async fn layer_verifies_and_replays_the_body() {
     let body = tool_call("read", json!({}));
     let (status, value) = read(app.oneshot(mcp_request(body.clone())).await.unwrap()).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(value["agent"], "fossil");
+    assert_eq!(value["agent"], "agent-a");
     assert_eq!(value["grant"], "g-1");
     assert_eq!(value["body"], body);
     let sent = fake.sent.lock().unwrap();
@@ -299,7 +299,7 @@ async fn nested_routes_bind_the_original_target() {
 #[tokio::test]
 async fn discovery_authenticates() {
     let fake = Fake::new(json!({"version": "nebartva.request-authentication.v1",
-        "authenticated": true, "agent_id": "fossil", "expires_at": 1_788_100_030,
+        "authenticated": true, "agent_id": "agent-a", "expires_at": 1_788_100_030,
         "retry": false, "principal": principal()}));
     let app = echo_app(NebartvaLayer::new(authorizer(fake.clone())));
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}).to_string();
@@ -312,7 +312,7 @@ async fn discovery_authenticates() {
 #[tokio::test]
 async fn a_nested_mcp_route_classifies_on_its_own_path() {
     let fake = Fake::new(json!({"version": "nebartva.request-authentication.v1",
-        "authenticated": true, "agent_id": "fossil", "expires_at": 1_788_100_030,
+        "authenticated": true, "agent_id": "agent-a", "expires_at": 1_788_100_030,
         "retry": false, "principal": principal()}));
     let inner = Router::new()
         .route(
@@ -341,7 +341,7 @@ async fn a_nested_mcp_route_classifies_on_its_own_path() {
 async fn a_nested_mcp_route_refuses_a_service_identity() {
     let fake = Fake::new(json!({"version": "nebartva.request-authorization.v1",
         "allowed": true, "grant_id": "g-9", "scope": "agent", "expires_at": null,
-        "retry": false, "principal": {"agent_id": "service.binder", "runtime_id": "service",
+        "retry": false, "principal": {"agent_id": "service.notes", "runtime_id": "service",
                                          "session_fingerprint": "fp"}}));
     let inner = Router::new()
         .route("/mcp", post(|| async { "reached" }))
@@ -364,7 +364,7 @@ async fn a_nested_mcp_route_refuses_a_service_identity() {
 async fn an_explicit_mount_prefix_classifies_a_prefixed_route() {
     let fake = Fake::new(json!({"version": "nebartva.request-authorization.v1",
         "allowed": true, "grant_id": "g-9", "scope": "agent", "expires_at": null,
-        "retry": false, "principal": {"agent_id": "service.binder", "runtime_id": "service",
+        "retry": false, "principal": {"agent_id": "service.notes", "runtime_id": "service",
                                          "session_fingerprint": "fp"}}));
     let app = Router::new()
         .route("/ops/mcp", post(|| async { "ok" }))
@@ -419,7 +419,7 @@ async fn a_nested_root_mcp_route_is_classified_on_the_inner_path() {
     // handler its synthetic "/" while OriginalUri keeps "/ops". Classification
     // must follow the inner path; the authority must still see the received one.
     let fake = Fake::new(json!({"version": "nebartva.request-authentication.v1",
-        "authenticated": true, "agent_id": "fossil", "expires_at": 1_788_100_030,
+        "authenticated": true, "agent_id": "agent-a", "expires_at": 1_788_100_030,
         "retry": false, "principal": principal()}));
     let inner = Router::new()
         .route(
@@ -453,7 +453,7 @@ async fn a_nested_root_mcp_route_is_classified_on_the_inner_path() {
 async fn a_nested_root_mcp_route_refuses_a_service_identity() {
     let fake = Fake::new(json!({"version": "nebartva.request-authorization.v1",
         "allowed": true, "grant_id": "g-9", "scope": "agent", "expires_at": null,
-        "retry": false, "principal": {"agent_id": "service.binder", "runtime_id": "service",
+        "retry": false, "principal": {"agent_id": "service.notes", "runtime_id": "service",
                                          "session_fingerprint": "fp"}}));
     let inner = Router::new()
         .route("/", post(|| async { "reached" }))
@@ -589,7 +589,7 @@ fn callback(path: &str, method: Method, token: Option<&str>, body: Value) -> Req
 }
 
 fn validation_body(requested: Value) -> Value {
-    json!({"agent_id": "fossil", "session_fingerprint": "fp", "type": "example.access",
+    json!({"agent_id": "agent-a", "session_fingerprint": "fp", "type": "example.access",
            "payload": {"resource": "example"}, "requested": requested})
 }
 
@@ -759,7 +759,7 @@ async fn async_policies_and_revocation_hooks() {
 
 fn request(capability_type: &str, payload: Value, requested: GrantOption) -> ValidationRequest {
     ValidationRequest {
-        agent_id: "fossil".into(),
+        agent_id: "agent-a".into(),
         session_fingerprint: "fp".into(),
         capability_type: capability_type.into(),
         payload,
@@ -770,7 +770,7 @@ fn request(capability_type: &str, payload: Value, requested: GrantOption) -> Val
 #[test]
 fn grant_table_policy_applies_rules_and_presets() {
     let table = grant_table_policy([(
-        "tray.order",
+        "viewer.order",
         GrantPolicy::new(
             Canonicalizer::function(|payload| {
                 payload
@@ -792,7 +792,7 @@ fn grant_table_policy_applies_rules_and_presets() {
     .unwrap();
     let session = |ttl| GrantOption::finite(GrantScope::Session, ttl);
     let result = table.decide(&request(
-        "tray.order",
+        "viewer.order",
         json!({"order": "o-1", "x": 1}),
         session(900),
     ));
@@ -813,23 +813,27 @@ fn grant_table_policy_applies_rules_and_presets() {
     );
     assert!(answer.is_ok());
     assert_eq!(
-        table.decide(&request("tray.order", json!({"order": "o"}), session(7200))),
+        table.decide(&request(
+            "viewer.order",
+            json!({"order": "o"}),
+            session(7200)
+        )),
         ValidationResult::ttl_out_of_range(3600)
     );
     assert_eq!(
         table.decide(&request(
-            "tray.order",
+            "viewer.order",
             json!({"order": "o"}),
             GrantOption::finite(GrantScope::Agent, 60)
         )),
         ValidationResult::reject_with(RejectionCode::ScopeUnsupported)
     );
     assert_eq!(
-        table.decide(&request("tray.order", json!({}), session(60))),
+        table.decide(&request("viewer.order", json!({}), session(60))),
         ValidationResult::reject_with(RejectionCode::CapabilityInvalid)
     );
     assert_eq!(
-        table.decide(&request("tray.other", json!({}), session(60))),
+        table.decide(&request("viewer.other", json!({}), session(60))),
         ValidationResult::reject_with(RejectionCode::CapabilityInvalid)
     );
 }

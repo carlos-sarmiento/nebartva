@@ -43,8 +43,8 @@ func TestMLDSA65EndToEnd(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	agentKey, signerKey, relayKey := mustMLDSA(t), mustMLDSA(t), mustMLDSA(t)
 	legacyPublic, legacyPrivate, _ := ed25519.GenerateKey(nil)
-	agents := testAgents{"fossil": {enabled: true, keys: []crypto.PublicKey{legacyPublic, agentKey.PublicKey()}}}
-	local := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "fossil", SessionID: "session-a", RuntimeID: "agent-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: LocalAudience}
+	agents := testAgents{"agent-a": {enabled: true, keys: []crypto.PublicKey{legacyPublic, agentKey.PublicKey()}}}
+	local := LocalAssertionClaims{Version: LocalAssertionVersion, AgentID: "agent-a", SessionID: "session-a", RuntimeID: "agent-runtime", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: LocalAudience}
 	assertion, err := SignLocalAssertion(agentKey, local)
 	if err != nil {
 		t.Fatal(err)
@@ -52,7 +52,7 @@ func TestMLDSA65EndToEnd(t *testing.T) {
 	if _, _, err := VerifyLocalAssertion(assertion, agents, now, 5*time.Second); err != nil {
 		t.Fatalf("ML-DSA-65 local assertion rejected: %v", err)
 	}
-	approval := ApprovalProofClaims{Version: ApprovalProofVersion, AgentID: "fossil", SessionID: "session-a", RuntimeID: "agent-host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: ApprovalAudience}
+	approval := ApprovalProofClaims{Version: ApprovalProofVersion, AgentID: "agent-a", SessionID: "session-a", RuntimeID: "agent-runtime", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(5 * time.Minute).Unix(), Audience: ApprovalAudience}
 	proof, err := SignApprovalProof(agentKey, approval)
 	if err != nil {
 		t.Fatal(err)
@@ -83,7 +83,7 @@ func TestMLDSA65EndToEnd(t *testing.T) {
 	if len(token) > MaximumCompactBytes {
 		t.Fatalf("attestation %d bytes exceeds %d", len(token), MaximumCompactBytes)
 	}
-	signers := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(signerKey.PublicKey()): signerKey.PublicKey()}, AllowedAgents: map[string]bool{"fossil": true}, AllowedRuntimes: map[string]bool{"agent-host": true}}}
+	signers := testSigners{"local": {Enabled: true, Keys: map[string]crypto.PublicKey{KeyID(signerKey.PublicKey()): signerKey.PublicKey()}, AllowedAgents: map[string]bool{"agent-a": true}, AllowedRuntimes: map[string]bool{"agent-runtime": true}}}
 	if _, err := VerifyAttestation(token, signers, agents, "canary", now, 5*time.Second); err != nil {
 		t.Fatalf("ML-DSA-65 attestation rejected: %v", err)
 	}
@@ -100,14 +100,14 @@ func TestMLDSA65EndToEnd(t *testing.T) {
 		t.Fatalf("relayed attestation %d bytes exceeds %d", len(relayedToken), MaximumRelayedCompactBytes)
 	}
 
-	proofToken, err := SignSigningKeysProof(signerKey, "local", "https://nebartva.example.test", "/v1/signing-keys/fossil", now)
+	proofToken, err := SignSigningKeysProof(signerKey, "local", "https://nebartva.example.test", "/v1/signing-keys/agent-a", now)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := VerifySigningKeysProof(proofToken, signers, "https://nebartva.example.test", "/v1/signing-keys/fossil", now, 5*time.Second); err != nil {
+	if err := VerifySigningKeysProof(proofToken, signers, "https://nebartva.example.test", "/v1/signing-keys/agent-a", now, 5*time.Second); err != nil {
 		t.Fatalf("ML-DSA-65 signing-keys proof rejected: %v", err)
 	}
-	if err := VerifySigningKeysProof(swapAlg(t, proofToken, "EdDSA"), signers, "https://nebartva.example.test", "/v1/signing-keys/fossil", now, 5*time.Second); err == nil {
+	if err := VerifySigningKeysProof(swapAlg(t, proofToken, "EdDSA"), signers, "https://nebartva.example.test", "/v1/signing-keys/agent-a", now, 5*time.Second); err == nil {
 		t.Fatal("signing-keys proof accepted under an EdDSA header")
 	}
 }

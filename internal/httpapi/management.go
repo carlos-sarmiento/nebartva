@@ -87,7 +87,7 @@ func managementTools() []managementTool {
 	}
 	publicKeys := map[string]any{"type": "array", "items": map[string]any{"type": "string", "minLength": 43, "maxLength": 2603}, "minItems": 1, "maxItems": 32, "description": "ML-DSA-65 public keys, each the raw 1952-byte key as base64url without padding (2603 characters). Deprecated Ed25519 keys (32 bytes, 43 characters) are still accepted until existing runtimes migrate and will be removed. The list replaces the active set; include the old and new key together to rotate with overlap, then drop the old one."}
 	serviceIdentityID := func() map[string]any {
-		return map[string]any{"id": str("Service identity ID: service. followed by the registered service ID, for example service.binder.")}
+		return map[string]any{"id": str("Service identity ID: service. followed by the registered service ID, for example service.notes.")}
 	}
 	serviceIdentityETag := func() map[string]any {
 		p := serviceIdentityID()

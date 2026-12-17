@@ -34,7 +34,7 @@ test("buffers, verifies, and replays the body to the route", async () => {
   const body = rpc("tools/call", { name: "read" });
   const response = await hono.request("/mcp", signed(body));
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { kind: "authorization", agent: "fossil", method: "tools/call", raw: body });
+  assert.deepEqual(await response.json(), { kind: "authorization", agent: "agent-a", method: "tools/call", raw: body });
   assert.equal(authority.sent.length, 1);
   assert.equal(authority.sent[0]!.json.observed_request.body_sha256, sha256(new TextEncoder().encode(body)));
   assert.equal(authority.sent[0]!.json.observed_request.path_query, "/mcp");
@@ -135,7 +135,7 @@ test("streaming route: authorize with a precomputed digest, verify while reading
   const put = (body: string) =>
     hono.request("/upload/1", { method: "PUT", headers: { "nebartva-request": ATTESTATION, "content-type": "application/octet-stream" }, body });
   const ok = await put(content);
-  assert.deepEqual(await ok.json(), { stored: 5000, agent: "fossil" });
+  assert.deepEqual(await ok.json(), { stored: 5000, agent: "agent-a" });
   assert.equal(authority.sent[0]!.json.observed_request.body_sha256, reserved);
   assert.deepEqual(events, ["digest", "authorized:1"]);
   const tampered = await put("y".repeat(5000));
@@ -155,7 +155,7 @@ test("callback routes", async () => {
   const validate = await hono.request("/.well-known/nebartva/validate", {
     method: "POST",
     headers: auth,
-    body: JSON.stringify({ agent_id: "fossil", session_fingerprint: "f", type: "example.access", payload: { resource: "example" }, requested: { scope: "agent", standing: true } }),
+    body: JSON.stringify({ agent_id: "agent-a", session_fingerprint: "f", type: "example.access", payload: { resource: "example" }, requested: { scope: "agent", standing: true } }),
   });
   assert.equal(validate.status, 200);
   assert.equal((await validate.json()).valid, true);

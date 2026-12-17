@@ -67,8 +67,10 @@ The rest of this README is the reference for the authority itself.
 
 Nebartva is built for and run in one personal deployment. It works there,
 but its APIs, wire formats, and configuration may change without notice
-between versions. The packages are source-only: nothing is published to PyPI,
-npm, or crates.io, and Go modules are fetched from GitHub by tag.
+between versions. The package names on PyPI, npm, and crates.io are held by
+placeholder packages; real releases are not published there yet. Build the
+Python, TypeScript, and Rust packages from source; Go modules are fetched from
+GitHub by tag.
 
 ## Overview
 
@@ -211,7 +213,7 @@ principal_issuers:
 `agent_id_prefix` is an identifier followed by one trailing dot. Prefixes may
 not overlap, and no configured or dashboard-registered agent ID may start with
 one. An issuer principal's agent ID is the prefix followed by 1 to 64
-characters of `[a-z0-9-]`, for example `ilekun.clover-laptop`.
+characters of `[a-z0-9-]`, for example `ilekun.dev-laptop`.
 
 Wherever Nebartva verifies a local-session assertion (nested in a request
 attestation), an approval proof, or a legacy V1 `Agent-Session` token for an
@@ -256,7 +258,7 @@ proxy:
 
 ```text
 nebartva-mcp-proxy https://nebartva.example.test/mcp --upstream-kind authority --identity-mode legacy-v1
-nebartva-mcp-proxy https://tray.example.test/mcp --upstream-kind resource --identity-mode request-attestation --service-id tray
+nebartva-mcp-proxy https://viewer.example.test/mcp --upstream-kind resource --identity-mode request-attestation --service-id viewer
 ```
 
 The two assertions also come as files. `NEBARTVA_SESSION_ASSERTION_FILE` and
@@ -355,8 +357,8 @@ object. A grant whose payload lists several targets then also covers a check
 naming some of them: both payloads have exactly the same keys, every member
 that is not a non-empty array in the check is equal, and every element of a
 non-empty array in the check equals (canonically) some element of the grant's
-array under the same key. For example, a grant for `{"servers":["almanac","gostore"]}`
-covers a check for `{"servers":["gostore"]}` but not one for
+array under the same key. For example, a grant for `{"servers":["docs","inventory"]}`
+covers a check for `{"servers":["inventory"]}` but not one for
 `{"servers":["weather"]}`, and an empty list in the check matches only an empty
 list. Only top-level arrays are lists of targets; a nested array must be
 equal. Service, agent, type, scope, session, expiry and revocation rules are
@@ -602,7 +604,7 @@ unknown IDs, and empty or longer-than-128-byte IDs all return
 
 Every service registration stores one `callback_origin`: `https://`, a
 lowercase host, and an optional non-default port, with no path, query,
-fragment, or credentials (for example `https://tray.example.test`). Nebartva
+fragment, or credentials (for example `https://viewer.example.test`). Nebartva
 derives both callbacks from it, so a service cannot choose its own callback
 URLs:
 
@@ -803,10 +805,10 @@ Approval cards and separate decision-result messages are authored by Nebartva
 without mentioning the requesting agent. Approval request details appear in a
 two-column Markdown table. Each card also sends Ikat a one-line
 `notification_text` that push notifications show instead of the table, for
-example "Fossil needs approval for Ilekun MCP Gateway: “install the Notes
+example "Agent-a needs approval for Ilekun MCP Gateway: “install the Notes
 server”". The agent's unverified purpose is quoted to set it apart from the
 verified names; without one, the capability stands unquoted. Release cards send
-"Fossil asks to release its Ilekun grant". The 300-character cap counts
+"Agent-a asks to release its Ilekun grant". The 300-character cap counts
 characters (runes), as Ikat's limit does. Delivery follows each agent's ordinary
 channel subscription rules.
 The original card is updated through the channel-scoped messages endpoint.
@@ -992,7 +994,7 @@ last used. Idle time runs from the last allowed authorization, or from
 approval for a grant with no recorded use.
 
 Every tab with a filter uses one Astryx PowerSearch bar: free text plus
-fields such as "Service: is any of SSH, Almanac", "Outcome: is not granted", or
+fields such as "Service: is any of SSH, Docs", "Outcome: is not granted", or
 "Last used: before 7d ago". Times are typed relative (`7d`, `12h`, `30m`) or
 as dates. The filters live in the address (`#grants?service.in=ssh&q=read`),
 so a reload or a shared link reopens the same search; switching tabs keeps
@@ -1216,6 +1218,9 @@ Nebartva is licensed under the GNU Affero General Public License v3.0 or later
 (AGPL-3.0-or-later); see [LICENSE](LICENSE). The bundled Figtree font in the
 operator UI is licensed under the SIL Open Font License 1.1; see
 [frontend/public/licenses/OFL-1.1-Figtree.txt](frontend/public/licenses/OFL-1.1-Figtree.txt).
-The operator UI serves it at
-`/operator/licenses/OFL-1.1-Figtree.txt`, and the container image carries both
-notices in `/usr/share/licenses/nebartva/`.
+The frontend build writes the notices of every third-party package bundled
+into the operator UI to
+[internal/httpapi/ui/licenses/THIRD_PARTY_NOTICES.txt](internal/httpapi/ui/licenses/THIRD_PARTY_NOTICES.txt).
+The operator UI serves both files under `/operator/licenses/`, and the
+container image carries them, with the licence, in
+`/usr/share/licenses/nebartva/`.

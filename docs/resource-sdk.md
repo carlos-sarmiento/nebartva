@@ -6,11 +6,8 @@ grant callbacks. This document specifies the per-language packages that
 implement that logic, the extension points that cover the variations services
 need, and the shared conformance vectors that every package must pass.
 
-Status: stable. The four packages are at the shared version `1.5.0`;
-`1.1.0` made them behave identically, `1.2.0` gave them one pinned trust
-store, `1.3.0` made a replayed attestation a clear refusal, `1.4.0` refuses a
-service identity on MCP paths, and `1.5.0` classifies MCP paths under a mount
-prefix and refuses a service identity's `include_session_id` with 403 (see
+Status: stable. The four packages share the version in
+[`RESOURCE_VERSION`](../RESOURCE_VERSION) and behave identically (see
 [behavior parity](#behavior-parity)). The vectors in
 [`conformance/resource/`](../conformance/resource/README.md) are normative.
 The Python package [`nebartva-resource`](../python/resource/README.md), the
@@ -40,28 +37,22 @@ helpers), relaying
 (Ilekun keeps `pkg/nebartvamint`), the authority MCP, legacy `/v1/authorize`
 checks with `Agent-Session` tokens, and each service's own local policy.
 
-## Decisions
+## Design
 
-- One library in four languages, and a release counter: the packages have
-  identical capabilities and identical observable behavior: wire requests,
-  accepted answers, error categories, rejection codes, statuses, body and
-  header fields, defaults, limits, configuration parsing, policy semantics,
-  callbacks, transports, and opt-ins. Only the API surface may differ, and
-  only to be idiomatic. Every behavior is pinned by a shared vector that every
-  package runs with none skipped; a behavioral difference is a
-  release-blocking bug, and a capability added to one package lands in all
-  four in the same release. The rule also covers the file-transfer libraries.
-  All four packages share one version, held in `RESOURCE_VERSION` at the
-  repository root. It is not semver: it is a release counter (`1.1`, `1.2`,
-  ...), written `x.y.0` because package manifests need three parts, that does
-  not encode compatibility. Consumers pin exact versions and read these
-  decisions before moving. `1.1.0` is the parity release; the behaviors it
-  aligned, and the choices made where this specification was silent, are
-  listed under [behavior parity](#behavior-parity). The counter stays on
-  major version 1, so the Go module path never gains a `/vN` suffix. Earlier
-  per-language lines were retired: Rust `0.1.0` is yanked (it shipped the
-  unverified digest reader) and `go/nebartvaresource/go.mod` retracts Go
-  `v0.1.x`.
+- One library in four languages: the packages have identical capabilities
+  and identical observable behavior: wire requests, accepted answers, error
+  categories, rejection codes, statuses, body and header fields, defaults,
+  limits, configuration parsing, policy semantics, callbacks, transports, and
+  opt-ins. Only the API surface may differ, and only to be idiomatic. Every
+  behavior is pinned by a shared vector that every package runs with none
+  skipped; a behavioral difference is a bug, and a capability added to one
+  package lands in all four in the same release. The rule also covers the
+  file-transfer libraries. All four packages share one version, held in
+  `RESOURCE_VERSION` at the repository root. It is a release counter (`1.1`,
+  `1.2`, ...), not semver, written `x.y.0` because package manifests need
+  three parts, and it does not encode compatibility, so consumers pin exact
+  versions. The counter stays on major version 1, so the Go module path never
+  gains a `/vN` suffix.
 - Identity comes only from the authority's verified principal. No package
   offers an unverified attestation decoder.
 - Raw session ID: the verified principal may carry the raw `session_id` the
@@ -73,11 +64,8 @@ checks with `Agent-Session` tokens, and each service's own local policy.
   defaults to false. Any other service is refused with HTTP 400
   `session_id_not_permitted` rather than answered without it. For a relayed
   attestation the ID is the inbound session's, the one `session_fingerprint`
-  is derived from. Shipped in the shared `0.3.0` release of all four
-  packages. A service identity has no session at all, so it is never given
-  one: see the service-identity bullet below. Every package also accepts the
-  authority's 400 refusal `service_identity_http_only` of this opt-in and
-  answers it as the 403 of that same category.
+  is derived from. A service identity has no session at all, so it is never
+  given one: see the service-identity bullet below.
 - Principal on denials: the verified principal may also be returned on a
   denial, but only to trusted systems such as Ilekun, a relay that also signs
   its own requests, never to every service. A request opts in with
@@ -91,57 +79,50 @@ checks with `Agent-Session` tokens, and each service's own local policy.
   `principal_on_denial_not_permitted`. Only a denial after the attestation
   verified carries the principal. Packages surface it as
   `ResourceError.principal`; without the opt-in a principal on a denial stays
-  an invalid answer. Shipped in `0.4.0`.
-- Also in `0.4.0`: an optional `ca_file` in the configuration block adds a
-  PEM bundle of root certificates to the default roots of the authority
-  transport, for consumers whose CI runs a TLS fake authority behind a private
-  CA; grant tables take `min_ttl_seconds`, refused with `ttl_out_of_range`
-  and the policy's `max_ttl_seconds` (the authority's only TTL code); and an
-  explicit `"request_channel": null` in an allow is read as absent, matching
-  the authority, which omits the member and whose strict decoder reads null as
-  empty (Python and TypeScript used to refuse it).
-- Stable release: `1.0.0` has exactly the `0.4.0` API.
+  an invalid answer.
+- Extra roots: an optional `ca_file` in the configuration block adds a PEM
+  bundle of root certificates to the pinned roots of the authority transport,
+  for consumers whose CI runs a TLS fake authority behind a private CA.
+- TTL bounds: grant tables take `min_ttl_seconds` and `max_ttl_seconds`,
+  both refused with `ttl_out_of_range` (the authority's only TTL code).
+- An explicit `"request_channel": null` in an allow is read as absent,
+  matching the authority, which omits the member and whose strict decoder
+  reads null as empty.
 - One trust store: every package trusts the same root set for the authority,
   from the same source at the same version, instead of each platform's own
   store. The set is one Mozilla CA bundle snapshot, pinned and shipped inside
   each package, so behavior never depends on the container's or runtime's
-  store; `ca_file` still adds to it. Shipped in `1.2.0`; see
-  [trust roots](#trust-roots).
-- A replay is a refusal: an exact replay of an attestation already used used
-  to surface as 503 `authority_unavailable`, which tells the caller to retry
-  later. Every package now answers it with the non-retryable 401
-  `replay_detected`, reusing the authority's own reason code for a replayed
-  attestation (request attestation, `replay_detected`). It is 401 like the
+  store; `ca_file` still adds to it. See [trust roots](#trust-roots).
+- A replay is a refusal: an exact replay of an attestation already used is
+  answered with the non-retryable 401 `replay_detected`, reusing the
+  authority's own reason code for a replayed attestation. It is 401 like the
   other attestation failures, because only a freshly signed request can
   succeed. A replayed allow (`retry: true`) and a replayed authentication
   (`authenticated: false` with reason `replay_detected`) both map to it; a
-  replayed denial stays the recorded 403. Shipped in `1.3.0`.
+  replayed denial stays the recorded 403.
 - MCP is for agents: a Nebartva service identity (`service.<service_id>`, for
-  example `service.fossil`) calls another service's HTTP API, never its MCP.
+  example `service.notes`) calls another service's HTTP API, never its MCP.
   On a request whose routing path is one of the MCP paths (the discovery
   paths, `/mcp` and `/mcp/` by default), every package refuses a service
   identity's allow or authentication with 403 `service_identity_http_only`,
   after replay detection and before any decision policy. The authority still
   decides grants; the package knows the service's MCP paths, which the
-  authority does not. Shipped in `1.4.0`. The same category is the answer
-  when the authority itself refuses the caller: a verified service identity
-  that asked for `include_session_id` is refused with HTTP 400
-  `service_identity_http_only` rather than being handed the synthetic
-  `service:<service_id>`, and every package maps that refusal to the 403 with
-  no `reason` and no grant fields, the same body the local check produces.
-  It is accepted whenever `include_session_id` was requested, on either
-  endpoint, and off an MCP path it says the same thing: a service identity has
-  no session to expose. Shipped in `1.5.0`; `1.4.0` does not know the reason
-  and answers that refusal 503 `authority_unavailable`, so a caller needs both
-  the authority change and `1.5.0`. See
+  authority does not. The same category is the answer when the authority
+  itself refuses the caller: a verified service identity that asked for
+  `include_session_id` is refused with HTTP 400 `service_identity_http_only`
+  rather than being handed the synthetic `service:<service_id>`, and every
+  package maps that refusal to the 403 with no `reason` and no grant fields,
+  the same body the local check produces. It is accepted whenever
+  `include_session_id` was requested, on either endpoint, and off an MCP path
+  it says the same thing: a service identity has no session to expose. See
   [service identities](service-identities.md).
-- A mounted app classifies on its own paths (shipped in `1.5.0`): a service
-  mounted under a prefix (`/ops/mcp` behind a mount prefix `/ops`) is the same
-  MCP server as bare `/mcp`, and the app's own router strips the prefix before
-  it ever sees a path. MCP-ness and discovery therefore classify on the *routing
-  path* (the decoded path with the mount prefix removed), not the full received
-  path, in every package, so a prefix-mounted service refuses a service identity
-  on `/ops/mcp` and keeps grant-free discovery exactly as it does on `/mcp`. The
+- A mounted app classifies on its own paths: a service mounted under a prefix
+  (`/ops/mcp` behind a mount prefix `/ops`) is the same MCP server as bare
+  `/mcp`, and the app's own router strips the prefix before it ever sees a
+  path. MCP-ness and discovery therefore classify on the *routing path* (the
+  decoded path with the mount prefix removed), not the full received path, in
+  every package, so a prefix-mounted service refuses a service identity on
+  `/ops/mcp` and keeps grant-free discovery exactly as it does on `/mcp`. The
   attestation still binds the received target: the raw path, prefix included,
   plus the raw query, unchanged. See [mount prefix](#mount-prefix).
 - Every service asks by session. Agent grants keep covering session asks
@@ -167,9 +148,8 @@ checks with `Agent-Session` tokens, and each service's own local policy.
 The four packages share one version, currently `1.5.0`, held in
 `RESOURCE_VERSION` at the repository root. It is a release counter, not semver:
 each release takes the next `1.y.0`, and the number says nothing about
-compatibility, so consumers pin exact versions and read the
-[decisions](#decisions) before moving. Each manifest repeats it and CI fails
-when one disagrees (`scripts/resource_versions.py check`). A change to any
+compatibility, so consumers pin exact versions. Each manifest repeats it and CI
+fails when one disagrees (`scripts/resource_versions.py check`). A change to any
 package bumps the shared version and releases all four.
 
 The Python, TypeScript, and Rust packages are not published to PyPI, npm, or
@@ -192,7 +172,7 @@ semver signer client. Its version is the shared resource release counter; a
 calendar line was never an option for Cargo, which sorts a `-N` suffix as a
 pre-release below the base version and never selects it for a plain
 requirement. Because the counter does not encode compatibility, consumers pin
-the exact version (`=1.5.0`) rather than a caret requirement.
+an exact version or Git revision rather than a caret requirement.
 
 ## Wire contract
 
@@ -743,13 +723,12 @@ a relayed attestation fits.
 
 ## Behavior parity
 
-The four packages are one library in four languages (`AGENTS.md`). Their API
+The four packages are one library in four languages. Their API
 surfaces differ only to be idiomatic: naming case, keyword arguments
 (Python), option objects (TypeScript), builders (Rust), functional options
 (Go), and each language's error types. Everything observable is the same and
-is pinned by a vector. The `1.1.0` release aligned the following behaviors;
-where this specification was silent, the safest choice was taken and is
-recorded here.
+is pinned by a vector. Where this specification was silent, the safest
+choice was taken and is recorded here.
 
 - Attestation: a comma or more than 65536 UTF-8 bytes is `headers_invalid`
   everywhere (only TypeScript refused a comma; sizes were counted in
@@ -814,11 +793,6 @@ Language-specific representation, which does not change behavior:
   one. The vectors therefore test out-of-range values with negatives.
 - Rust's `ScopeRule` cannot express an empty scope set, so that construction
   error is unrepresentable rather than refused.
-
-Until `1.2.0` each transport started from its platform's own trust store
-(Python certifi's bundle through HTTPX, Node.js its bundled roots, Go the
-system roots, Rust the webpki-roots crate). `1.2.0` replaced them with one
-pinned set; see [trust roots](#trust-roots).
 
 ## Trust roots
 
@@ -890,12 +864,3 @@ without a vector is unfinished. These checks prove the vectors today:
   shapes the authority can produce, the `session_id_not_permitted` and
   `service_identity_http_only` answers are the authority's own refusal
   shapes, and the duration vectors agree with its duration parser.
-
-## Migrating from a vendored helper
-
-Services that carried their own copy of the old single-file
-`python/nebartva_resource.py` replace it with the package, moving extensions
-onto the documented extension points; services that decode attestations move
-to `include_principal` first. The
-[package README](../python/resource/README.md#migrating-from-the-vendored-helper)
-maps the old names to the new API.

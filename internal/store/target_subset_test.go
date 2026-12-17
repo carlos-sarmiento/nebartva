@@ -31,7 +31,7 @@ func newTargetSubsetFixture(t *testing.T, now time.Time) *targetSubsetFixture {
 	t.Cleanup(func() { persistent.Close() })
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "ilekun", DisplayName: "Ilekun", Enabled: true, ServiceTokens: []config.Secret{"subset-service-token"}, CallbackOrigin: "https://ilekun.test", ValidationCallbackToken: "subset-callback"}},
 	}
 	if err := persistent.Bootstrap(t.Context(), cfg, now); err != nil {
@@ -41,7 +41,7 @@ func newTargetSubsetFixture(t *testing.T, now time.Time) *targetSubsetFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &targetSubsetFixture{t: t, store: persistent, service: service, session: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}}
+	return &targetSubsetFixture{t: t, store: persistent, service: service, session: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}}
 }
 
 // grant approves one request for capabilityType with payload, which must be
@@ -91,14 +91,14 @@ func TestTargetSubsetCovers(t *testing.T) {
 		name, granted, requested string
 		covers                   bool
 	}{
-		{"same", `{"servers":["almanac","gostore"]}`, `{"servers":["almanac","gostore"]}`, true},
-		{"one of two", `{"servers":["almanac","gostore"]}`, `{"servers":["gostore"]}`, true},
-		{"other order", `{"servers":["almanac","gostore"]}`, `{"servers":["gostore","almanac"]}`, true},
-		{"repeated target", `{"servers":["almanac","gostore"]}`, `{"servers":["gostore","gostore"]}`, true},
-		{"third target", `{"servers":["almanac","gostore"]}`, `{"servers":["weather"]}`, false},
-		{"one outside", `{"servers":["almanac","gostore"]}`, `{"servers":["gostore","weather"]}`, false},
-		{"two lists", `{"identities":["vega","orbit"],"servers":["almanac","gostore"]}`, `{"identities":["orbit"],"servers":["almanac"]}`, true},
-		{"second list outside", `{"identities":["vega","orbit"],"servers":["almanac","gostore"]}`, `{"identities":["orbit"],"servers":["weather"]}`, false},
+		{"same", `{"servers":["docs","inventory"]}`, `{"servers":["docs","inventory"]}`, true},
+		{"one of two", `{"servers":["docs","inventory"]}`, `{"servers":["inventory"]}`, true},
+		{"other order", `{"servers":["docs","inventory"]}`, `{"servers":["inventory","docs"]}`, true},
+		{"repeated target", `{"servers":["docs","inventory"]}`, `{"servers":["inventory","inventory"]}`, true},
+		{"third target", `{"servers":["docs","inventory"]}`, `{"servers":["weather"]}`, false},
+		{"one outside", `{"servers":["docs","inventory"]}`, `{"servers":["inventory","weather"]}`, false},
+		{"two lists", `{"identities":["vega","agent-b"],"servers":["docs","inventory"]}`, `{"identities":["agent-b"],"servers":["docs"]}`, true},
+		{"second list outside", `{"identities":["vega","agent-b"],"servers":["docs","inventory"]}`, `{"identities":["agent-b"],"servers":["weather"]}`, false},
 		{"object elements", `{"servers":[{"server":"a","url":"https://a.test/mcp"},{"server":"b","url":"https://b.test/mcp"}]}`, `{"servers":[{"server":"b","url":"https://b.test/mcp"}]}`, true},
 		{"object element differs", `{"servers":[{"server":"a","url":"https://a.test/mcp"}]}`, `{"servers":[{"server":"a","url":"https://evil.test/mcp"}]}`, false},
 		{"scalar equal", `{"resource":"ilekun","servers":["a","b"]}`, `{"resource":"ilekun","servers":["a"]}`, true},
@@ -133,10 +133,10 @@ func TestTargetSubsetAuthorization(t *testing.T) {
 	hour := int64(3600)
 	agentHour := domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}
 	sessionHour := domain.Option{Scope: domain.ScopeSession, TTLSeconds: &hour}
-	both := f.grant("ilekun.server.manage", `{"servers":["almanac","gostore"]}`, agentHour, now)
+	both := f.grant("ilekun.server.manage", `{"servers":["docs","inventory"]}`, agentHour, now)
 	subset := MatchOptions{TargetSubset: true}
 	other := identity.Principal{AgentID: "other", SessionFingerprint: "session-a"}
-	otherSession := identity.Principal{AgentID: "fossil", SessionFingerprint: "session-b"}
+	otherSession := identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-b"}
 	for _, tc := range []struct {
 		name      string
 		principal identity.Principal
@@ -146,19 +146,19 @@ func TestTargetSubsetAuthorization(t *testing.T) {
 		payload   string
 		allowed   bool
 	}{
-		{"first target, session ask", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["almanac"]}`, true},
-		{"second target, agent ask", f.session, domain.ScopeAgent, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, true},
-		{"other session", otherSession, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, true},
+		{"first target, session ask", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["docs"]}`, true},
+		{"second target, agent ask", f.session, domain.ScopeAgent, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, true},
+		{"other session", otherSession, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, true},
 		{"third target", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["weather"]}`, false},
 		{"third target, agent ask", f.session, domain.ScopeAgent, subset, "ilekun.server.manage", `{"servers":["weather"]}`, false},
-		{"flag absent", f.session, domain.ScopeSession, MatchOptions{}, "ilekun.server.manage", `{"servers":["gostore"]}`, false},
-		{"flag absent, agent ask", f.session, domain.ScopeAgent, MatchOptions{}, "ilekun.server.manage", `{"servers":["gostore"]}`, false},
-		{"flag absent, exact", f.session, domain.ScopeSession, MatchOptions{}, "ilekun.server.manage", `{"servers":["almanac","gostore"]}`, true},
-		{"field subset only", f.session, domain.ScopeSession, MatchOptions{FieldSubset: true}, "ilekun.server.manage", `{"servers":["gostore"]}`, false},
-		{"other type", f.session, domain.ScopeSession, subset, "ilekun.server.install", `{"servers":["gostore"]}`, false},
-		{"other agent", other, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, false},
-		{"mixed keys", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"identities":["vega"],"servers":["gostore"]}`, false},
-		{"not an object", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `["gostore"]`, false},
+		{"flag absent", f.session, domain.ScopeSession, MatchOptions{}, "ilekun.server.manage", `{"servers":["inventory"]}`, false},
+		{"flag absent, agent ask", f.session, domain.ScopeAgent, MatchOptions{}, "ilekun.server.manage", `{"servers":["inventory"]}`, false},
+		{"flag absent, exact", f.session, domain.ScopeSession, MatchOptions{}, "ilekun.server.manage", `{"servers":["docs","inventory"]}`, true},
+		{"field subset only", f.session, domain.ScopeSession, MatchOptions{FieldSubset: true}, "ilekun.server.manage", `{"servers":["inventory"]}`, false},
+		{"other type", f.session, domain.ScopeSession, subset, "ilekun.server.install", `{"servers":["inventory"]}`, false},
+		{"other agent", other, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, false},
+		{"mixed keys", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"identities":["vega"],"servers":["inventory"]}`, false},
+		{"not an object", f.session, domain.ScopeSession, subset, "ilekun.server.manage", `["inventory"]`, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			result := f.check(tc.principal, tc.scope, tc.options, tc.kind, tc.payload, now.Add(time.Second))
@@ -172,27 +172,27 @@ func TestTargetSubsetAuthorization(t *testing.T) {
 	}
 
 	// A session grant listing the targets covers its own session only.
-	session := f.grant("ilekun.profile.assign", `{"identities":["orbit","vega"],"servers":["almanac","gostore"]}`, sessionHour, now)
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["gostore"]}`, now.Add(time.Second)); !result.Allowed || result.GrantID != session.ID || result.Scope != domain.ScopeSession {
+	session := f.grant("ilekun.profile.assign", `{"identities":["agent-b","vega"],"servers":["docs","inventory"]}`, sessionHour, now)
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["inventory"]}`, now.Add(time.Second)); !result.Allowed || result.GrantID != session.ID || result.Scope != domain.ScopeSession {
 		t.Fatalf("session subset=%#v", result)
 	}
-	if result := f.check(otherSession, domain.ScopeSession, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["gostore"]}`, now.Add(time.Second)); result.Allowed {
+	if result := f.check(otherSession, domain.ScopeSession, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["inventory"]}`, now.Add(time.Second)); result.Allowed {
 		t.Fatalf("other session covered: %#v", result)
 	}
 	// A deprecated agent ask never matches session grants.
-	if result := f.check(f.session, domain.ScopeAgent, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["gostore"]}`, now.Add(time.Second)); result.Allowed {
+	if result := f.check(f.session, domain.ScopeAgent, subset, "ilekun.profile.assign", `{"identities":["vega"],"servers":["inventory"]}`, now.Add(time.Second)); result.Allowed {
 		t.Fatalf("agent ask matched a session grant: %#v", result)
 	}
 
 	// Expired grants never match.
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, now.Add(time.Duration(hour+1)*time.Second)); result.Allowed {
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, now.Add(time.Duration(hour+1)*time.Second)); result.Allowed {
 		t.Fatalf("expired grant matched: %#v", result)
 	}
 	// Revoked grants never match.
 	if err := f.store.RevokeGrant(t.Context(), both.ID, "human", "approver", "test", now.Add(2*time.Second)); err != nil {
 		t.Fatal(err)
 	}
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, now.Add(3*time.Second)); result.Allowed {
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, now.Add(3*time.Second)); result.Allowed {
 		t.Fatalf("revoked grant matched: %#v", result)
 	}
 }
@@ -202,27 +202,27 @@ func TestTargetSubsetPrefersExactThenOrder(t *testing.T) {
 	f := newTargetSubsetFixture(t, now)
 	hour, eight := int64(3600), int64(8*3600)
 	subset := MatchOptions{TargetSubset: true}
-	short := f.grant("ilekun.server.manage", `{"servers":["almanac","gostore"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
-	long := f.grant("ilekun.server.manage", `{"servers":["gostore","weather"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &eight}, now)
+	short := f.grant("ilekun.server.manage", `{"servers":["docs","inventory"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
+	long := f.grant("ilekun.server.manage", `{"servers":["inventory","weather"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &eight}, now)
 	// The later expiry wins among subset matches, as among exact ones.
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, now.Add(time.Second)); result.GrantID != long.ID {
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, now.Add(time.Second)); result.GrantID != long.ID {
 		t.Fatalf("subset choice=%#v want %s", result, long.ID)
 	}
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["almanac"]}`, now.Add(time.Second)); result.GrantID != short.ID {
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["docs"]}`, now.Add(time.Second)); result.GrantID != short.ID {
 		t.Fatalf("subset choice=%#v want %s", result, short.ID)
 	}
 	// An exact grant wins over a subset match with a later expiry, even an
 	// agent grant over a session subset.
-	exact := f.grant("ilekun.server.manage", `{"servers":["gostore"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
-	f.grant("ilekun.server.manage", `{"servers":["almanac","gostore"]}`, domain.Option{Scope: domain.ScopeSession, TTLSeconds: &eight}, now)
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, now.Add(time.Second)); result.GrantID != exact.ID {
+	exact := f.grant("ilekun.server.manage", `{"servers":["inventory"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
+	f.grant("ilekun.server.manage", `{"servers":["docs","inventory"]}`, domain.Option{Scope: domain.ScopeSession, TTLSeconds: &eight}, now)
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, now.Add(time.Second)); result.GrantID != exact.ID {
 		t.Fatalf("exact did not win: %#v want %s", result, exact.ID)
 	}
-	if result := f.check(f.session, domain.ScopeAgent, subset, "ilekun.server.manage", `{"servers":["gostore"]}`, now.Add(time.Second)); result.GrantID != exact.ID {
+	if result := f.check(f.session, domain.ScopeAgent, subset, "ilekun.server.manage", `{"servers":["inventory"]}`, now.Add(time.Second)); result.GrantID != exact.ID {
 		t.Fatalf("exact did not win on agent ask: %#v want %s", result, exact.ID)
 	}
 	// Among subset matches, a session grant comes before an agent grant.
-	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["almanac"]}`, now.Add(time.Second)); result.Scope != domain.ScopeSession {
+	if result := f.check(f.session, domain.ScopeSession, subset, "ilekun.server.manage", `{"servers":["docs"]}`, now.Add(time.Second)); result.Scope != domain.ScopeSession {
 		t.Fatalf("session subset not preferred: %#v", result)
 	}
 }
@@ -231,8 +231,8 @@ func TestTargetSubsetLegacyAuthorizeIsExact(t *testing.T) {
 	now := time.Unix(1_788_100_000, 0).UTC()
 	f := newTargetSubsetFixture(t, now)
 	hour := int64(3600)
-	f.grant("ilekun.server.manage", `{"servers":["almanac","gostore"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
-	result, err := f.store.Authorize(t.Context(), f.service, f.session, domain.ScopeSession, "ilekun.server.manage", []byte(`{"servers":["gostore"]}`), "operation", now.Add(time.Second))
+	f.grant("ilekun.server.manage", `{"servers":["docs","inventory"]}`, domain.Option{Scope: domain.ScopeAgent, TTLSeconds: &hour}, now)
+	result, err := f.store.Authorize(t.Context(), f.service, f.session, domain.ScopeSession, "ilekun.server.manage", []byte(`{"servers":["inventory"]}`), "operation", now.Add(time.Second))
 	if err != nil || result.Allowed {
 		t.Fatalf("legacy authorize matched a subset: %#v err=%v", result, err)
 	}

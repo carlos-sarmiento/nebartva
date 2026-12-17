@@ -25,7 +25,7 @@ func testConfig() *Config {
 func useTestAuthority(t *testing.T, s *Service, public ed25519.PublicKey) {
 	t.Helper()
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasPrefix(r.Header.Get("Authorization"), requestattestation.SigningKeysProofScheme) || r.URL.Path != "/v1/signing-keys/fossil" {
+		if !strings.HasPrefix(r.Header.Get("Authorization"), requestattestation.SigningKeysProofScheme) || r.URL.Path != "/v1/signing-keys/agent-a" {
 			http.Error(w, "rejected", 401)
 			return
 		}
@@ -125,7 +125,7 @@ func TestSignerConfigRejectsLegacyListsAndInvalidAuthority(t *testing.T) {
 			t.Fatalf("accepted authority %q", origin)
 		}
 	}
-	for _, field := range []string{"agents: []", "services: []", "runtimes:\n  - id: host\n    allowed_uids: [1]\n    agent_ids: [fossil]"} {
+	for _, field := range []string{"agents: []", "services: []", "runtimes:\n  - id: host\n    allowed_uids: [1]\n    agent_ids: [agent-a]"} {
 		data, err := yaml.Marshal(cfg)
 		if err != nil {
 			t.Fatal(err)

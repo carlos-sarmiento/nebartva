@@ -19,7 +19,7 @@ func TestAuthenticationWithoutGrantAndTampering(t *testing.T) {
 	cfg := &config.Config{
 		Identity:           config.IdentityConfig{SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString(make([]byte, 32)))},
 		Requests:           config.RequestConfig{MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16},
-		Agents:             []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPub)}}},
+		Agents:             []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPub)}}},
 		Services:           []config.ServiceConfig{{ID: "canary", Enabled: true, CallbackOrigin: "https://canary.test", ServiceTokens: []config.Secret{config.Secret("service-token-with-at-least-32-bytes")}}},
 		RequestAttestation: &config.RequestAttestationConfig{ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString(make([]byte, 32))), Signers: []config.RequestSignerConfig{{ID: "signer", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(signerPub)}, AllowedRuntimes: []string{"runtime"}}}},
 	}
@@ -39,7 +39,7 @@ func TestAuthenticationWithoutGrantAndTampering(t *testing.T) {
 	}
 	binding := requestattestation.RequestBinding{Method: "POST", PathQuery: "/mcp", Headers: map[string]string{"content-type": "application/json"}, BodySHA256: requestattestation.BodyDigest([]byte(`{"jsonrpc":"2.0","id":1,"method":"tools/list"}`))}
 	makeInput := func(jti string) requestattestation.AuthenticationRequest {
-		assertion, err := requestattestation.SignLocalAssertion(agentKey, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "runtime", Audience: requestattestation.LocalAudience, IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix()})
+		assertion, err := requestattestation.SignLocalAssertion(agentKey, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "runtime", Audience: requestattestation.LocalAudience, IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix()})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -51,7 +51,7 @@ func TestAuthenticationWithoutGrantAndTampering(t *testing.T) {
 	}
 	input := makeInput("authentication-test-request-0001")
 	authenticated, err := a.AuthenticateAttested(t.Context(), service, input)
-	if err != nil || !authenticated.Authenticated || authenticated.AgentID != "fossil" || authenticated.Retry {
+	if err != nil || !authenticated.Authenticated || authenticated.AgentID != "agent-a" || authenticated.Retry {
 		t.Fatalf("authentication failed: %+v %v", authenticated, err)
 	}
 	repeated, err := a.AuthenticateAttested(t.Context(), service, input)

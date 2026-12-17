@@ -1,7 +1,7 @@
 /**
  * Operator groups: every field takes the operators of its value type, with
  * the same keys and words on every screen, so each stock token reads well
- * ("Service: is any of Almanac, SSH", "Requested: after 7d ago", "Grant: is
+ * ("Service: is any of Docs, SSH", "Requested: after 7d ago", "Grant: is
  * overridden"). Keys are URL API.
  */
 import type { ComponentProps } from "react";

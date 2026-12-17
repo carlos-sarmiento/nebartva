@@ -33,14 +33,14 @@ type legacyRegistration struct {
 
 // registryShapedRegistrations is a synthetic registry with the shape the
 // schema 11 migration must handle: 37 registrations, two sharing one origin
-// (reviews and its runner), one callback under a path on a shared host, the
+// (tickets and its runner), one callback under a path on a shared host, the
 // management service, and two services with revocation URLs.
 var registryShapedRegistrations = []legacyRegistration{
 	{"beech", "https://beech.example.test/api/nebartva/validate", "https://beech.example.test/api/nebartva/revoked", "https://beech.example.test"},
 	{"chestnut", "https://chestnut.example.test/api/grants/validate", "https://chestnut.example.test/api/grants/revoked", "https://chestnut.example.test"},
 	{"chestnut-shared", "https://shared.example.test/chestnut/api/grants/validate", "", "https://shared.example.test"},
-	{"reviews", "https://reviews.example.test/nebartva/validate", "", "https://reviews.example.test"},
-	{"reviews-runner", "https://reviews.example.test/nebartva/validate", "", "https://reviews.example.test"},
+	{"tickets", "https://tickets.example.test/nebartva/validate", "", "https://tickets.example.test"},
+	{"tickets-runner", "https://tickets.example.test/nebartva/validate", "", "https://tickets.example.test"},
 	{domain.ManagementServiceID, "https://nebartva.example.test/v1/management/grants/validate", "", "https://nebartva.example.test"},
 	{"alder", "https://alder.example.test/nebartva/validate", "", "https://alder.example.test"},
 	{"birch", "https://birch.example.test/grants/validate", "", "https://birch.example.test"},
@@ -101,7 +101,7 @@ func buildSchemaTenDatabase(t *testing.T, registrations []legacyRegistration, no
 		t.Fatal(err)
 	}
 	public, _, _ := ed25519.GenerateKey(nil)
-	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}}
+	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}, Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}}}
 	services := make([]config.ServiceConfig, 0, len(registrations))
 	has := map[string]bool{}
 	for _, item := range registrations {
@@ -121,9 +121,9 @@ func buildSchemaTenDatabase(t *testing.T, registrations []legacyRegistration, no
 		}
 	}
 	if has["linden"] {
-		fixture := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}}
-		fixture.seed("reviews", nil, now)
-		fixture.seed("reviews-runner", nil, now)
+		fixture := &grantFixture{t: t, store: persistent, principal: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}}
+		fixture.seed("tickets", nil, now)
+		fixture.seed("tickets-runner", nil, now)
 		revoked := fixture.seed("beech", nil, now)
 		if err := persistent.RevokeGrant(t.Context(), revoked.ID, "human", "operator", "fixture", now); err != nil {
 			t.Fatal(err)
@@ -257,7 +257,7 @@ func TestSchemaElevenMigratesRegistryShapedRegistrations(t *testing.T) {
 				t.Fatalf("%s origin=%q want %q", item.id, origins[item.id], item.origin)
 			}
 		}
-		if origins["reviews"] != origins["reviews-runner"] || origins["chestnut-shared"] != "https://shared.example.test" {
+		if origins["tickets"] != origins["tickets-runner"] || origins["chestnut-shared"] != "https://shared.example.test" {
 			t.Fatalf("edge cases: %v", origins)
 		}
 		if after := snapshot(persistent.db); after != before {
@@ -350,8 +350,8 @@ func TestSchemaElevenMigratesRegistryShapedRegistrations(t *testing.T) {
 		}
 	}
 	// Services keep authenticating, now carrying their callback origin.
-	service, err := persistent.AuthenticateService(t.Context(), "reviews-runner-service-token-at-least-32-bytes")
-	if err != nil || service.ID != "reviews-runner" || service.CallbackOrigin != "https://reviews.example.test" {
+	service, err := persistent.AuthenticateService(t.Context(), "tickets-runner-service-token-at-least-32-bytes")
+	if err != nil || service.ID != "tickets-runner" || service.CallbackOrigin != "https://tickets.example.test" {
 		t.Fatalf("service=%#v err=%v", service, err)
 	}
 	registration, err := persistent.ServiceRegistration(t.Context(), "chestnut-shared")
@@ -378,7 +378,7 @@ func TestSchemaElevenMigratesRegistryShapedRegistrations(t *testing.T) {
 func TestSchemaElevenMigrationIsAtomic(t *testing.T) {
 	now := time.Unix(1_793_900_000, 0).UTC()
 	registrations := []legacyRegistration{
-		{"tray", "https://tray.example.test/api/nebartva/validate", "", "https://tray.example.test"},
+		{"viewer", "https://viewer.example.test/api/nebartva/validate", "", "https://viewer.example.test"},
 		{"broken", "https://broken.example/validate", "", "https://broken.example"},
 	}
 	directory, _ := buildSchemaTenDatabase(t, registrations, now)
@@ -407,8 +407,8 @@ func TestSchemaElevenMigrationIsAtomic(t *testing.T) {
 	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('services') WHERE name='callback_origin'`).Scan(&originColumns); err != nil || originColumns != 0 {
 		t.Fatalf("origin column=%d err=%v", originColumns, err)
 	}
-	if err := db.QueryRow(`SELECT validation_url FROM services WHERE id='tray'`).Scan(&validationURL); err != nil || validationURL != "https://tray.example.test/api/nebartva/validate" {
-		t.Fatalf("tray validation_url=%q err=%v", validationURL, err)
+	if err := db.QueryRow(`SELECT validation_url FROM services WHERE id='viewer'`).Scan(&validationURL); err != nil || validationURL != "https://viewer.example.test/api/nebartva/validate" {
+		t.Fatalf("viewer validation_url=%q err=%v", validationURL, err)
 	}
 	if err := db.QueryRow(`SELECT COUNT(*) FROM audit_events`).Scan(&audits); err != nil || audits != 0 {
 		t.Fatalf("audits=%d err=%v", audits, err)

@@ -53,7 +53,7 @@ func newAuthorityFixture(t *testing.T, mutate func(*config.Config)) *authorityFi
 func (f *authorityFixture) inbound(t *testing.T, approvalChannel *nebartvamint.Channel, consume bool) string {
 	t.Helper()
 	h := f.h
-	token := h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "fossil", "agent-host", f.start-10, f.start+290, approvalChannel), "ilekun", f.original, h.jti(), f.start)
+	token := h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "agent-a", "agent-runtime", f.start-10, f.start+290, approvalChannel), "ilekun", f.original, h.jti(), f.start)
 	if consume {
 		authenticated, err := h.authority.AuthenticateAttested(t.Context(), h.services["ilekun"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: token, Observed: observed(f.original)})
 		if err != nil || !authenticated.Authenticated {
@@ -77,7 +77,7 @@ func TestAuthorityRequestRelayedCarriesAssertionChannel(t *testing.T) {
 	token := f.relayed(inbound, jti)
 
 	caller, err := h.authority.AuthenticateAuthorityRequest(t.Context(), token, observed(f.rewrite))
-	want := identity.Principal{AgentID: "fossil", SessionFingerprint: identity.Fingerprint(h.authority.cfg().FingerprintKey(), "fossil-session"), IssuedAt: time.Unix(f.start-10, 0).UTC()}
+	want := identity.Principal{AgentID: "agent-a", SessionFingerprint: identity.Fingerprint(h.authority.cfg().FingerprintKey(), "agent-a-session"), IssuedAt: time.Unix(f.start-10, 0).UTC()}
 	if err != nil || caller.Principal != want || caller.RelayID != "ilekun" || caller.ApprovalChannel == nil || *caller.ApprovalChannel != (domain.Channel{Adapter: "ikat", Target: "room-1"}) {
 		t.Fatalf("relayed authority request=%#v err=%v", caller, err)
 	}
@@ -98,7 +98,7 @@ func TestAuthorityRequestRelayedCarriesAssertionChannel(t *testing.T) {
 	// headless session carries no channel.
 	headless := f.inbound(t, nil, true)
 	caller, err = h.authority.AuthenticateAuthorityRequest(t.Context(), f.relayed(headless, h.jti()), observed(f.rewrite))
-	if err != nil || caller.Principal.AgentID != "fossil" || caller.ApprovalChannel != nil {
+	if err != nil || caller.Principal.AgentID != "agent-a" || caller.ApprovalChannel != nil {
 		t.Fatalf("headless authority request=%#v err=%v", caller, err)
 	}
 }
@@ -107,16 +107,16 @@ func TestAuthorityRequestDirectAttestation(t *testing.T) {
 	f := newAuthorityFixture(t, allowAuthority)
 	h := f.h
 	operator := nebartvamint.OperatorChannel
-	token := h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "fossil", "agent-host", f.start, f.start+300, &operator), requestattestation.AuthorityServiceID, f.rewrite, h.jti(), f.start)
+	token := h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "agent-a", "agent-runtime", f.start, f.start+300, &operator), requestattestation.AuthorityServiceID, f.rewrite, h.jti(), f.start)
 	caller, err := h.authority.AuthenticateAuthorityRequest(t.Context(), token, observed(f.rewrite))
-	if err != nil || caller.Principal.AgentID != "fossil" || caller.RelayID != "" || caller.ApprovalChannel == nil || *caller.ApprovalChannel != (domain.Channel{Adapter: "operator", Target: "ui"}) {
+	if err != nil || caller.Principal.AgentID != "agent-a" || caller.RelayID != "" || caller.ApprovalChannel == nil || *caller.ApprovalChannel != (domain.Channel{Adapter: "operator", Target: "ui"}) {
 		t.Fatalf("direct authority request=%#v err=%v", caller, err)
 	}
 	if _, err := h.authority.AuthenticateAuthorityRequest(t.Context(), token, observed(f.rewrite)); err == nil || err.Error() != "replay_detected" {
 		t.Fatalf("repeated direct authority request err=%v", err)
 	}
 	// An attestation addressed to the authority is useless at a service.
-	result, err := h.authority.AuthenticateAttested(t.Context(), h.services["gostore"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "fossil", "agent-host", f.start, f.start+300, nil), requestattestation.AuthorityServiceID, f.rewrite, h.jti(), f.start), Observed: observed(f.rewrite)})
+	result, err := h.authority.AuthenticateAttested(t.Context(), h.services["inventory"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: h.attest(h.arkKey, "host-signer", h.channelLocal(h.agentKey, "agent-a", "agent-runtime", f.start, f.start+300, nil), requestattestation.AuthorityServiceID, f.rewrite, h.jti(), f.start), Observed: observed(f.rewrite)})
 	if err != nil || result.Authenticated || result.Reason != "request_attestation_invalid" {
 		t.Fatalf("authority attestation at a service=%#v err=%v", result, err)
 	}
@@ -129,10 +129,10 @@ func TestAuthorityRequestDenials(t *testing.T) {
 		reason string
 	}{
 		"relayed with service audience": {allowAuthority, func(t *testing.T, f *authorityFixture) (string, nebartvamint.RequestBinding) {
-			return f.h.relay(f.h.relayKey, "ilekun", "gostore", f.inbound(t, nil, true), f.rewrite, f.h.jti(), f.start+1), f.rewrite
+			return f.h.relay(f.h.relayKey, "ilekun", "inventory", f.inbound(t, nil, true), f.rewrite, f.h.jti(), f.start+1), f.rewrite
 		}, "request_attestation_invalid"},
 		"direct with service audience": {allowAuthority, func(t *testing.T, f *authorityFixture) (string, nebartvamint.RequestBinding) {
-			return f.h.attest(f.h.arkKey, "host-signer", f.h.local(f.h.agentKey, "fossil", "agent-host", f.start, f.start+300), "gostore", f.rewrite, f.h.jti(), f.start), f.rewrite
+			return f.h.attest(f.h.arkKey, "host-signer", f.h.local(f.h.agentKey, "agent-a", "agent-runtime", f.start, f.start+300), "inventory", f.rewrite, f.h.jti(), f.start), f.rewrite
 		}, "request_attestation_invalid"},
 		"inbound addressed to Ilekun presented directly": {allowAuthority, func(t *testing.T, f *authorityFixture) (string, nebartvamint.RequestBinding) {
 			return f.inbound(t, nil, false), f.original
@@ -199,7 +199,7 @@ func TestLocalAssertionApprovalChannelIsStrict(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	now := h.now.Unix()
 	skew := h.authority.cfg().AttestationFutureClockSkew()
-	claims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: now, ExpiresAt: now + 300, Audience: requestattestation.LocalAudience, ApprovalChannel: &domain.Channel{Adapter: "ikat", Target: "room-1"}}
+	claims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: now, ExpiresAt: now + 300, Audience: requestattestation.LocalAudience, ApprovalChannel: &domain.Channel{Adapter: "ikat", Target: "room-1"}}
 	verified, _, err := requestattestation.VerifyLocalAssertion(rawJWS(t, h.agentKey, requestattestation.LocalAssertionType, claims), h.authority.principals, h.now, skew)
 	if err != nil || verified.ApprovalChannel == nil || *verified.ApprovalChannel != *claims.ApprovalChannel {
 		t.Fatalf("local assertion with channel=%#v err=%v", verified, err)
@@ -220,9 +220,9 @@ func TestLocalAssertionApprovalChannelIsStrict(t *testing.T) {
 	}
 	// A local assertion with a channel still works at an ordinary service.
 	binding := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{}`))
-	token := h.attest(h.arkKey, "host-signer", rawJWS(t, h.agentKey, requestattestation.LocalAssertionType, claims), "gostore", binding, h.jti(), now)
-	result, err := h.authority.AuthenticateAttested(t.Context(), h.services["gostore"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: token, Observed: observed(binding)})
-	if err != nil || !result.Authenticated || result.AgentID != "fossil" {
+	token := h.attest(h.arkKey, "host-signer", rawJWS(t, h.agentKey, requestattestation.LocalAssertionType, claims), "inventory", binding, h.jti(), now)
+	result, err := h.authority.AuthenticateAttested(t.Context(), h.services["inventory"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: token, Observed: observed(binding)})
+	if err != nil || !result.Authenticated || result.AgentID != "agent-a" {
 		t.Fatalf("service authentication with channel=%#v err=%v", result, err)
 	}
 }

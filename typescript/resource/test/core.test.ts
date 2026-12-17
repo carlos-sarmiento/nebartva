@@ -203,7 +203,7 @@ test("grant status reads", async () => {
 test("authentication answers expose the principal", async () => {
   const relayed = fakeAuthority(() => ({ body: authenticated({ principal: { ...authenticated().principal as object, relay_id: "ilekun" } }) }));
   const result = await new Authorizer(config(), { now: clock, transport: relayed.transport }).verify(facts(initialize));
-  assert.deepEqual(result.principal, { agentId: "fossil", runtimeId: "agent-host", sessionFingerprint: "synthetic-session-fingerprint", relayId: "ilekun" });
+  assert.deepEqual(result.principal, { agentId: "agent-a", runtimeId: "agent-runtime", sessionFingerprint: "synthetic-session-fingerprint", relayId: "ilekun" });
 });
 
 test("the digest verifier withholds the final chunk on a mismatch", async () => {
@@ -242,7 +242,7 @@ const request = (body: unknown, headers: Array<[string, string]> = [["authorizat
   body: JSON.stringify(body),
 });
 const validRequest = {
-  agent_id: "fossil",
+  agent_id: "agent-a",
   session_fingerprint: "synthetic-session-fingerprint",
   type: "example.restart",
   payload: { container: "web" },
@@ -284,7 +284,7 @@ test("grant table policy", async () => {
     "example.read": { payload: { resource: "example" }, title: "Read", summary: "Read example.", standing: true },
   });
   const decode = (overrides: Partial<ValidationRequest>): ValidationRequest => ({
-    agentId: "fossil",
+    agentId: "agent-a",
     sessionFingerprint: "f",
     type: "example.restart",
     payload: { container: "web" },

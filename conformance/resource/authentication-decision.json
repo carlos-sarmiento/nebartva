@@ -32,12 +32,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -45,10 +45,10 @@
       },
       "expect": {
         "authenticated": {
-          "agent_id": "fossil",
+          "agent_id": "agent-a",
           "principal": {
-            "agent_id": "fossil",
-            "runtime_id": "agent-host",
+            "agent_id": "agent-a",
+            "runtime_id": "agent-runtime",
             "session_fingerprint": "synthetic-session-fingerprint"
           }
         }
@@ -62,12 +62,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint",
               "relay_id": "ilekun"
             }
@@ -76,10 +76,10 @@
       },
       "expect": {
         "authenticated": {
-          "agent_id": "fossil",
+          "agent_id": "agent-a",
           "principal": {
-            "agent_id": "fossil",
-            "runtime_id": "agent-host",
+            "agent_id": "agent-a",
+            "runtime_id": "agent-runtime",
             "session_fingerprint": "synthetic-session-fingerprint",
             "relay_id": "ilekun"
           }
@@ -94,11 +94,11 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "ilekun.clover-laptop",
+            "agent_id": "ilekun.dev-laptop",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "ilekun.clover-laptop",
+              "agent_id": "ilekun.dev-laptop",
               "runtime_id": "ilekun",
               "session_fingerprint": "synthetic-session-fingerprint",
               "relay_id": "ilekun"
@@ -108,9 +108,9 @@
       },
       "expect": {
         "authenticated": {
-          "agent_id": "ilekun.clover-laptop",
+          "agent_id": "ilekun.dev-laptop",
           "principal": {
-            "agent_id": "ilekun.clover-laptop",
+            "agent_id": "ilekun.dev-laptop",
             "runtime_id": "ilekun",
             "session_fingerprint": "synthetic-session-fingerprint",
             "relay_id": "ilekun"
@@ -200,11 +200,11 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -225,12 +225,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": null,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -251,12 +251,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100000,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -282,8 +282,8 @@
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -304,7 +304,7 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false
           }
@@ -325,12 +325,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": true,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -360,8 +360,8 @@
             "expires_at": 1788100030,
             "retry": true,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -383,12 +383,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             },
             "reason": "x"
@@ -410,12 +410,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "Fossil",
+            "agent_id": "Agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "Fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "Agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -436,12 +436,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": 1,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -462,12 +462,12 @@
           "body": {
             "version": "nebartva.request-authorization.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -512,12 +512,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint",
               "relay_id": "ilekun",
               "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
@@ -530,10 +530,10 @@
       },
       "expect": {
         "authenticated": {
-          "agent_id": "fossil",
+          "agent_id": "agent-a",
           "principal": {
-            "agent_id": "fossil",
-            "runtime_id": "agent-host",
+            "agent_id": "agent-a",
+            "runtime_id": "agent-runtime",
             "session_fingerprint": "synthetic-session-fingerprint",
             "relay_id": "ilekun",
             "session_id": "ikat-00000000-0000-7000-8000-0000000000a1"
@@ -552,12 +552,12 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": false,
             "principal": {
-              "agent_id": "fossil",
-              "runtime_id": "agent-host",
+              "agent_id": "agent-a",
+              "runtime_id": "agent-runtime",
               "session_fingerprint": "synthetic-session-fingerprint"
             }
           }
@@ -663,11 +663,11 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "service.binder",
+            "agent_id": "service.notes",
             "expires_at": 1788100300,
             "retry": false,
             "principal": {
-              "agent_id": "service.binder",
+              "agent_id": "service.notes",
               "runtime_id": "service",
               "session_fingerprint": "synthetic-service-fingerprint"
             }
@@ -695,11 +695,11 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "service.binder",
+            "agent_id": "service.notes",
             "expires_at": 1788100300,
             "retry": false,
             "principal": {
-              "agent_id": "service.binder",
+              "agent_id": "service.notes",
               "runtime_id": "service",
               "session_fingerprint": "synthetic-service-fingerprint"
             }
@@ -752,11 +752,11 @@
           "body": {
             "version": "nebartva.request-authentication.v1",
             "authenticated": true,
-            "agent_id": "service.binder",
+            "agent_id": "service.notes",
             "expires_at": 1788100300,
             "retry": false,
             "principal": {
-              "agent_id": "service.binder",
+              "agent_id": "service.notes",
               "runtime_id": "service",
               "session_fingerprint": "synthetic-service-fingerprint"
             }

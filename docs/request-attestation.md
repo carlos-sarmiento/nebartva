@@ -137,7 +137,7 @@ Approval proofs may name `{"adapter":"operator","target":"ui"}`, which sends
 the approval to the operator console only.
 
 The operator can disable one issuer principal, for example
-`ilekun.clover-laptop`, from the identity tab or `POST
+`ilekun.dev-laptop`, from the identity tab or `POST
 /operator/api/agent-state`. Every proof its issuer signs for that principal
 then fails, while the issuer's other principals keep working.
 
@@ -151,7 +151,7 @@ successful `/v1/request-authenticate`, then carries:
 
 ```json
 "principal": {
-  "agent_id": "builder",
+  "agent_id": "build-bot",
   "runtime_id": "openclaw",
   "session_fingerprint": "<keyed session fingerprint>",
   "relay_id": "ilekun"
@@ -189,11 +189,11 @@ the raw ID to the principal:
 
 ```json
 "principal": {
-  "agent_id": "builder",
+  "agent_id": "build-bot",
   "runtime_id": "openclaw",
   "session_fingerprint": "<keyed session fingerprint>",
   "relay_id": "ilekun",
-  "session_id": "ikat-0190a3c2-5b1e-7c4d-9a2f-3e6b8d1c4f70"
+  "session_id": "session-00000000-0000-0000-0000-000000000001"
 }
 ```
 
@@ -390,7 +390,7 @@ request headers of at least 32 KiB, and take identity from `include_principal`.
 A service that decodes `Nebartva-Request` itself, for example to read the
 agent ID after an allow, does not understand relayed attestations, may cap the
 header at 16 KiB, and may reject issuer agent IDs such as
-`ilekun.clover-laptop`. A relay must not list such a service, and token
+`ilekun.dev-laptop`. A relay must not list such a service, and token
 principals must not be pointed at it, until it takes identity from
 `include_principal`. Check a service before relaying to it.
 
@@ -451,7 +451,7 @@ validation as an approval proof's `approval_channel`:
 ```json
 {
   "version": "nebartva.local-session.v1",
-  "agent_id": "builder",
+  "agent_id": "build-bot",
   "session_id": "synthetic-logical-session",
   "runtime_id": "openclaw",
   "iat": 1788100000,

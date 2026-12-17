@@ -40,7 +40,7 @@ func newCoverageHarness(t *testing.T) *coverageHarness {
 	cfg := &config.Config{
 		Identity:           config.IdentityConfig{SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString(make([]byte, 32)))},
 		Requests:           config.RequestConfig{MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16},
-		Agents:             []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPub)}}},
+		Agents:             []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPub)}}},
 		Services:           []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{config.Secret("coverage-service-token-with-32-bytes")}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "coverage-callback"}},
 		RequestAttestation: &config.RequestAttestationConfig{ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString(make([]byte, 32))), Signers: []config.RequestSignerConfig{{ID: "signer", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(signerPub)}, AllowedRuntimes: []string{"runtime"}}}},
 	}
@@ -54,7 +54,7 @@ func newCoverageHarness(t *testing.T) *coverageHarness {
 	}
 	h := &coverageHarness{t: t, authority: New(cfg, persistent), store: persistent, agentKey: agentKey, signerKey: signerKey, signerPub: signerPub, now: now}
 	h.authority.now = func() time.Time { return h.now }
-	h.principal = identity.Principal{AgentID: "fossil", SessionFingerprint: identity.Fingerprint(cfg.FingerprintKey(), "session")}
+	h.principal = identity.Principal{AgentID: "agent-a", SessionFingerprint: identity.Fingerprint(cfg.FingerprintKey(), "session")}
 	if h.service, err = persistent.AuthenticateService(t.Context(), "coverage-service-token-with-32-bytes"); err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func (h *coverageHarness) grant(resource string, requested domain.Option, overri
 
 func (h *coverageHarness) attestation(jti string) string {
 	h.t.Helper()
-	assertion, err := requestattestation.SignLocalAssertion(h.agentKey, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "runtime", Audience: requestattestation.LocalAudience, IssuedAt: h.now.Unix(), ExpiresAt: h.now.Add(time.Minute).Unix()})
+	assertion, err := requestattestation.SignLocalAssertion(h.agentKey, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "runtime", Audience: requestattestation.LocalAudience, IssuedAt: h.now.Unix(), ExpiresAt: h.now.Add(time.Minute).Unix()})
 	if err != nil {
 		h.t.Fatal(err)
 	}

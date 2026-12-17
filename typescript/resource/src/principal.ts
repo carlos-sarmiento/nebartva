@@ -2,9 +2,9 @@ import { ResourceError } from "./errors.ts";
 import { isObject } from "./json.ts";
 import type { Principal } from "./types.ts";
 
-/** A registered agent ID, or an issuer prefix, a dot, and a suffix (`ilekun.clover-laptop`). */
+/** A registered agent ID, or an issuer prefix, a dot, and a suffix (`ilekun.dev-laptop`). */
 export const AGENT_ID = /^(?:[a-z0-9][a-z0-9_-]{0,63}|[a-z0-9][a-z0-9_-]{0,62}\.[a-z0-9-]{1,64})$/;
-/** The agent ID prefix of every Nebartva service identity, for example `service.binder`. */
+/** The agent ID prefix of every Nebartva service identity, for example `service.notes`. */
 export const SERVICE_IDENTITY_PREFIX = "service.";
 
 /**

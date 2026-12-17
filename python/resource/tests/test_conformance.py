@@ -311,15 +311,15 @@ def verify(
 def valid_answer(facts: nr.RequestFacts) -> dict[str, Any]:
     """A valid answer for whichever endpoint the request is classified to."""
     principal = {
-        "agent_id": "fossil",
-        "runtime_id": "agent-host",
+        "agent_id": "agent-a",
+        "runtime_id": "agent-runtime",
         "session_fingerprint": "synthetic-session-fingerprint",
     }
     if nr.is_discovery(facts.method, facts.routing_path, facts.body):
         return {
             "version": nr.AUTHENTICATION_VERSION,
             "authenticated": True,
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "expires_at": 1788100030,
             "retry": False,
             "principal": principal,
@@ -567,7 +567,7 @@ class ResourceConformance(unittest.TestCase):
                 inp = case["input"]
                 requested = nr.decode_validation_request(
                     {
-                        "agent_id": "fossil",
+                        "agent_id": "agent-a",
                         "session_fingerprint": "f",
                         "type": "example.restart",
                         "payload": {},
@@ -658,7 +658,7 @@ class ResourceConformance(unittest.TestCase):
                     continue
                 self.assertNotIn("construction_error", expect)
                 request = nr.decode_validation_request(
-                    {"agent_id": "fossil", "session_fingerprint": "f", **inp["request"]}
+                    {"agent_id": "agent-a", "session_fingerprint": "f", **inp["request"]}
                 )
                 assert request is not None
 

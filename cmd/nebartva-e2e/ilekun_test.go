@@ -87,7 +87,7 @@ func newIlekunScenario(t *testing.T) *ilekunScenario {
 		Requests: config.RequestConfig{Lifetime: duration.Duration(86400 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
 		Browser:  config.BrowserConfig{Host: e2eOperatorHost, Issuer: e2eOperatorIssuer, TrustedProxyIPs: []string{"127.0.0.1"}, AllowedGroups: []string{"admins"}},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{scenarioPublicKey(s.agentKey)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{scenarioPublicKey(s.agentKey)}}},
 		PrincipalIssuers: []config.PrincipalIssuerConfig{
 			{ID: "ilekun", Enabled: true, PublicKeys: []string{scenarioPublicKey(s.issuerKey)}, AgentIDPrefix: "ilekun.", RuntimeID: "ilekun"},
 		},
@@ -96,7 +96,7 @@ func newIlekunScenario(t *testing.T) *ilekunScenario {
 			FutureClockSkew:      duration.Duration(5 * time.Second),
 			ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("replay-fingerprint-key-32-bytes!"))),
 			Signers: []config.RequestSignerConfig{
-				{ID: "host-signer", Enabled: true, PublicKeys: []string{scenarioPublicKey(s.arkKey)}, AllowedRuntimes: []string{"agent-host"}},
+				{ID: "host-signer", Enabled: true, PublicKeys: []string{scenarioPublicKey(s.arkKey)}, AllowedRuntimes: []string{"agent-runtime"}},
 				{ID: "ilekun", Enabled: true, AllowRelay: true, PublicKeys: []string{scenarioPublicKey(s.signerKey), scenarioPublicKey(s.relayKey)}, AllowedRuntimes: []string{"ilekun"}},
 			},
 		},
@@ -278,7 +278,7 @@ func (s *ilekunScenario) mint(token string, err error) string {
 func TestIlekunTokenPrincipalWithOperatorApproval(t *testing.T) {
 	s := newIlekunScenario(t)
 	now := time.Now().Unix()
-	const agentID = "ilekun.clover-laptop"
+	const agentID = "ilekun.dev-laptop"
 	const sessionID = "tok-01jabcdef"
 	proof := s.mint(nebartvamint.ApprovalSession(s.issuerKey, nebartvamint.ApprovalSessionClaims{AgentID: agentID, SessionID: sessionID, RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: &nebartvamint.OperatorChannel}))
 	s.requestAndDecide(proof, agentID, "hello ilekun", true)
@@ -313,19 +313,19 @@ func TestIlekunTokenPrincipalWithOperatorApproval(t *testing.T) {
 	}
 
 	// A wrong runtime in the issuer assertion is denied.
-	wrongRuntime := s.mint(nebartvamint.LocalSession(s.issuerKey, nebartvamint.LocalSessionClaims{AgentID: agentID, SessionID: sessionID, RuntimeID: "agent-host", IssuedAt: now, ExpiresAt: now + 300}))
+	wrongRuntime := s.mint(nebartvamint.LocalSession(s.issuerKey, nebartvamint.LocalSessionClaims{AgentID: agentID, SessionID: sessionID, RuntimeID: "agent-runtime", IssuedAt: now, ExpiresAt: now + 300}))
 	denied := s.mint(nebartvamint.RequestAttestation(s.signerKey, nebartvamint.RequestAttestationClaims{SignerID: "ilekun", Assertion: wrongRuntime, ServiceID: "e2e", Request: nebartvamint.NewBinding("POST", "/mcp", "application/json", "", body), JTI: s.mint(nebartvamint.NewJTI()), IssuedAt: now, ExpiresAt: now + 30}))
 	if result, isError := s.echo(denied, "/mcp", body, ""); !isError || result["error"] != "request_attestation_invalid" {
 		t.Fatalf("wrong runtime echo=%#v", result)
 	}
 
 	// A denied operator decision grants nothing.
-	other := s.mint(nebartvamint.ApprovalSession(s.issuerKey, nebartvamint.ApprovalSessionClaims{AgentID: "ilekun.cobalt", SessionID: "tok-codex", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: &nebartvamint.OperatorChannel}))
-	s.requestAndDecide(other, "ilekun.cobalt", "hello codex", false)
-	codexAssertion := s.mint(nebartvamint.LocalSession(s.issuerKey, nebartvamint.LocalSessionClaims{AgentID: "ilekun.cobalt", SessionID: "tok-codex", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 300}))
-	codexBody := echoBody("hello codex")
-	codex := s.mint(nebartvamint.RequestAttestation(s.signerKey, nebartvamint.RequestAttestationClaims{SignerID: "ilekun", Assertion: codexAssertion, ServiceID: "e2e", Request: nebartvamint.NewBinding("POST", "/mcp", "application/json", "", codexBody), JTI: s.mint(nebartvamint.NewJTI()), IssuedAt: now, ExpiresAt: now + 30}))
-	if result, isError := s.echo(codex, "/mcp", codexBody, ""); !isError || result["error"] != "no_matching_grant" {
+	other := s.mint(nebartvamint.ApprovalSession(s.issuerKey, nebartvamint.ApprovalSessionClaims{AgentID: "ilekun.workstation", SessionID: "tok-workstation", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: &nebartvamint.OperatorChannel}))
+	s.requestAndDecide(other, "ilekun.workstation", "hello workstation", false)
+	deniedAssertion := s.mint(nebartvamint.LocalSession(s.issuerKey, nebartvamint.LocalSessionClaims{AgentID: "ilekun.workstation", SessionID: "tok-workstation", RuntimeID: "ilekun", IssuedAt: now, ExpiresAt: now + 300}))
+	deniedBody := echoBody("hello workstation")
+	deniedRequest := s.mint(nebartvamint.RequestAttestation(s.signerKey, nebartvamint.RequestAttestationClaims{SignerID: "ilekun", Assertion: deniedAssertion, ServiceID: "e2e", Request: nebartvamint.NewBinding("POST", "/mcp", "application/json", "", deniedBody), JTI: s.mint(nebartvamint.NewJTI()), IssuedAt: now, ExpiresAt: now + 30}))
+	if result, isError := s.echo(deniedRequest, "/mcp", deniedBody, ""); !isError || result["error"] != "no_matching_grant" {
 		t.Fatalf("denied principal echo=%#v", result)
 	}
 }
@@ -333,8 +333,8 @@ func TestIlekunTokenPrincipalWithOperatorApproval(t *testing.T) {
 func TestIlekunRelaysAgentRequest(t *testing.T) {
 	s := newIlekunScenario(t)
 	now := time.Now().Unix()
-	proof := s.mint(nebartvamint.ApprovalSession(s.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: &nebartvamint.OperatorChannel}))
-	s.requestAndDecide(proof, "fossil", "hello relay", true)
+	proof := s.mint(nebartvamint.ApprovalSession(s.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: &nebartvamint.OperatorChannel}))
+	s.requestAndDecide(proof, "agent-a", "hello relay", true)
 
 	// The agent signs its request to Ilekun; Ilekun authenticates it as the
 	// ilekun service, which consumes the inbound jti.
@@ -345,7 +345,7 @@ func TestIlekunRelaysAgentRequest(t *testing.T) {
 	relayKey := "idem-relay-" + strings.Repeat("r", 240)
 	inboundBody := []byte(`{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"e2e__e2e_echo","arguments":{"message":"hello relay"}}}`)
 	inboundBinding := nebartvamint.NewBinding("POST", "/mcp"+padding, contentType, inboundKey, inboundBody)
-	local := s.mint(nebartvamint.LocalSession(s.agentKey, nebartvamint.LocalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: now, ExpiresAt: now + 300}))
+	local := s.mint(nebartvamint.LocalSession(s.agentKey, nebartvamint.LocalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: now, ExpiresAt: now + 300}))
 	inbound := s.mint(nebartvamint.RequestAttestation(s.arkKey, nebartvamint.RequestAttestationClaims{SignerID: "host-signer", Assertion: local, ServiceID: "ilekun", Request: inboundBinding, JTI: s.mint(nebartvamint.NewJTI()), IssuedAt: now, ExpiresAt: now + 30}))
 	// Relaying before Ilekun consumed the inbound attestation is refused.
 	rewritten := echoBody("hello relay")
@@ -358,7 +358,7 @@ func TestIlekunRelaysAgentRequest(t *testing.T) {
 	request.Header.Set("Authorization", "Bearer "+s.tokens["ilekun"])
 	status, body := s.do(request)
 	var authenticated requestattestation.AuthenticationResponse
-	if status != http.StatusOK || json.Unmarshal(body, &authenticated) != nil || !authenticated.Authenticated || authenticated.AgentID != "fossil" {
+	if status != http.StatusOK || json.Unmarshal(body, &authenticated) != nil || !authenticated.Authenticated || authenticated.AgentID != "agent-a" {
 		t.Fatalf("inbound authentication status %d: %s", status, body)
 	}
 
@@ -368,7 +368,7 @@ func TestIlekunRelaysAgentRequest(t *testing.T) {
 		t.Fatalf("relayed header is only %d bytes", len(relayed))
 	}
 	result, isError := s.echoAs(relayed, "/mcp"+padding, contentType, rewritten, relayKey)
-	if isError || result["value"] != "hello relay" || result["retry"] != false || result["agent_id"] != "fossil" {
+	if isError || result["value"] != "hello relay" || result["retry"] != false || result["agent_id"] != "agent-a" {
 		t.Fatalf("relayed echo=%#v", result)
 	}
 	retry, isError := s.echoAs(relayed, "/mcp"+padding, contentType, rewritten, relayKey)
@@ -410,7 +410,7 @@ func (s *ilekunScenario) relayAuthorityTool(name string, arguments any, approval
 	now := time.Now().Unix()
 	inboundBody, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": map[string]any{"name": "nebartva__" + name, "arguments": arguments}})
 	inboundBinding := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", inboundBody)
-	local := s.mint(nebartvamint.LocalSession(s.agentKey, nebartvamint.LocalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: approvalChannel}))
+	local := s.mint(nebartvamint.LocalSession(s.agentKey, nebartvamint.LocalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: now, ExpiresAt: now + 300, ApprovalChannel: approvalChannel}))
 	inbound := s.mint(nebartvamint.RequestAttestation(s.arkKey, nebartvamint.RequestAttestationClaims{SignerID: "host-signer", Assertion: local, ServiceID: "ilekun", Request: inboundBinding, JTI: s.mint(nebartvamint.NewJTI()), IssuedAt: now, ExpiresAt: now + 30}))
 	s.authenticateInbound(inbound, inboundBinding)
 
@@ -449,7 +449,7 @@ func TestIlekunRelaysAuthorityTools(t *testing.T) {
 			pending = item
 		}
 	}
-	if pending == nil || pending["agent_id"] != "fossil" {
+	if pending == nil || pending["agent_id"] != "agent-a" {
 		t.Fatalf("relayed request missing from the operator snapshot: %#v", snapshot.Snapshot.PendingRequests)
 	}
 	status, body := s.do(s.operatorRequest(http.MethodPost, "/operator/api/decisions", map[string]any{"request_id": result["request_id"], "decision_nonce": pending["decision_nonce"], "option_index": 0, "approve": true}, snapshot.CSRF))

@@ -23,7 +23,7 @@ func TestServiceRegisteredAfterStartupNeedsNoSignerChanges(t *testing.T) {
 	}
 	binding := nebartvamint.RequestBinding{Method: "POST", PathQuery: "/mcp", Headers: map[string]string{}, BodySHA256: requestattestation.BodyDigest(nil)}
 	now := h.now.Unix()
-	assertion := h.local(h.agentKey, "fossil", "agent-host", now, now+300)
+	assertion := h.local(h.agentKey, "agent-a", "agent-runtime", now, now+300)
 	token := h.attest(h.arkKey, "host-signer", assertion, service.ID, binding, h.jti(), now)
 	response, err := h.authority.AuthenticateAttested(ctx, service, requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: token, Observed: observed(binding)})
 	if err != nil || !response.Authenticated {

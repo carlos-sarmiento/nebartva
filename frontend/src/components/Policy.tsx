@@ -648,7 +648,7 @@ function SignerFields({
       />
       <LinesInput
         label="Allowed runtimes"
-        description="One runtime ID per line, such as agent-host. At least one is required."
+        description="One runtime ID per line, such as agent-runtime. At least one is required."
         value={value.allowed_runtimes}
         onChange={(allowed_runtimes) => set({ ...value, allowed_runtimes })}
       />

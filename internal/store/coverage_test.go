@@ -38,7 +38,7 @@ func newCoverageFixture(t *testing.T, directory string, now time.Time) *coverage
 	t.Cleanup(func() { persistent.Close() })
 	public, _, _ := ed25519.GenerateKey(nil)
 	cfg := &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(public)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"coverage-service-token"}, CallbackOrigin: "https://canary.test", ValidationCallbackToken: "coverage-callback"}},
 	}
 	if err := persistent.Bootstrap(t.Context(), cfg, now); err != nil {
@@ -50,8 +50,8 @@ func newCoverageFixture(t *testing.T, directory string, now time.Time) *coverage
 	}
 	return &coverageFixture{
 		t: t, store: persistent, service: service,
-		session: identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"},
-		other:   identity.Principal{AgentID: "fossil", SessionFingerprint: "session-b"},
+		session: identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"},
+		other:   identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-b"},
 	}
 }
 
@@ -375,7 +375,7 @@ func TestSchemaSevenAddsAndBackfillsOverrideColumn(t *testing.T) {
   revoked_by TEXT,
   revoke_reason TEXT
 );
-INSERT INTO grants(id,request_id,agent_id,service_id,scope,canonical_type,canonical_payload,display_snapshot,starts_at,approver) VALUES('legacy','request','fossil','canary','agent','canary.read','{}','{}',1,'approver');
+INSERT INTO grants(id,request_id,agent_id,service_id,scope,canonical_type,canonical_payload,display_snapshot,starts_at,approver) VALUES('legacy','request','agent-a','canary','agent','canary.read','{}','{}',1,'approver');
 PRAGMA user_version=5;`); err != nil {
 			t.Fatal(err)
 		}

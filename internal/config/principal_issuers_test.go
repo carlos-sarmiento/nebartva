@@ -14,12 +14,12 @@ func issuerTestServices() []ServiceConfig {
 	service := func(id string) ServiceConfig {
 		return ServiceConfig{ID: id, DisplayName: id, Enabled: true, ServiceTokens: []Secret{Secret(id + "-service-credential-at-least-32-bytes")}, CallbackOrigin: "https://" + id + ".example.test", ValidationCallbackToken: Secret(id + "-callback-credential-at-least-32-bytes")}
 	}
-	return []ServiceConfig{service("ilekun"), service("gostore"), service("scribe")}
+	return []ServiceConfig{service("ilekun"), service("inventory"), service("wiki")}
 }
 
 func TestPrincipalIssuerValidation(t *testing.T) {
 	valid := PrincipalIssuerConfig{ID: "ilekun", Enabled: true, PublicKeys: []string{testKey}, AgentIDPrefix: "ilekun.", RuntimeID: "ilekun"}
-	accepted := Config{PrincipalIssuers: []PrincipalIssuerConfig{valid}, Agents: []AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{otherTestKey}}}}
+	accepted := Config{PrincipalIssuers: []PrincipalIssuerConfig{valid}, Agents: []AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{otherTestKey}}}}
 	if err := accepted.Validate(); err != nil && strings.Contains(err.Error(), "principal issuer") {
 		t.Fatalf("valid issuer rejected: %v", err)
 	}
@@ -53,7 +53,7 @@ func TestPrincipalIssuerValidation(t *testing.T) {
 		}, `agent "other.claude" must have a unique valid id`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			cfg := Config{PrincipalIssuers: []PrincipalIssuerConfig{valid}, Agents: []AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{otherTestKey}}}}
+			cfg := Config{PrincipalIssuers: []PrincipalIssuerConfig{valid}, Agents: []AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{otherTestKey}}}}
 			cfg.PrincipalIssuers[0].PublicKeys = append([]string(nil), valid.PublicKeys...)
 			test.mutate(&cfg)
 			if err := cfg.Validate(); err == nil || !strings.Contains(err.Error(), test.want) {

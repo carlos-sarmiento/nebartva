@@ -11,11 +11,12 @@ It is separate from `nebartva-client`, which signs requests for agents.
 ## Install
 
 The package is not yet published to a public registry. Build it from this
-repository (see Development) and pin the exact version you built. With Cargo, depend on it by path or Git:
+repository (see Development) and pin the exact version you built. With Cargo, depend on it by path, or by Git
+revision pinned to a full commit hash:
 
 ```toml
 [dependencies]
-nebartva-resource = { git = "https://github.com/carlos-sarmiento/nebartva", tag = "nebartva-resource-rust-v1.5.0" }
+nebartva-resource = { git = "https://github.com/carlos-sarmiento/nebartva", rev = "<commit>" }
 ```
 
 The four resource packages (Python, npm, Rust, Go) behave identically and
@@ -219,5 +220,5 @@ construction and answer handling, not a test against a real authority.
 ## Releases
 
 The crate shares its version with the other resource packages through
-[`RESOURCE_VERSION`](../../RESOURCE_VERSION) and is tagged
-`nebartva-resource-rust-v<version>`.
+[`RESOURCE_VERSION`](../../RESOURCE_VERSION). It is not tagged in this
+repository; pin a commit.

@@ -480,10 +480,10 @@ func unmarshal(t *testing.T, data json.RawMessage, target any) {
 }
 
 func allowFor(t *testing.T, facts nr.RequestFacts) *authorityResponse {
-	principal := `{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":"synthetic-session-fingerprint"}`
+	principal := `{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":"synthetic-session-fingerprint"}`
 	body := `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"synthetic-grant","scope":"agent","expires_at":null,"retry":false,"principal":` + principal + `}`
 	if facts.BodySHA256 == "" && nr.IsDiscovery(facts.Method, facts.RoutingPath(), facts.Body, nr.DiscoveryOptions{}) {
-		body = `{"version":"nebartva.request-authentication.v1","authenticated":true,"agent_id":"fossil","expires_at":1788100030,"retry":false,"principal":` + principal + `}`
+		body = `{"version":"nebartva.request-authentication.v1","authenticated":true,"agent_id":"agent-a","expires_at":1788100030,"retry":false,"principal":` + principal + `}`
 	}
 	return &authorityResponse{Status: 200, Body: json.RawMessage(body)}
 }
@@ -1017,7 +1017,7 @@ func TestGrantTable(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		request := nr.ValidationRequest{AgentID: "fossil", SessionFingerprint: "f", Type: input.Request.Type, Payload: input.Request.Payload, Requested: input.Request.Requested}
+		request := nr.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "f", Type: input.Request.Type, Payload: input.Request.Payload, Requested: input.Request.Requested}
 		result, err := policy(context.Background(), request)
 		if expect.PolicyFailure {
 			if err == nil {

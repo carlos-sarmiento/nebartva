@@ -24,7 +24,7 @@ func TestSignerChecksPeerAndBindsArbitraryServiceMethodAndPath(t *testing.T) {
 	service := New(cfg, signerPrivate, requestattestation.KeyID(signerPrivate.Public().(ed25519.PublicKey)))
 	useTestAuthority(t, service, agentPublic)
 	service.now = func() time.Time { return now }
-	assertion, _ := requestattestation.SignLocalAssertion(agentPrivate, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience})
+	assertion, _ := requestattestation.SignLocalAssertion(agentPrivate, requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "host", IssuedAt: now.Add(-time.Second).Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience})
 	request := requestattestation.SignerRequest{Version: requestattestation.SignerProtocolVersion, Assertion: assertion, ServiceID: "canary", Method: "POST", PathQuery: "/v1/read", Headers: map[string]string{"content-type": "application/json"}, BodyBase64: base64.RawURLEncoding.EncodeToString([]byte(`{}`))}
 	response, err := service.sign(uint32(os.Getuid()), request)
 	if err != nil || response.CorrelationID == "" || response.Attestation == "" {
@@ -122,7 +122,7 @@ func TestSignerAcceptsLocalAssertionApprovalChannel(t *testing.T) {
 	service := New(cfg, signerPrivate, requestattestation.KeyID(signerPrivate.Public().(ed25519.PublicKey)))
 	useTestAuthority(t, service, agentPublic)
 	service.now = func() time.Time { return now }
-	claims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "fossil", SessionID: "session", RuntimeID: "host", IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience, ApprovalChannel: &domain.Channel{Adapter: "ikat", Target: "room"}}
+	claims := requestattestation.LocalAssertionClaims{Version: requestattestation.LocalAssertionVersion, AgentID: "agent-a", SessionID: "session", RuntimeID: "host", IssuedAt: now.Unix(), ExpiresAt: now.Add(time.Minute).Unix(), Audience: requestattestation.LocalAudience, ApprovalChannel: &domain.Channel{Adapter: "ikat", Target: "room"}}
 	assertion, err := requestattestation.SignLocalAssertion(agentPrivate, claims)
 	if err != nil {
 		t.Fatal(err)

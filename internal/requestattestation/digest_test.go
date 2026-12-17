@@ -3,7 +3,7 @@ package requestattestation
 import "testing"
 
 func TestStreamedBodyDigest(t *testing.T) {
-	request := SignerRequest{Version: SignerProtocolVersion, Assertion: "assertion", ServiceID: "almanac", Method: "POST", PathQuery: "/upload", Headers: map[string]string{}, BodySHA256: BodyDigest([]byte("large file"))}
+	request := SignerRequest{Version: SignerProtocolVersion, Assertion: "assertion", ServiceID: "docs", Method: "POST", PathQuery: "/upload", Headers: map[string]string{}, BodySHA256: BodyDigest([]byte("large file"))}
 	digest, err := request.Digest(1)
 	if err != nil || digest != request.BodySHA256 {
 		t.Fatal("valid prehashed body rejected")
@@ -35,12 +35,12 @@ func TestDestinationServiceIDCompatibility(t *testing.T) {
 			name, id, alias string
 			valid           bool
 		}{
-			{"canonical", "almanac", "", true},
-			{"legacy", "", "almanac", true},
+			{"canonical", "docs", "", true},
+			{"legacy", "", "docs", true},
 			{"missing", "", "", false},
-			{"conflicting", "almanac", "other", false},
-			{"duplicated", "almanac", "almanac", false},
-			{"invalid", "https://almanac.example", "", false},
+			{"conflicting", "docs", "other", false},
+			{"duplicated", "docs", "docs", false},
+			{"invalid", "https://docs.example", "", false},
 		} {
 			t.Run(item.name+map[bool]string{true: "/digest", false: "/body"}[digestOnly], func(t *testing.T) {
 				r := SignerRequest{Version: SignerProtocolVersion, Assertion: "assertion", ServiceID: item.id, ServiceAlias: item.alias, Method: "POST", PathQuery: "/mcp", Headers: map[string]string{}}
@@ -51,7 +51,7 @@ func TestDestinationServiceIDCompatibility(t *testing.T) {
 				if (err == nil) != item.valid {
 					t.Fatalf("valid=%v, error=%v", item.valid, err)
 				}
-				if item.valid && r.DestinationServiceID() != "almanac" {
+				if item.valid && r.DestinationServiceID() != "docs" {
 					t.Fatal("destination changed")
 				}
 			})

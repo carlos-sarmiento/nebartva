@@ -1,6 +1,6 @@
 /**
  * The address is the source of truth for the open tab and its filters:
- * `#grants?service.in=ssh,almanac&q=read`. Switching tabs pushes a history
+ * `#grants?service.in=ssh,docs&q=read`. Switching tabs pushes a history
  * entry; filter changes replace the current one, so Back and Forward move
  * between tabs and never undo a filter. Each tab keeps its last query for
  * the rest of the visit.

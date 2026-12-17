@@ -20,7 +20,7 @@ func TestIkatPublishesAndSettlesNativeApproval(t *testing.T) {
 		}
 		switch {
 		case request.Method == http.MethodGet && request.URL.Path == "/api/v1/channels/channel-1/members":
-			_ = json.NewEncoder(response).Encode(map[string]any{"items": []map[string]any{{"user": map[string]string{"id": "approver-1"}}, {"user": map[string]string{"id": "agent-1", "username": "fossil", "type": "bot"}}}})
+			_ = json.NewEncoder(response).Encode(map[string]any{"items": []map[string]any{{"user": map[string]string{"id": "approver-1"}}, {"user": map[string]string{"id": "agent-1", "username": "agent-a", "type": "bot"}}}})
 		case request.Method == http.MethodPost && request.URL.Path == "/api/v1/messages":
 			if err := json.NewDecoder(request.Body).Decode(&posted); err != nil {
 				t.Fatal(err)
@@ -39,7 +39,7 @@ func TestIkatPublishesAndSettlesNativeApproval(t *testing.T) {
 	}
 	adapter.http = server.Client()
 	expires := time.Now().Add(time.Hour)
-	request := domain.Request{ID: "request-1", AgentID: "fossil", ServiceDisplayName: "Canary", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}, Purpose: "test *markup*", Validation: domain.ValidationResponse{RequestedOption: domain.Option{Scope: domain.ScopeAgent, Standing: true}, Display: domain.Display{Title: "Canary", Summary: "Fixed status"}}, ExpiresAt: &expires}
+	request := domain.Request{ID: "request-1", AgentID: "agent-a", ServiceDisplayName: "Canary", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}, Purpose: "test *markup*", Validation: domain.ValidationResponse{RequestedOption: domain.Option{Scope: domain.ScopeAgent, Standing: true}, Display: domain.Display{Title: "Canary", Summary: "Fixed status"}}, ExpiresAt: &expires}
 	message, err := adapter.Publish(t.Context(), request, "nonce-1")
 	if err != nil || message != "message-1" {
 		t.Fatalf("message=%q err=%v", message, err)
@@ -62,7 +62,7 @@ func TestIkatPublishesAndSettlesNativeApproval(t *testing.T) {
 		t.Fatalf("non-expiring request button has an expiration: %#v", nonExpiringButton)
 	}
 	request.ExpiresAt = &expires
-	if posted["notification_text"] != "Fossil needs approval for Canary: “test *markup*”" {
+	if posted["notification_text"] != "Agent-a needs approval for Canary: “test *markup*”" {
 		t.Fatalf("notification_text=%#v", posted["notification_text"])
 	}
 	if strings.Contains(posted["content"].(string), "<@") {
@@ -218,7 +218,7 @@ func TestIkatJoinsApprovalChannelBeforePublishing(t *testing.T) {
 						t.Error("membership retried before join")
 					}
 					w.WriteHeader(tc.memberStatus)
-					items := []map[string]any{{"user": map[string]string{"id": "agent-1", "username": "fossil", "type": "bot"}}}
+					items := []map[string]any{{"user": map[string]string{"id": "agent-1", "username": "agent-a", "type": "bot"}}}
 					if tc.approver {
 						items = append(items, map[string]any{"user": map[string]string{"id": "approver-1"}})
 					}
@@ -249,7 +249,7 @@ func TestIkatJoinsApprovalChannelBeforePublishing(t *testing.T) {
 				t.Fatal(err)
 			}
 			adapter.http = server.Client()
-			_, err = adapter.Publish(t.Context(), domain.Request{ID: "request-1", AgentID: "fossil", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}}, "nonce-1")
+			_, err = adapter.Publish(t.Context(), domain.Request{ID: "request-1", AgentID: "agent-a", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}}, "nonce-1")
 			if (err == nil) != tc.wantPublished || (posts == 1) != tc.wantPublished {
 				t.Fatalf("err=%v posts=%d", err, posts)
 			}
@@ -295,7 +295,7 @@ func TestIkatPublishesStandingReleaseApproval(t *testing.T) {
 		t.Fatal(err)
 	}
 	adapter.http = server.Client()
-	messageID, err := adapter.PublishRelease(t.Context(), domain.GrantReleaseRequest{ID: "release-1", GrantID: "grant-1", AgentID: "fossil", ServiceDisplayName: "Canary", CanonicalType: "canary.read", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}}, "nonce-1")
+	messageID, err := adapter.PublishRelease(t.Context(), domain.GrantReleaseRequest{ID: "release-1", GrantID: "grant-1", AgentID: "agent-a", ServiceDisplayName: "Canary", CanonicalType: "canary.read", Channel: domain.Channel{Adapter: "ikat", Target: "channel-1"}}, "nonce-1")
 	if err != nil || messageID != "release-message-1" {
 		t.Fatalf("message=%q err=%v", messageID, err)
 	}
@@ -375,17 +375,17 @@ func TestApprovalParametersUseSafeDynamicYAMLFence(t *testing.T) {
 }
 
 func TestApprovalNotificationTextNamesAgentAndPurpose(t *testing.T) {
-	request := domain.Request{AgentID: "orbit", ServiceDisplayName: "Parcels", CanonicalType: "parcels.read"}
-	if got := approvalNotificationText(request); got != "Orbit needs approval for Parcels: parcels.read" {
+	request := domain.Request{AgentID: "agent-b", ServiceDisplayName: "Inventory", CanonicalType: "inventory.read"}
+	if got := approvalNotificationText(request); got != "Agent-b needs approval for Inventory: inventory.read" {
 		t.Fatalf("without purpose: %q", got)
 	}
-	request.Purpose = "check   the\nSpotify payment " + strings.Repeat("x", 400)
+	request.Purpose = "check   the\nstock count " + strings.Repeat("x", 400)
 	got := approvalNotificationText(request)
-	if !strings.HasPrefix(got, "Orbit needs approval for Parcels: “check the Spotify payment x") || len([]rune(got)) != notificationTextLimit || !strings.HasSuffix(got, "…”") {
+	if !strings.HasPrefix(got, "Agent-b needs approval for Inventory: “check the stock count x") || len([]rune(got)) != notificationTextLimit || !strings.HasSuffix(got, "…”") {
 		t.Fatalf("long purpose: %q", got)
 	}
-	release := domain.GrantReleaseRequest{AgentID: "fossil", ServiceDisplayName: "Ilekun"}
-	if got := releaseNotificationText(release); got != "Fossil asks to release its Ilekun grant" {
+	release := domain.GrantReleaseRequest{AgentID: "agent-a", ServiceDisplayName: "Ilekun"}
+	if got := releaseNotificationText(release); got != "Agent-a asks to release its Ilekun grant" {
 		t.Fatalf("release: %q", got)
 	}
 }

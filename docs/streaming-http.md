@@ -6,7 +6,7 @@ signer socket already available in the agent environment:
 ```sh
 nebartva-http --service gallery --method POST \
   --url https://gallery.example.test/upload \
-  --body-file /workspace/report.html --content-type text/html
+  --body-file ./report.html --content-type text/html
 ```
 
 The command hashes the file, rewinds the same descriptor, obtains an attestation,

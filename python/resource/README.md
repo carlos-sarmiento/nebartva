@@ -2,8 +2,7 @@
 
 Nebartva resource-service authorization for Python ASGI services (FastAPI,
 Starlette, FastMCP). It authorizes every agent request online against the
-Nebartva authority and answers the authority's grant callbacks. It replaces the
-vendored `nebartva_resource.py` copies.
+Nebartva authority and answers the authority's grant callbacks.
 
 This package passes
 every vector in [`conformance/resource/`](../../conformance/resource/README.md)
@@ -232,20 +231,6 @@ than `POST`, 503 `validation_unavailable` when a validation policy raises, and
 503 `revocation_unavailable` when the revocation hook fails. Streamed bodies
 checked against a digest fail with `body_digest_mismatch` (400).
 Errors never contain tokens, attestations, bodies, or authority answers.
-
-## Migrating from the vendored helper
-
-| Vendored `nebartva_resource.py`              | Package                                                                     |
-| -------------------------------------------- | --------------------------------------------------------------------------- |
-| `NebartvaConfig(**block)`                    | `load_config(block)` or the `ResourceConfig` model (alias kept)             |
-| `config.timeout` (float seconds)             | `config.timeout` (`timedelta`), `config.timeout_seconds`                    |
-| `await authorize(config, scope, body)`       | `await Authorizer(config).verify(RequestFacts.from_asgi(scope, body))`      |
-| returned agent string                        | `result.agent_id` / `result.principal`                                      |
-| `AuthorizationError(status, message)`        | `ResourceError(status, category)`                                           |
-| `is_mcp_discovery(scope, body)`              | `is_discovery(method, path, body, options)`                                 |
-| `validate(config, scope, value, summary)`    | `handle_validation(config, standing_access_policy(...), ...)` or the apps   |
-| `allow_agent_fallback: true`                 | Not sent; session asks already fall back to agent grants                    |
-| decoding the attestation for identity        | Not offered; use the verified principal                                     |
 
 ## Development
 

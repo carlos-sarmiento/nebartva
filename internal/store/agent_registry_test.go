@@ -22,8 +22,8 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 	now := time.Now().UTC()
 	oldKey := base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("a", 32)))
 	newKey := base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("b", 32)))
-	agent := config.AgentConfig{ID: "fossil", Enabled: true, PublicKeys: []string{oldKey}}
-	cfg := &config.Config{Agents: []config.AgentConfig{agent}, RequestAttestation: &config.RequestAttestationConfig{Signers: []config.RequestSignerConfig{{ID: "local", AllowedAgents: []string{"fossil"}}}}}
+	agent := config.AgentConfig{ID: "agent-a", Enabled: true, PublicKeys: []string{oldKey}}
+	cfg := &config.Config{Agents: []config.AgentConfig{agent}, RequestAttestation: &config.RequestAttestationConfig{Signers: []config.RequestSignerConfig{{ID: "local", AllowedAgents: []string{"agent-a"}}}}}
 	if err := s.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 	if err := s.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.SetAgentEnabled(ctx, "fossil", false, "operator", now); err != nil {
+	if err := s.SetAgentEnabled(ctx, "agent-a", false, "operator", now); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.SetIssuedPrincipalEnabled(ctx, "ilekun.existing", false, "operator", now); err != nil {
@@ -52,7 +52,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 	if err := s.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	enabled, keys, found := s.LookupAgentKeys("fossil")
+	enabled, keys, found := s.LookupAgentKeys("agent-a")
 	if !found || enabled || len(keys) != 1 || encodedKey(keys[0]) != oldKey {
 		t.Fatal("restart lost keys or disabled state")
 	}
@@ -72,7 +72,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 	if err := s.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	_, keys, _ = s.LookupAgentKeys("fossil")
+	_, keys, _ = s.LookupAgentKeys("agent-a")
 	if len(keys) != 1 || encodedKey(keys[0]) != newKey {
 		t.Fatal("YAML undid database rotation")
 	}
@@ -80,7 +80,7 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 		t.Fatal("YAML imported again")
 	}
 	// The stored policy, not YAML, now holds the signer that references
-	// fossil; the operator removes it before deleting the agent.
+	// agent-a; the operator removes it before deleting the agent.
 	policy, revision, found, err := s.Policy(ctx)
 	if err != nil || !found {
 		t.Fatalf("policy not imported: %v", err)
@@ -90,13 +90,13 @@ func TestLegacyAgentsBecomeDatabaseOwned(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg.RequestAttestation = nil
-	if err := s.DeleteAgent(ctx, "fossil", "operator", now); err != nil {
+	if err := s.DeleteAgent(ctx, "agent-a", "operator", now); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Bootstrap(ctx, cfg, now); err != nil {
 		t.Fatal(err)
 	}
-	if _, found := s.LookupAgent("fossil"); found {
+	if _, found := s.LookupAgent("agent-a"); found {
 		t.Fatal("stale YAML resurrected deleted agent")
 	}
 }
@@ -108,7 +108,7 @@ func TestAgentImportRollsBackOnInvalidDatabaseReferences(t *testing.T) {
 	}
 	defer s.Close()
 	key := base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("a", 32)))
-	cfg := &config.Config{Agents: []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{key}}}, RequestAttestation: &config.RequestAttestationConfig{Signers: []config.RequestSignerConfig{{ID: "local", AllowedAgents: []string{"missing"}}}}}
+	cfg := &config.Config{Agents: []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{key}}}, RequestAttestation: &config.RequestAttestationConfig{Signers: []config.RequestSignerConfig{{ID: "local", AllowedAgents: []string{"missing"}}}}}
 	if err := s.Bootstrap(t.Context(), cfg, time.Now()); err == nil {
 		t.Fatal("unknown agent reference accepted")
 	}
@@ -116,14 +116,14 @@ func TestAgentImportRollsBackOnInvalidDatabaseReferences(t *testing.T) {
 	if err := s.db.QueryRow(`SELECT COUNT(*) FROM registry_imports`).Scan(&count); err != nil || count != 0 {
 		t.Fatalf("failed import committed marker: %d %v", count, err)
 	}
-	cfg.RequestAttestation.Signers[0].AllowedAgents = []string{"fossil"}
+	cfg.RequestAttestation.Signers[0].AllowedAgents = []string{"agent-a"}
 	if err := s.Bootstrap(t.Context(), cfg, time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	// Once a policy is stored, YAML issuers are ignored, so a colliding YAML
 	// prefix neither fails startup nor takes effect.
 	cfg.Agents = nil
-	cfg.PrincipalIssuers = []config.PrincipalIssuerConfig{{ID: "issuer", AgentIDPrefix: "fossil"}}
+	cfg.PrincipalIssuers = []config.PrincipalIssuerConfig{{ID: "issuer", AgentIDPrefix: "agent-a"}}
 	if err := s.Bootstrap(t.Context(), cfg, time.Now()); err != nil {
 		t.Fatalf("stale YAML issuer failed startup: %v", err)
 	}

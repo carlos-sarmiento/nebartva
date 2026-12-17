@@ -63,7 +63,7 @@ func TestWebhookApprovalRetriesFailedDeliveryAndAnnouncesDecision(t *testing.T) 
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(30 * time.Second), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(24 * time.Hour), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16 * 1024, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPublic)}}},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{base64.RawURLEncoding.EncodeToString(agentPublic)}}},
 		Services: []config.ServiceConfig{{ID: "canary", DisplayName: "Canary", Enabled: true, ServiceTokens: []config.Secret{"service-token-with-at-least-thirty-two-bytes"}, CallbackOrigin: server.URL, ValidationCallbackToken: config.Secret(callbackToken)}},
 		Channels: config.ChannelConfig{Webhooks: []config.WebhookConfig{{ID: "pager", URL: server.URL + "/hook", SigningSecret: "webhook-signing-secret-with-at-least-32-bytes"}}},
 	}
@@ -84,7 +84,7 @@ func TestWebhookApprovalRetriesFailedDeliveryAndAnnouncesDecision(t *testing.T) 
 	grantAuthority.now = func() time.Time { return now }
 	standing := true
 	input := domain.GrantRequestInput{Purpose: "Canary E2E", ServiceID: "canary", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Scope: domain.ScopeAgent, Standing: &standing}
-	principal := identity.Principal{AgentID: "fossil", SessionFingerprint: "session-a"}
+	principal := identity.Principal{AgentID: "agent-a", SessionFingerprint: "session-a"}
 
 	if _, err := grantAuthority.RequestGrant(t.Context(), principal, domain.Channel{Adapter: "webhook", Target: "unknown"}, input, "agent", nil); err == nil || err.Error() != "approval_channel_required" {
 		t.Fatalf("unconfigured webhook target accepted: %v", err)

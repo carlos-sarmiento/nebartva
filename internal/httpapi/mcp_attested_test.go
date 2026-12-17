@@ -42,7 +42,7 @@ func (r *recordingAdapter) ParseInteraction([]byte) (channel.Interaction, error)
 }
 
 // attestedMCP is an authority whose MCP endpoint takes requests relayed by
-// Ilekun for the agent fossil, or signed directly by its signer.
+// Ilekun for the agent agent-a, or signed directly by its signer.
 type attestedMCP struct {
 	t          *testing.T
 	server     *Server
@@ -89,12 +89,12 @@ func newAttestedMCP(t *testing.T) *attestedMCP {
 		Identity: config.IdentityConfig{TokenMaxAge: duration.Duration(time.Hour), FutureClockSkew: duration.Duration(30 * time.Second), SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("0123456789abcdef0123456789abcdef")))},
 		Requests: config.RequestConfig{Lifetime: duration.Duration(86400 * time.Second), MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		Audit:    config.AuditConfig{AuthorizationRetention: duration.Duration(90 * duration.Day), PruneBatchSize: 100},
-		Agents:   []config.AgentConfig{{ID: "fossil", Enabled: true, PublicKeys: []string{encodedPublic(m.agentKey)}}},
-		Services: []config.ServiceConfig{service("ilekun"), service("gostore")},
+		Agents:   []config.AgentConfig{{ID: "agent-a", Enabled: true, PublicKeys: []string{encodedPublic(m.agentKey)}}},
+		Services: []config.ServiceConfig{service("ilekun"), service("inventory")},
 		RequestAttestation: &config.RequestAttestationConfig{
 			FutureClockSkew:      duration.Duration(5 * time.Second),
 			ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("replay-fingerprint-key-32-bytes!"))),
-			Signers:              []config.RequestSignerConfig{{ID: "host-signer", Enabled: true, PublicKeys: []string{encodedPublic(m.arkKey)}, AllowedRuntimes: []string{"agent-host"}}, {ID: "ilekun", Enabled: true, AllowRelay: true, PublicKeys: []string{encodedPublic(m.relayKey)}, AllowedRuntimes: []string{"ilekun"}}},
+			Signers:              []config.RequestSignerConfig{{ID: "host-signer", Enabled: true, PublicKeys: []string{encodedPublic(m.arkKey)}, AllowedRuntimes: []string{"agent-runtime"}}, {ID: "ilekun", Enabled: true, AllowRelay: true, PublicKeys: []string{encodedPublic(m.relayKey)}, AllowedRuntimes: []string{"ilekun"}}},
 		},
 	}
 	persistent, err := store.Open(t.Context(), t.TempDir())
@@ -127,7 +127,7 @@ func (m *attestedMCP) jti() string {
 func (m *attestedMCP) local(approvalChannel *nebartvamint.Channel) string {
 	m.t.Helper()
 	now := time.Now().Unix()
-	token, err := nebartvamint.LocalSession(m.agentKey, nebartvamint.LocalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: now - 1, ExpiresAt: now + 300, ApprovalChannel: approvalChannel})
+	token, err := nebartvamint.LocalSession(m.agentKey, nebartvamint.LocalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: now - 1, ExpiresAt: now + 300, ApprovalChannel: approvalChannel})
 	if err != nil {
 		m.t.Fatal(err)
 	}
@@ -192,13 +192,13 @@ func (m *attestedMCP) call(body string, headers map[string]string) (map[string]a
 	return text, envelope.Result.IsError
 }
 
-const grantCall = `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"request_grant","arguments":{"purpose":"read mail","service":"gostore","type":"gostore.read","payload":{"tool":"search"},"scope":"session","ttl_seconds":600}}}`
+const grantCall = `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"request_grant","arguments":{"purpose":"read mail","service":"inventory","type":"inventory.read","payload":{"tool":"search"},"scope":"session","ttl_seconds":600}}}`
 
 func TestMCPRelayedRequestGrantUsesAssertionChannel(t *testing.T) {
 	m := newAttestedMCP(t)
 	// Legacy headers are ignored: an operator-channel approval proof would
 	// route elsewhere if it were read.
-	proof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "fossil", SessionID: "other-session", RuntimeID: "agent-host", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.OperatorChannel})
+	proof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "agent-a", SessionID: "other-session", RuntimeID: "agent-runtime", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.OperatorChannel})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,14 +214,14 @@ func TestMCPRelayedRequestGrantUsesAssertionChannel(t *testing.T) {
 		t.Fatalf("published=%d", len(m.adapter.published))
 	}
 	published := m.adapter.published[0]
-	if published.Channel != (domain.Channel{Adapter: "ikat", Target: "room-1"}) || published.AgentID != "fossil" || published.ServiceID != "gostore" || published.Origin != "agent" {
+	if published.Channel != (domain.Channel{Adapter: "ikat", Target: "room-1"}) || published.AgentID != "agent-a" || published.ServiceID != "inventory" || published.Origin != "agent" {
 		t.Fatalf("published request=%#v", published)
 	}
 }
 
 func TestMCPAttestedRequestGrantDenials(t *testing.T) {
 	m := newAttestedMCP(t)
-	operatorProof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.OperatorChannel})
+	operatorProof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.OperatorChannel})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -252,13 +252,13 @@ func TestMCPAttestedRequestGrantDenials(t *testing.T) {
 
 func TestMCPAttestedIdentityTools(t *testing.T) {
 	m := newAttestedMCP(t)
-	legacy, err := nebartvamint.AgentSession(m.agentKey, nebartvamint.AgentSessionClaims{AgentID: "fossil", SessionID: "fossil-session", IssuedAt: time.Now().Unix()})
+	legacy, err := nebartvamint.AgentSession(m.agentKey, nebartvamint.AgentSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", IssuedAt: time.Now().Unix()})
 	if err != nil {
 		t.Fatal(err)
 	}
 	list := `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_services","arguments":{}}}`
 	token := m.relayed(nil, list)
-	if result, isError := m.call(list, map[string]string{requestattestation.RequestHeader: token}); isError || !strings.Contains(stringify(result), `"gostore"`) {
+	if result, isError := m.call(list, map[string]string{requestattestation.RequestHeader: token}); isError || !strings.Contains(stringify(result), `"inventory"`) {
 		t.Fatalf("relayed list_services=%#v", result)
 	}
 	// Every call needs a fresh attestation.
@@ -294,7 +294,7 @@ func TestMCPAttestedIdentityTools(t *testing.T) {
 // stay unauthenticated either way.
 func TestMCPLegacyIdentityUnchanged(t *testing.T) {
 	m := newAttestedMCP(t)
-	legacy, err := nebartvamint.AgentSession(m.agentKey, nebartvamint.AgentSessionClaims{AgentID: "fossil", SessionID: "fossil-session", IssuedAt: time.Now().Unix()})
+	legacy, err := nebartvamint.AgentSession(m.agentKey, nebartvamint.AgentSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", IssuedAt: time.Now().Unix()})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestMCPLegacyIdentityUnchanged(t *testing.T) {
 	if result, isError := m.call(status, nil); !isError || result["error"] != "agent_token_required" {
 		t.Fatalf("anonymous grant_status=%#v", result)
 	}
-	proof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "fossil", SessionID: "fossil-session", RuntimeID: "agent-host", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.Channel{Adapter: "ikat", Target: "room-2"}})
+	proof, err := nebartvamint.ApprovalSession(m.agentKey, nebartvamint.ApprovalSessionClaims{AgentID: "agent-a", SessionID: "agent-a-session", RuntimeID: "agent-runtime", IssuedAt: time.Now().Unix(), ExpiresAt: time.Now().Unix() + 300, ApprovalChannel: &nebartvamint.Channel{Adapter: "ikat", Target: "room-2"}})
 	if err != nil {
 		t.Fatal(err)
 	}

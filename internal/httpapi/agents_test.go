@@ -26,12 +26,12 @@ func TestServiceAgentListRequiresPermission(t *testing.T) {
 	cfg := &config.Config{
 		Identity: config.IdentityConfig{SessionFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte(strings.Repeat("f", 32))))},
 		Agents: []config.AgentConfig{
-			{ID: "orbit", Enabled: true, PublicKeys: []string{key}},
-			{ID: "fossil", Enabled: true, PublicKeys: []string{key}},
+			{ID: "agent-b", Enabled: true, PublicKeys: []string{key}},
+			{ID: "agent-a", Enabled: true, PublicKeys: []string{key}},
 		},
 		Services: []config.ServiceConfig{
 			{ID: "ilekun", DisplayName: "Ilekun", Enabled: true, ServiceTokens: []config.Secret{secret("ilekun")}, CallbackOrigin: "https://ilekun.test", ValidationCallbackToken: secret("ilekun-callback"), ListAgents: true},
-			{ID: "gostore", DisplayName: "Gostore", Enabled: true, ServiceTokens: []config.Secret{secret("gostore")}, CallbackOrigin: "https://gostore.test", ValidationCallbackToken: secret("gostore-callback")},
+			{ID: "inventory", DisplayName: "Inventory", Enabled: true, ServiceTokens: []config.Secret{secret("inventory")}, CallbackOrigin: "https://inventory.test", ValidationCallbackToken: secret("inventory-callback")},
 		},
 	}
 	persistent, err := store.Open(ctx, t.TempDir())
@@ -47,7 +47,7 @@ func TestServiceAgentListRequiresPermission(t *testing.T) {
 	if err := persistent.SetIssuedPrincipalEnabled(ctx, "ilekun.bearer-1", true, "operator", now); err != nil {
 		t.Fatal(err)
 	}
-	if err := persistent.SetAgentEnabled(ctx, "fossil", false, "operator", now); err != nil {
+	if err := persistent.SetAgentEnabled(ctx, "agent-a", false, "operator", now); err != nil {
 		t.Fatal(err)
 	}
 	server, err := New(cfg, authority.New(cfg, persistent))
@@ -79,7 +79,7 @@ func TestServiceAgentListRequiresPermission(t *testing.T) {
 	}
 	// A registered service the operator did not grant the permission cannot
 	// enumerate agents, even though it authenticates fine.
-	out := call(secret("gostore").Value())
+	out := call(secret("inventory").Value())
 	if out.Code != http.StatusForbidden || !strings.Contains(out.Body.String(), `{"error":{"code":"agent_list_not_permitted","message":"This service is not permitted to list agents.`) {
 		t.Fatalf("without list_agents: %d %s", out.Code, out.Body.String())
 	}
@@ -105,7 +105,7 @@ func TestServiceAgentListRequiresPermission(t *testing.T) {
 	}
 	// Ilekun parses this strictly, so the exact bytes are pinned: agents as the
 	// only field, each agent as id and enabled and nothing else, in ID order.
-	if got, want := strings.TrimSpace(out.Body.String()), `{"agents":[{"id":"fossil","enabled":false},{"id":"orbit","enabled":true}]}`; got != want {
+	if got, want := strings.TrimSpace(out.Body.String()), `{"agents":[{"id":"agent-a","enabled":false},{"id":"agent-b","enabled":true}]}`; got != want {
 		t.Fatalf("body=%s want %s", got, want)
 	}
 	var body struct {
@@ -117,7 +117,7 @@ func TestServiceAgentListRequiresPermission(t *testing.T) {
 	if err := json.Unmarshal(out.Body.Bytes(), &body); err != nil {
 		t.Fatal(err)
 	}
-	if len(body.Agents) != 2 || body.Agents[0].ID != "fossil" || body.Agents[0].Enabled || body.Agents[1].ID != "orbit" || !body.Agents[1].Enabled {
+	if len(body.Agents) != 2 || body.Agents[0].ID != "agent-a" || body.Agents[0].Enabled || body.Agents[1].ID != "agent-b" || !body.Agents[1].Enabled {
 		t.Fatalf("agents=%s", out.Body.String())
 	}
 	if strings.Contains(out.Body.String(), "ilekun.bearer-1") {

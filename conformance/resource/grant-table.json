@@ -1768,7 +1768,7 @@
           "valid": true,
           "canonical_type": "example.run",
           "canonical_payload": {
-            "agent": "fossil"
+            "agent": "agent-a"
           },
           "requested_option": {
             "scope": "session",

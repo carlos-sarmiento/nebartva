@@ -33,7 +33,7 @@ pub const MAX_SESSION_ID_BYTES: usize = 512;
 /// from decoding the attestation.
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
 pub struct Principal {
-    /// The agent: a registered ID or an issuer ID such as `ilekun.clover-laptop`.
+    /// The agent: a registered ID or an issuer ID such as `ilekun.dev-laptop`.
     pub agent_id: String,
     /// The runtime that signed the request.
     pub runtime_id: String,
@@ -52,7 +52,7 @@ pub struct Principal {
 pub struct PrincipalInvalid;
 
 /// The agent ID prefix of every Nebartva service identity, for example
-/// `service.binder`.
+/// `service.notes`.
 pub const SERVICE_IDENTITY_PREFIX: &str = "service.";
 
 /// Whether `agent_id` names a Nebartva service identity. A service identity

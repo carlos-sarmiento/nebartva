@@ -1,6 +1,6 @@
 {
   "version": "nebartva.approval-session.v1",
-  "agent_id": "ilekun.clover-laptop",
+  "agent_id": "ilekun.dev-laptop",
   "session_id": "synthetic-token-id",
   "runtime_id": "ilekun",
   "iat": 1788100000,

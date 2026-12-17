@@ -1,9 +1,10 @@
 # Releases
 
 Nebartva's client libraries are released from this repository as source.
-Nothing is published to PyPI, npm, or crates.io. Go modules are fetched from
-GitHub by tag; the Python, TypeScript, and Rust packages are built from a
-checkout.
+The package names on PyPI, npm, and crates.io are held by placeholder
+packages (version `0.0.0`, no code); real releases are not published there
+yet. Go modules are fetched from GitHub by tag; the Python, TypeScript, and
+Rust packages are built from a checkout.
 
 ## Resource packages
 
@@ -19,8 +20,7 @@ one version, and are released together.
 version, one `1.y.0` line. It is a release counter, not semver: each release
 takes the next value (`1.1.0`, `1.2.0`, ...), and the number does not encode
 compatibility. Any release may change an API, a wire shape, or a conformance
-outcome; the [decisions](resource-sdk.md#decisions) record what changed. Pin
-the exact version and read them before moving to a newer one.
+outcome, so pin the exact version.
 
 Build tools need a literal version in each manifest, so these repeat it:
 
@@ -35,18 +35,13 @@ change to any package takes the next counter value for all four.
 
 ### Tags
 
-| Language   | Release tag                           |
-| ---------- | ------------------------------------- |
-| Go         | `go/nebartvaresource/v<version>`      |
-| Python     | `nebartva-resource-python-v<version>` |
-| TypeScript | `nebartva-resource-npm-v<version>`    |
-| Rust       | `nebartva-resource-rust-v<version>`   |
-
+The Go module is released as the tag `go/nebartvaresource/v<version>`.
 Tags never move; a fix is a new version. Go has no version in `go.mod`; its
 release is the tag. The counter stays on major version 1, so the module path
-never needs a `/vN` suffix. Rust `0.1.0` is yanked (it shipped the
-unverified digest reader), and `go/nebartvaresource/go.mod` retracts
-`v0.1.0` and `v0.1.1`.
+never needs a `/vN` suffix. The Python, TypeScript, and Rust packages have no
+release tags in this repository: build them from the commit you pin. Rust
+`0.1.0` is yanked (it shipped the unverified digest reader), and
+`go/nebartvaresource/go.mod` retracts `v0.1.0` and `v0.1.1`.
 
 ## File-transfer libraries
 
@@ -66,7 +61,7 @@ go get github.com/carlos-sarmiento/nebartva/go/nebartvaresource@v1.5.0
 go get github.com/carlos-sarmiento/nebartva/pkg/filetransfers@v0.20261111.1
 ```
 
-Python: build from a checkout of the release and pin the exact version.
+Python: build from a checkout of the commit you pin.
 
 ```sh
 uv pip install ./python/resource
@@ -80,11 +75,11 @@ npm run --prefix typescript/resource build
 npm pack ./typescript/resource
 ```
 
-Rust: depend on the crate by Git tag.
+Rust: depend on the crate by Git revision, pinned to a full commit hash.
 
 ```toml
 [dependencies]
-nebartva-resource = { git = "https://github.com/carlos-sarmiento/nebartva", tag = "nebartva-resource-rust-v1.5.0" }
+nebartva-resource = { git = "https://github.com/carlos-sarmiento/nebartva", rev = "<commit>" }
 ```
 
 Each package README covers configuration and use.

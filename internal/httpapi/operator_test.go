@@ -41,12 +41,12 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 		s.PublicHandler().ServeHTTP(w, r)
 		return w
 	}
-	for _, path := range []string{"authorizations", "requests", "agent-keys?id=fossil", "snapshot"} {
+	for _, path := range []string{"authorizations", "requests", "agent-keys?id=agent-a", "snapshot"} {
 		if w := request("GET", path, "", false, false); w.Code != 401 {
 			t.Fatalf("unauthenticated %s: %d", path, w.Code)
 		}
 	}
-	body := `{"id":"fossil","create":true,"enabled":true,"public_keys":["YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE"]}`
+	body := `{"id":"agent-a","create":true,"enabled":true,"public_keys":["YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWE"]}`
 	if w := request("POST", "registrations/agent", body, true, false); w.Code != 403 {
 		t.Fatalf("missing CSRF: %d", w.Code)
 	}
@@ -56,10 +56,10 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 	if w := request("POST", "registrations/agent", body, true, true); w.Code != 409 {
 		t.Fatal("duplicate create accepted")
 	}
-	if w := request("GET", "agent-keys?id=fossil", "", true, false); !strings.Contains(w.Body.String(), "YWFh") {
+	if w := request("GET", "agent-keys?id=agent-a", "", true, false); !strings.Contains(w.Body.String(), "YWFh") {
 		t.Fatal("keys missing")
 	}
-	if w := request("GET", "snapshot", "", true, false); !strings.Contains(w.Body.String(), `"enabled":false,"id":"startup"`) || !strings.Contains(w.Body.String(), `"enabled":true,"id":"fossil"`) {
+	if w := request("GET", "snapshot", "", true, false); !strings.Contains(w.Body.String(), `"enabled":false,"id":"startup"`) || !strings.Contains(w.Body.String(), `"enabled":true,"id":"agent-a"`) {
 		t.Fatalf("snapshot registrations: %s", w.Body.String())
 	}
 	for _, c := range []struct {
@@ -68,8 +68,8 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 		code int
 		want string
 	}{
-		{`{"agent_id":"fossil"}`, false, 403, "csrf_invalid"},
-		{`{"agent_id":"fossil"}`, true, 409, "agent_enabled"},
+		{`{"agent_id":"agent-a"}`, false, 403, "csrf_invalid"},
+		{`{"agent_id":"agent-a"}`, true, 409, "agent_enabled"},
 		{`{"agent_id":"startup"}`, true, 200, ""},
 		{`{"agent_id":"issuer.principal"}`, true, 404, "agent_not_found"},
 		{`{"agent_id":"nobody"}`, true, 404, "agent_not_found"},
@@ -79,13 +79,13 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 			t.Fatalf("delete %s: %d %s", c.body, w.Code, w.Body.String())
 		}
 	}
-	if w := request("POST", "agent-state", `{"agent_id":"fossil","enabled":false}`, true, true); w.Code != 200 {
+	if w := request("POST", "agent-state", `{"agent_id":"agent-a","enabled":false}`, true, true); w.Code != 200 {
 		t.Fatalf("disable: %d %s", w.Code, w.Body.String())
 	}
-	if w := request("POST", "agent-delete", `{"agent_id":"fossil"}`, true, true); w.Code != 200 {
+	if w := request("POST", "agent-delete", `{"agent_id":"agent-a"}`, true, true); w.Code != 200 {
 		t.Fatalf("delete: %d %s", w.Code, w.Body.String())
 	}
-	if w := request("GET", "snapshot", "", true, false); strings.Contains(w.Body.String(), `"id":"fossil"`) {
+	if w := request("GET", "snapshot", "", true, false); strings.Contains(w.Body.String(), `"id":"agent-a"`) {
 		t.Fatal("deleted agent still in snapshot")
 	}
 
@@ -155,40 +155,40 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 			t.Fatalf("invalid requests query %s: %d", query, w.Code)
 		}
 	}
-	if w := request("GET", "authorizations?agent=fossil,other&agent_not=gone&decision_not=allow&q=no_matching&q=grant", "", true, false); w.Code != 200 {
+	if w := request("GET", "authorizations?agent=agent-a,other&agent_not=gone&decision_not=allow&q=no_matching&q=grant", "", true, false); w.Code != 200 {
 		t.Fatalf("authorization list filters: %d %s", w.Code, w.Body.String())
 	}
 	if w := request("GET", "requests?status=approved,denied&status_not=denied&agent_not=x&kind=release&q=ssh", "", true, false); w.Code != 200 || !strings.Contains(w.Body.String(), `"items":[]`) {
 		t.Fatalf("requests history: %d %s", w.Code, w.Body.String())
 	}
-	service := `{"id":"almanac","create":true,"enabled":true,"display_name":"Almanac","callback_origin":"https://almanac.example.test","service_tokens":["synthetic-service-token-at-least-32-characters"],"callback_token":"synthetic-callback-token-at-least-32-characters"}`
+	service := `{"id":"docs","create":true,"enabled":true,"display_name":"Docs","callback_origin":"https://docs.example.test","service_tokens":["synthetic-service-token-at-least-32-characters"],"callback_token":"synthetic-callback-token-at-least-32-characters"}`
 	if w := request("POST", "registrations/service", service, true, true); w.Code != 200 {
 		t.Fatalf("service save: %d %s", w.Code, w.Body.String())
 	}
-	for _, invalid := range []string{"", "http://almanac.example.test", "https://almanac.example.test/", "https://almanac.example.test/validate", "https://almanac.example.test?x=1", "https://user:secret@almanac.example.test", "https://almanac.example.test#fragment", "https://Almanac.Example.Test", "https://almanac.example.test:443", "https://"} {
-		body := `{"id":"almanac","create":false,"enabled":true,"display_name":"Almanac","callback_origin":` + strconv.Quote(invalid) + `}`
+	for _, invalid := range []string{"", "http://docs.example.test", "https://docs.example.test/", "https://docs.example.test/validate", "https://docs.example.test?x=1", "https://user:secret@docs.example.test", "https://docs.example.test#fragment", "https://Docs.Example.Test", "https://docs.example.test:443", "https://"} {
+		body := `{"id":"docs","create":false,"enabled":true,"display_name":"Docs","callback_origin":` + strconv.Quote(invalid) + `}`
 		if w := request("POST", "registrations/service", body, true, true); w.Code != 409 {
 			t.Fatalf("invalid callback_origin %q accepted: %d", invalid, w.Code)
 		}
 	}
 	// Callback URLs are derived; a client can no longer supply its own.
 	for _, field := range []string{"validation_url", "revocation_url"} {
-		body := `{"id":"almanac","create":false,"enabled":true,"display_name":"Almanac","callback_origin":"https://almanac.example.test","` + field + `":"https://almanac.example.test/custom"}`
+		body := `{"id":"docs","create":false,"enabled":true,"display_name":"Docs","callback_origin":"https://docs.example.test","` + field + `":"https://docs.example.test/custom"}`
 		if w := request("POST", "registrations/service", body, true, true); w.Code != 400 {
 			t.Fatalf("%s accepted: %d %s", field, w.Code, w.Body.String())
 		}
 	}
 	// Two registrations may share one origin.
-	shared := `{"id":"almanac-reviewer","create":true,"enabled":true,"display_name":"Almanac reviewer","callback_origin":"https://almanac.example.test:8443","service_tokens":["synthetic-service-token-reviewer-at-least-32"],"callback_token":"synthetic-callback-token-reviewer-at-least-32"}`
+	shared := `{"id":"docs-reviewer","create":true,"enabled":true,"display_name":"Docs reviewer","callback_origin":"https://docs.example.test:8443","service_tokens":["synthetic-service-token-reviewer-at-least-32"],"callback_token":"synthetic-callback-token-reviewer-at-least-32"}`
 	if w := request("POST", "registrations/service", shared, true, true); w.Code != 200 {
 		t.Fatalf("shared origin save: %d %s", w.Code, w.Body.String())
 	}
-	moved := `{"id":"almanac-reviewer","create":false,"enabled":true,"display_name":"Almanac reviewer","callback_origin":"https://almanac.example.test"}`
+	moved := `{"id":"docs-reviewer","create":false,"enabled":true,"display_name":"Docs reviewer","callback_origin":"https://docs.example.test"}`
 	if w := request("POST", "registrations/service", moved, true, true); w.Code != 200 {
 		t.Fatalf("shared origin edit: %d %s", w.Code, w.Body.String())
 	}
-	material, err := persistent.ServiceMaterial(t.Context(), "almanac-reviewer")
-	if err != nil || material.CallbackOrigin != "https://almanac.example.test" || material.ValidationCallbackToken.Value() != "synthetic-callback-token-reviewer-at-least-32" {
+	material, err := persistent.ServiceMaterial(t.Context(), "docs-reviewer")
+	if err != nil || material.CallbackOrigin != "https://docs.example.test" || material.ValidationCallbackToken.Value() != "synthetic-callback-token-reviewer-at-least-32" {
 		t.Fatalf("saved material callback_origin=%q err=%v", material.CallbackOrigin, err)
 	}
 	// Dashboard material survives a restart-time bootstrap merge.
@@ -196,7 +196,7 @@ func TestOperatorRegistrationAndHistoryBoundary(t *testing.T) {
 		t.Fatal(err)
 	}
 	snapshot := request("GET", "snapshot", "", true, false).Body.String()
-	for _, want := range []string{`"callback_origin":"https://almanac.example.test"`, `"validation_url":"https://almanac.example.test/.well-known/nebartva/validate"`, `"revocation_url":"https://almanac.example.test/.well-known/nebartva/revocations"`} {
+	for _, want := range []string{`"callback_origin":"https://docs.example.test"`, `"validation_url":"https://docs.example.test/.well-known/nebartva/validate"`, `"revocation_url":"https://docs.example.test/.well-known/nebartva/revocations"`} {
 		if !strings.Contains(snapshot, want) {
 			t.Fatalf("snapshot missing %s: %s", want, snapshot)
 		}

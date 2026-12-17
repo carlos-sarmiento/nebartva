@@ -295,12 +295,12 @@ function assertOutcome(expect: Json, outcome: Outcome): void {
 
 /** A valid answer for whichever endpoint the request is classified to. */
 function allowFor(facts: RequestFacts): Json {
-  const principal = { agent_id: "fossil", runtime_id: "agent-host", session_fingerprint: "synthetic-session-fingerprint" };
+  const principal = { agent_id: "agent-a", runtime_id: "agent-runtime", session_fingerprint: "synthetic-session-fingerprint" };
   if (facts.bodySha256 === undefined && isDiscovery(facts.method, routingPath(facts), facts.body)) {
     return {
       version: "nebartva.request-authentication.v1",
       authenticated: true,
-      agent_id: "fossil",
+      agent_id: "agent-a",
       expires_at: 1788100030,
       retry: false,
       principal,
@@ -556,7 +556,7 @@ cases("grant-table.json", async ({ input, expect }, defaults) => {
   const requested = optionFrom(request.requested);
   let result;
   try {
-    result = await policy({ agentId: "fossil", sessionFingerprint: "f", type: request.type, payload: request.payload, requested });
+    result = await policy({ agentId: "agent-a", sessionFingerprint: "f", type: request.type, payload: request.payload, requested });
   } catch {
     assert.deepEqual(expect, { policy_failure: true });
     return;

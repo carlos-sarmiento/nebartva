@@ -25,7 +25,7 @@ func TestCAFileTrustsAPrivateAuthority(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"g","scope":"agent","expires_at":null,"retry":false,"principal":{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":"f"}}`))
+		_, _ = w.Write([]byte(`{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"g","scope":"agent","expires_at":null,"retry":false,"principal":{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":"f"}}`))
 	}))
 	defer server.Close()
 	caPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: server.Certificate().Raw})

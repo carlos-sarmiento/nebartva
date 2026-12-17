@@ -5,7 +5,7 @@
   "webhook_id": "pager",
   "request": {
     "id": "req_01jsyntheticwebhook0001",
-    "agent_id": "fossil",
+    "agent_id": "agent-a",
     "service": {
       "id": "canary",
       "display_name": "Canary"

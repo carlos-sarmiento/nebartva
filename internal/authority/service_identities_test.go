@@ -15,7 +15,8 @@ import (
 	"github.com/carlos-sarmiento/nebartva/pkg/nebartvamint"
 )
 
-// serviceToken signs a service attestation the way Binder does.
+// serviceToken signs a service attestation the way a service identity client
+// does.
 func serviceToken(t *testing.T, key *mldsa.PrivateKey, principalID, audience string, binding nebartvamint.RequestBinding, jti string, issuedAt int64) string {
 	t.Helper()
 	header, _ := json.Marshal(map[string]string{"alg": requestattestation.ServiceAlgorithm, "kid": requestattestation.ServiceKeyID(key.PublicKey()), "typ": requestattestation.ServiceAttestationType})
@@ -50,17 +51,17 @@ func grantCall(body string) nebartvamint.RequestBinding {
 	return nebartvamint.NewBinding("POST", "/v1/service-identity/grant-requests", "application/json", "", []byte(body))
 }
 
-// enrolledSzemle enrolls scribe's service identity with key and returns its
+// enrolledWiki enrolls wiki's service identity with key and returns its
 // verified principal for one grant request.
-func enrolledSzemle(t *testing.T, h *ilekunHarness, key *mldsa.PrivateKey) identity.Principal {
+func enrolledWiki(t *testing.T, h *ilekunHarness, key *mldsa.PrivateKey) identity.Principal {
 	t.Helper()
-	enrolled, err := h.authority.EnrollServiceIdentity(t.Context(), h.services["scribe"], []string{encodedServiceKey(key)})
-	if err != nil || !enrolled.ServiceIdentity.Enabled || enrolled.ServiceIdentity.EnrolledBy != store.EnrolledBySelf || enrolled.ServiceIdentity.ID != "service.scribe" {
+	enrolled, err := h.authority.EnrollServiceIdentity(t.Context(), h.services["wiki"], []string{encodedServiceKey(key)})
+	if err != nil || !enrolled.ServiceIdentity.Enabled || enrolled.ServiceIdentity.EnrolledBy != store.EnrolledBySelf || enrolled.ServiceIdentity.ID != "service.wiki" {
 		t.Fatalf("enroll=%#v err=%v", enrolled, err)
 	}
 	call := grantCall("{}")
-	principal, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["scribe"], serviceToken(t, key, "service.scribe", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call))
-	if err != nil || principal.AgentID != "service.scribe" {
+	principal, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["wiki"], serviceToken(t, key, "service.wiki", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call))
+	if err != nil || principal.AgentID != "service.wiki" {
 		t.Fatalf("principal=%#v err=%v", principal, err)
 	}
 	return principal
@@ -92,10 +93,10 @@ func approveStanding(t *testing.T, h *ilekunHarness, requestID string) {
 func TestServiceIdentityEnrollsRequestsAGrantAndIsAuthorized(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	key := serviceKey(t, "scribe")
-	principal := enrolledSzemle(t, h, key)
+	key := serviceKey(t, "wiki")
+	principal := enrolledWiki(t, h, key)
 
-	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "read calendars", ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`)})
+	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "read calendars", ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`)})
 	if err != nil || request.State != "pending" {
 		t.Fatalf("request=%#v err=%v", request, err)
 	}
@@ -105,7 +106,7 @@ func TestServiceIdentityEnrollsRequestsAGrantAndIsAuthorized(t *testing.T) {
 		t.Fatalf("status=%#v err=%v", status, err)
 	}
 	// Another identity, or an agent, cannot read it.
-	if _, err := h.authority.ServiceIdentityRequestStatus(ctx, identity.Principal{AgentID: "service.almanac"}, request.RequestID); !errors.Is(err, ErrRequestNotFound) {
+	if _, err := h.authority.ServiceIdentityRequestStatus(ctx, identity.Principal{AgentID: "service.docs"}, request.RequestID); !errors.Is(err, ErrRequestNotFound) {
 		t.Fatalf("foreign status err=%v", err)
 	}
 
@@ -113,28 +114,28 @@ func TestServiceIdentityEnrollsRequestsAGrantAndIsAuthorized(t *testing.T) {
 	call := nebartvamint.NewBinding("POST", "/v1/read", "application/json", "", []byte(`{}`))
 	authorize := func(token string) requestattestation.AuthorizationResponse {
 		t.Helper()
-		response, err := h.authority.AuthorizeAttested(ctx, h.services["gostore"], requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "gostore.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true})
+		response, err := h.authority.AuthorizeAttested(ctx, h.services["inventory"], requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "inventory.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true})
 		if err != nil {
 			t.Fatal(err)
 		}
 		return response
 	}
-	allowed := authorize(serviceToken(t, key, "service.scribe", "gostore", call, h.jti(), h.now.Unix()))
-	if !allowed.Allowed || allowed.Principal == nil || allowed.Principal.AgentID != "service.scribe" || allowed.Principal.RuntimeID != "service" || allowed.Principal.SessionID != "" {
+	allowed := authorize(serviceToken(t, key, "service.wiki", "inventory", call, h.jti(), h.now.Unix()))
+	if !allowed.Allowed || allowed.Principal == nil || allowed.Principal.AgentID != "service.wiki" || allowed.Principal.RuntimeID != "service" || allowed.Principal.SessionID != "" {
 		t.Fatalf("authorization=%#v", allowed)
 	}
 
 	// Disabling takes effect on the next request, and enrollment never
 	// re-enables what an operator disabled.
-	current, _ := h.authority.ServiceIdentity(ctx, "service.scribe")
+	current, _ := h.authority.ServiceIdentity(ctx, "service.wiki")
 	disabled := false
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", ExpectedETag: current.ETag, Enabled: &disabled}, false, "human", "operator"); err != nil {
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", ExpectedETag: current.ETag, Enabled: &disabled}, false, "human", "operator"); err != nil {
 		t.Fatal(err)
 	}
-	if refused := authorize(serviceToken(t, key, "service.scribe", "gostore", call, h.jti(), h.now.Unix())); refused.Allowed {
+	if refused := authorize(serviceToken(t, key, "service.wiki", "inventory", call, h.jti(), h.now.Unix())); refused.Allowed {
 		t.Fatalf("disabled identity=%#v", refused)
 	}
-	again, err := h.authority.EnrollServiceIdentity(ctx, h.services["scribe"], []string{encodedServiceKey(key)})
+	again, err := h.authority.EnrollServiceIdentity(ctx, h.services["wiki"], []string{encodedServiceKey(key)})
 	if err != nil || again.ServiceIdentity.Enabled || again.Created {
 		t.Fatalf("re-enroll=%#v err=%v", again, err)
 	}
@@ -143,12 +144,12 @@ func TestServiceIdentityEnrollsRequestsAGrantAndIsAuthorized(t *testing.T) {
 func TestServiceIdentitiesHoldStandingGrantsOnly(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	principal := enrolledSzemle(t, h, serviceKey(t, "scribe"))
+	principal := enrolledWiki(t, h, serviceKey(t, "wiki"))
 	no, ttl := false, int64(60)
 	for name, input := range map[string]ServiceIdentityGrantInput{
-		"session scope": {ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession},
-		"not standing":  {ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`), Standing: &no},
-		"finite ttl":    {ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`), TTLSeconds: &ttl},
+		"session scope": {ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`), Scope: domain.ScopeSession},
+		"not standing":  {ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`), Standing: &no},
+		"finite ttl":    {ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`), TTLSeconds: &ttl},
 	} {
 		if _, err := h.authority.RequestServiceIdentityGrant(ctx, principal, input); !errors.Is(err, store.ErrServiceIdentityStandingOnly) {
 			t.Errorf("%s: err=%v", name, err)
@@ -156,11 +157,11 @@ func TestServiceIdentitiesHoldStandingGrantsOnly(t *testing.T) {
 	}
 	// The agent path refuses a service identity outright.
 	standing := true
-	if _, err := h.authority.RequestGrant(ctx, principal, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "x", ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`), Scope: domain.ScopeAgent, Standing: &standing}, "agent", nil); !errors.Is(err, ErrServiceIdentityHTTPOnly) {
+	if _, err := h.authority.RequestGrant(ctx, principal, domain.Channel{Adapter: "operator", Target: "ui"}, domain.GrantRequestInput{Purpose: "x", ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`), Scope: domain.ScopeAgent, Standing: &standing}, "agent", nil); !errors.Is(err, ErrServiceIdentityHTTPOnly) {
 		t.Fatalf("agent path err=%v", err)
 	}
 	// Even the operator cannot approve a finite grant for it.
-	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`)})
+	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -175,25 +176,25 @@ func TestServiceIdentitiesHoldStandingGrantsOnly(t *testing.T) {
 
 func TestServiceIdentitiesAreRefusedOnMCP(t *testing.T) {
 	h := newIlekunHarness(t, nil)
-	key := serviceKey(t, "scribe")
-	enrolledSzemle(t, h, key)
+	key := serviceKey(t, "wiki")
+	enrolledWiki(t, h, key)
 	call := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{}`))
-	if _, err := h.authority.AuthenticateAuthorityRequest(t.Context(), serviceToken(t, key, "service.scribe", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call)); !errors.Is(err, ErrServiceIdentityHTTPOnly) {
+	if _, err := h.authority.AuthenticateAuthorityRequest(t.Context(), serviceToken(t, key, "service.wiki", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call)); !errors.Is(err, ErrServiceIdentityHTTPOnly) {
 		t.Fatalf("authority MCP err=%v", err)
 	}
 }
 
 func TestServiceIdentityAttestationMustMatchTheService(t *testing.T) {
 	h := newIlekunHarness(t, nil)
-	key := serviceKey(t, "scribe")
-	enrolledSzemle(t, h, key)
+	key := serviceKey(t, "wiki")
+	enrolledWiki(t, h, key)
 	call := grantCall("{}")
-	// scribe's token presented with almanac's bearer token.
-	if _, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["almanac"], serviceToken(t, key, "service.scribe", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call)); !errors.Is(err, ErrServiceIdentityMismatch) {
+	// wiki's token presented with docs's bearer token.
+	if _, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["docs"], serviceToken(t, key, "service.wiki", requestattestation.AuthorityServiceID, call, h.jti(), h.now.Unix()), observed(call)); !errors.Is(err, ErrServiceIdentityMismatch) {
 		t.Fatalf("mismatch err=%v", err)
 	}
 	// Signed for a resource service, not Nebartva.
-	if _, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["scribe"], serviceToken(t, key, "service.scribe", "gostore", call, h.jti(), h.now.Unix()), observed(call)); err == nil {
+	if _, err := h.authority.AuthenticateServiceIdentity(t.Context(), h.services["wiki"], serviceToken(t, key, "service.wiki", "inventory", call, h.jti(), h.now.Unix()), observed(call)); err == nil {
 		t.Fatal("other audience accepted")
 	}
 }
@@ -201,21 +202,21 @@ func TestServiceIdentityAttestationMustMatchTheService(t *testing.T) {
 func TestArchivingAServiceStopsItsIdentity(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	principal := enrolledSzemle(t, h, serviceKey(t, "scribe"))
-	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`)})
+	principal := enrolledWiki(t, h, serviceKey(t, "wiki"))
+	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	approveStanding(t, h, request.RequestID)
-	service, err := h.store.ServiceRegistration(ctx, "scribe")
+	service, err := h.store.ServiceRegistration(ctx, "wiki")
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := h.authority.ManageServiceLifecycle(ctx, "archive", "scribe", service.Revision, "fossil")
+	result, err := h.authority.ManageServiceLifecycle(ctx, "archive", "wiki", service.Revision, "agent-a")
 	if err != nil || result["revoked_grants"] != 1 {
 		t.Fatalf("archive=%#v err=%v", result, err)
 	}
-	identity, err := h.authority.ServiceIdentity(ctx, "service.scribe")
+	identity, err := h.authority.ServiceIdentity(ctx, "service.wiki")
 	if err != nil || identity.Enabled {
 		t.Fatalf("identity=%#v err=%v", identity, err)
 	}
@@ -225,17 +226,17 @@ func TestReEnrollingANewKeyRevokesGrants(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
 	first, second := serviceKey(t, "one"), serviceKey(t, "two")
-	principal := enrolledSzemle(t, h, first)
-	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "gostore", Type: "gostore.access", Payload: json.RawMessage(`{}`)})
+	principal := enrolledWiki(t, h, first)
+	request, err := h.authority.RequestServiceIdentityGrant(ctx, principal, ServiceIdentityGrantInput{Purpose: "x", ServiceID: "inventory", Type: "inventory.access", Payload: json.RawMessage(`{}`)})
 	if err != nil {
 		t.Fatal(err)
 	}
 	approveStanding(t, h, request.RequestID)
-	same, err := h.authority.EnrollServiceIdentity(ctx, h.services["scribe"], []string{encodedServiceKey(first)})
+	same, err := h.authority.EnrollServiceIdentity(ctx, h.services["wiki"], []string{encodedServiceKey(first)})
 	if err != nil || same.RevokedGrants != 0 || same.Created {
 		t.Fatalf("same keys=%#v err=%v", same, err)
 	}
-	rotated, err := h.authority.EnrollServiceIdentity(ctx, h.services["scribe"], []string{encodedServiceKey(second)})
+	rotated, err := h.authority.EnrollServiceIdentity(ctx, h.services["wiki"], []string{encodedServiceKey(second)})
 	if err != nil || rotated.RevokedGrants != 1 || len(rotated.KeyIDs) != 1 {
 		t.Fatalf("rotated=%#v err=%v", rotated, err)
 	}
@@ -248,13 +249,13 @@ func TestReEnrollingANewKeyRevokesGrants(t *testing.T) {
 func TestServiceIdentityRegistrationIsValidated(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	key := encodedServiceKey(serviceKey(t, "scribe"))
+	key := encodedServiceKey(serviceKey(t, "wiki"))
 	for name, input := range map[string]ServiceIdentityInput{
-		"not a service ID":  {ID: "binder", PublicKeys: []string{key}},
-		"issuer-shaped ID":  {ID: "ilekun.binder", PublicKeys: []string{key}},
-		"no keys":           {ID: "service.scribe", PublicKeys: []string{}},
-		"Ed25519 key":       {ID: "service.scribe", PublicKeys: []string{publicKey(h.agentKey)}},
-		"uppercase in name": {ID: "service.Binder", PublicKeys: []string{key}},
+		"not a service ID":  {ID: "notes", PublicKeys: []string{key}},
+		"issuer-shaped ID":  {ID: "ilekun.notes", PublicKeys: []string{key}},
+		"no keys":           {ID: "service.wiki", PublicKeys: []string{}},
+		"Ed25519 key":       {ID: "service.wiki", PublicKeys: []string{publicKey(h.agentKey)}},
+		"uppercase in name": {ID: "service.Notes", PublicKeys: []string{key}},
 	} {
 		if _, err := h.authority.SaveServiceIdentity(ctx, input, true, "human", "operator"); err == nil {
 			t.Errorf("%s: saved", name)
@@ -263,7 +264,7 @@ func TestServiceIdentityRegistrationIsValidated(t *testing.T) {
 	// Management creation follows the self-enrollment rules: the backing
 	// service must be registered, not reserved, and not archived.
 	for name, id := range map[string]string{
-		"unregistered service": "service.binder",
+		"unregistered service": "service.notes",
 		"management service":   "service." + domain.ManagementServiceID,
 		"authority service":    "service." + domain.AuthorityServiceID,
 	} {
@@ -271,32 +272,32 @@ func TestServiceIdentityRegistrationIsValidated(t *testing.T) {
 			t.Errorf("%s: err=%v", name, err)
 		}
 	}
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", PublicKeys: []string{key}}, true, "human", "operator"); err != nil {
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", PublicKeys: []string{key}}, true, "human", "operator"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", PublicKeys: []string{key}}, true, "human", "operator"); err == nil {
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", PublicKeys: []string{key}}, true, "human", "operator"); err == nil {
 		t.Fatal("duplicate created")
 	}
-	current, _ := h.authority.ServiceIdentity(ctx, "service.scribe")
-	if err := h.authority.DeleteServiceIdentity(ctx, "service.scribe", current.ETag, "human", "operator"); err == nil {
+	current, _ := h.authority.ServiceIdentity(ctx, "service.wiki")
+	if err := h.authority.DeleteServiceIdentity(ctx, "service.wiki", current.ETag, "human", "operator"); err == nil {
 		t.Fatal("deleted an enabled service identity")
 	}
 	// Archiving the backing service disables the identity, and it stays
 	// disabled: neither management nor the console can re-enable it.
-	service, err := h.store.ServiceRegistration(ctx, "scribe")
+	service, err := h.store.ServiceRegistration(ctx, "wiki")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.authority.ManageServiceLifecycle(ctx, "archive", "scribe", service.Revision, "fossil"); err != nil {
+	if _, err := h.authority.ManageServiceLifecycle(ctx, "archive", "wiki", service.Revision, "agent-a"); err != nil {
 		t.Fatal(err)
 	}
-	current, _ = h.authority.ServiceIdentity(ctx, "service.scribe")
+	current, _ = h.authority.ServiceIdentity(ctx, "service.wiki")
 	enabled := true
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", ExpectedETag: current.ETag, Enabled: &enabled}, false, "human", "operator"); !errors.Is(err, store.ErrServiceNotEnrollable) {
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", ExpectedETag: current.ETag, Enabled: &enabled}, false, "human", "operator"); !errors.Is(err, store.ErrServiceNotEnrollable) {
 		t.Fatalf("re-enable under an archived service: %v", err)
 	}
 	disabled := false
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", ExpectedETag: current.ETag, Enabled: &disabled}, false, "human", "operator"); err != nil {
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", ExpectedETag: current.ETag, Enabled: &disabled}, false, "human", "operator"); err != nil {
 		t.Fatalf("keeping it disabled: %v", err)
 	}
 }
@@ -310,16 +311,16 @@ func TestServiceIdentityRegistrationIsValidated(t *testing.T) {
 func TestServiceIdentitySessionIDIsNeverDisclosed(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	key := serviceKey(t, "scribe")
-	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.scribe", PublicKeys: []string{encodedServiceKey(key)}}, true, "human", "operator"); err != nil {
+	key := serviceKey(t, "wiki")
+	if _, err := h.authority.SaveServiceIdentity(ctx, ServiceIdentityInput{ID: "service.wiki", PublicKeys: []string{encodedServiceKey(key)}}, true, "human", "operator"); err != nil {
 		t.Fatal(err)
 	}
-	service := h.services["gostore"]
+	service := h.services["inventory"]
 	service.ExposeSessionID = true
 	call := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{"jsonrpc":"2.0","id":3,"method":"tools/call"}`))
-	token := serviceToken(t, key, "service.scribe", "gostore", call, h.jti(), h.now.Unix())
+	token := serviceToken(t, key, "service.wiki", "inventory", call, h.jti(), h.now.Unix())
 
-	authorization, err := h.authority.AuthorizeAttested(ctx, service, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "gostore.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true})
+	authorization, err := h.authority.AuthorizeAttested(ctx, service, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "inventory.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true})
 	var refusal *RequestRefusal
 	if !errors.As(err, &refusal) || refusal.Reason != requestattestation.ServiceIdentityHTTPOnlyReason || authorization.Allowed || authorization.Reason != requestattestation.ServiceIdentityHTTPOnlyReason || authorization.Retry || authorization.Principal != nil {
 		t.Fatalf("authorize with include_session_id=%#v err=%v", authorization, err)
@@ -334,21 +335,21 @@ func TestServiceIdentitySessionIDIsNeverDisclosed(t *testing.T) {
 	// Only the replay store can prove this; the refusals' retry flag is derived
 	// from a claim that never happened.
 	authentication, err = h.authority.AuthenticateAttested(ctx, service, requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: token, Observed: observed(call), IncludePrincipal: true})
-	if err != nil || !authentication.Authenticated || authentication.Principal == nil || authentication.Principal.AgentID != "service.scribe" || authentication.Principal.SessionID != "" {
+	if err != nil || !authentication.Authenticated || authentication.Principal == nil || authentication.Principal.AgentID != "service.wiki" || authentication.Principal.SessionID != "" {
 		t.Fatalf("authenticate without include_session_id=%#v err=%v", authentication, err)
 	}
 
 	// A registration that does not expose session IDs is still refused the
 	// ordinary way, so the service-identity rule widened nothing.
-	closed := h.services["gostore"]
+	closed := h.services["inventory"]
 	closed.ExposeSessionID = false
-	if _, err := h.authority.AuthorizeAttested(ctx, closed, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "gostore.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true}); !errors.As(err, &refusal) || refusal.Reason != requestattestation.SessionIDNotPermittedReason {
+	if _, err := h.authority.AuthorizeAttested(ctx, closed, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: token, Observed: observed(call), Capability: requestattestation.Capability{Type: "inventory.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true}); !errors.As(err, &refusal) || refusal.Reason != requestattestation.SessionIDNotPermittedReason {
 		t.Fatalf("authorize without expose_session_id: err=%v", err)
 	}
 	// Agent attestations keep the opt-in on a permitting registration.
-	agentToken := h.attest(h.arkKey, "host-signer", h.local(h.agentKey, "fossil", "agent-host", h.now.Unix(), h.now.Unix()+300), "gostore", call, h.jti(), h.now.Unix())
+	agentToken := h.attest(h.arkKey, "host-signer", h.local(h.agentKey, "agent-a", "agent-runtime", h.now.Unix(), h.now.Unix()+300), "inventory", call, h.jti(), h.now.Unix())
 	agent, err := h.authority.AuthenticateAttested(ctx, service, requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: agentToken, Observed: observed(call), IncludePrincipal: true, IncludeSessionID: true})
-	if err != nil || !agent.Authenticated || agent.Principal == nil || agent.Principal.SessionID != "fossil-session" {
+	if err != nil || !agent.Authenticated || agent.Principal == nil || agent.Principal.SessionID != "agent-a-session" {
 		t.Fatalf("agent authenticate with include_session_id=%#v err=%v", agent, err)
 	}
 }
@@ -360,14 +361,14 @@ func TestServiceIdentitySessionIDIsNeverDisclosed(t *testing.T) {
 func TestForgedServiceIdentitySessionIDRefusalIsUnchanged(t *testing.T) {
 	h := newIlekunHarness(t, nil)
 	ctx := t.Context()
-	service := h.services["gostore"]
+	service := h.services["inventory"]
 	service.ExposeSessionID = true
 	call := nebartvamint.NewBinding("POST", "/mcp", "application/json", "", []byte(`{"jsonrpc":"2.0","id":4,"method":"tools/call"}`))
-	// Signed by a key nobody registered as service.scribe's: the header still
+	// Signed by a key nobody registered as service.wiki's: the header still
 	// claims the service type, which is all the refusal used to read.
-	forged := serviceToken(t, serviceKey(t, "impostor"), "service.scribe", "gostore", call, h.jti(), h.now.Unix())
+	forged := serviceToken(t, serviceKey(t, "impostor"), "service.wiki", "inventory", call, h.jti(), h.now.Unix())
 	var refusal *RequestRefusal
-	authorization, err := h.authority.AuthorizeAttested(ctx, service, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: forged, Observed: observed(call), Capability: requestattestation.Capability{Type: "gostore.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true})
+	authorization, err := h.authority.AuthorizeAttested(ctx, service, requestattestation.AuthorizationRequest{Version: requestattestation.AuthorizationVersion, Attestation: forged, Observed: observed(call), Capability: requestattestation.Capability{Type: "inventory.access", Payload: json.RawMessage(`{}`)}, IncludePrincipal: true, IncludeSessionID: true})
 	if !errors.As(err, &refusal) || refusal.Reason != requestattestation.SessionIDNotPermittedReason || authorization.Allowed || authorization.Principal != nil {
 		t.Fatalf("forged authorize with include_session_id=%#v err=%v", authorization, err)
 	}

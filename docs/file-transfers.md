@@ -380,13 +380,12 @@ Default maximum file size is 2 GiB, per-session reserved staging 8 GiB,
 global reserved staging 32 GiB, per-session handles 64 and global active
 handles 256 (since 2026.11.11.1; before, 4 GiB, 16 GiB, 8 and 32). A transfer
 holds its handle from preparation until it is consumed, released or expired,
-and a ready download keeps its bytes for the same time. The numbers come from
-real use:
+and a ready download keeps its bytes for the same time. The defaults are sized
+as follows:
 
 - 64 per session covers one agent task: a document viewed page by page (50
   pages is common), several attachments at once, or a batch export, with room
-  for transfers not yet released. Eight was used up by routine downloads, and
-  four services had to raise it by hand.
+  for transfers not yet released. Eight was used up by routine downloads.
 - 256 overall is four such sessions busy on one service at once, while still
   bounding the records and staged files one process keeps.
 - 8 GiB per session is four maximum-size (2 GiB) files at once, or 64 files of
@@ -510,7 +509,7 @@ change and is not claimed here.
 
 The Go (`pkg/filetransfers`), Python (`nebartva-file-transfers`), and npm
 (`@oripoto/nebartva-file-transfers`) libraries are one library in three
-languages (`AGENTS.md`): identical capabilities and observable behavior, with
+languages: identical capabilities and observable behavior, with
 only idiomatic API differences. The Python and npm packages release together
 at the same version (see [releases](releases.md)).
 Every behavior below is pinned by

@@ -9,7 +9,7 @@ import (
 	nr "github.com/carlos-sarmiento/nebartva/go/nebartvaresource"
 )
 
-const serviceAllowJSON = `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"g-9","scope":"agent","expires_at":null,"retry":false,"principal":{"agent_id":"service.binder","runtime_id":"service","session_fingerprint":"synthetic-service-fingerprint"}}`
+const serviceAllowJSON = `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"g-9","scope":"agent","expires_at":null,"retry":false,"principal":{"agent_id":"service.notes","runtime_id":"service","session_fingerprint":"synthetic-service-fingerprint"}}`
 
 // The one strip rule, directly, including the wiring-mismatch cases.
 func TestRoutingPathStripRule(t *testing.T) {

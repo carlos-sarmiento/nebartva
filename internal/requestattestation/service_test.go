@@ -50,13 +50,13 @@ func TestVerifiesServiceAttestationSignedByPython(t *testing.T) {
 	if got := ServiceKeyID(key); got != vector.KeyID {
 		t.Fatalf("key ID %s, Python computed %s", got, vector.KeyID)
 	}
-	registry := staticServiceIdentities{"service.binder": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}
+	registry := staticServiceIdentities{"service.notes": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}
 	now := time.Unix(1765000010, 0)
-	verified, err := VerifyServiceAttestation(vector.Token, registry, "herald", now, 5*time.Second)
+	verified, err := VerifyServiceAttestation(vector.Token, registry, "notifier", now, 5*time.Second)
 	if err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if !verified.Service || verified.Principal.AgentID != "service.binder" || verified.Principal.SessionID != "service:binder" || verified.Principal.RuntimeID != ServiceRuntimeID || verified.ReplaySignerID() != "service:binder" || verified.KeyID != vector.KeyID {
+	if !verified.Service || verified.Principal.AgentID != "service.notes" || verified.Principal.SessionID != "service:notes" || verified.Principal.RuntimeID != ServiceRuntimeID || verified.ReplaySignerID() != "service:notes" || verified.KeyID != vector.KeyID {
 		t.Fatalf("unexpected verified request: %+v", verified.Principal)
 	}
 	header := http.Header{}
@@ -72,7 +72,7 @@ func TestVerifiesServiceAttestationSignedByPython(t *testing.T) {
 
 func TestRefusesServiceAttestationsThatDoNotVerify(t *testing.T) {
 	vector, key := loadPythonVector(t)
-	enabled := staticServiceIdentities{"service.binder": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}
+	enabled := staticServiceIdentities{"service.notes": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}
 	now := time.Unix(1765000010, 0)
 	parts := strings.Split(vector.Token, ".")
 	signature, _ := base64.RawURLEncoding.DecodeString(parts[2])
@@ -88,15 +88,15 @@ func TestRefusesServiceAttestationsThatDoNotVerify(t *testing.T) {
 		audience string
 		now      time.Time
 	}{
-		"unregistered principal": {vector.Token, staticServiceIdentities{}, "herald", now},
-		"disabled principal":     {vector.Token, staticServiceIdentities{"service.binder": {Enabled: false, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}, "herald", now},
-		"removed key":            {vector.Token, staticServiceIdentities{"service.binder": {Enabled: true, Keys: map[string]*mldsa.PublicKey{}}}, "herald", now},
-		"wrong key under kid":    {vector.Token, staticServiceIdentities{"service.binder": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: otherPublic}}}, "herald", now},
+		"unregistered principal": {vector.Token, staticServiceIdentities{}, "notifier", now},
+		"disabled principal":     {vector.Token, staticServiceIdentities{"service.notes": {Enabled: false, Keys: map[string]*mldsa.PublicKey{vector.KeyID: key}}}, "notifier", now},
+		"removed key":            {vector.Token, staticServiceIdentities{"service.notes": {Enabled: true, Keys: map[string]*mldsa.PublicKey{}}}, "notifier", now},
+		"wrong key under kid":    {vector.Token, staticServiceIdentities{"service.notes": {Enabled: true, Keys: map[string]*mldsa.PublicKey{vector.KeyID: otherPublic}}}, "notifier", now},
 		"other audience":         {vector.Token, enabled, "nebartva", now},
-		"expired":                {vector.Token, enabled, "herald", time.Unix(1765000030, 0)},
-		"issued in the future":   {vector.Token, enabled, "herald", time.Unix(1764999990, 0)},
-		"tampered signature":     {parts[0] + "." + parts[1] + "." + base64.RawURLEncoding.EncodeToString(signature), enabled, "herald", now},
-		"zero clock":             {vector.Token, enabled, "herald", time.Time{}},
+		"expired":                {vector.Token, enabled, "notifier", time.Unix(1765000030, 0)},
+		"issued in the future":   {vector.Token, enabled, "notifier", time.Unix(1764999990, 0)},
+		"tampered signature":     {parts[0] + "." + parts[1] + "." + base64.RawURLEncoding.EncodeToString(signature), enabled, "notifier", now},
+		"zero clock":             {vector.Token, enabled, "notifier", time.Time{}},
 	}
 	for name, test := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -118,7 +118,7 @@ func TestServiceAttestationsAreNotRequestAttestations(t *testing.T) {
 }
 
 func TestServiceIdentityNames(t *testing.T) {
-	for id, want := range map[string]bool{"service.binder": true, "service.a-1": true, "service.": false, "service.Binder": false, "service.a_b": false, "binder": false, "services.binder": false, "service.a.b": false} {
+	for id, want := range map[string]bool{"service.notes": true, "service.a-1": true, "service.": false, "service.Notes": false, "service.a_b": false, "notes": false, "services.notes": false, "service.a.b": false} {
 		if _, ok := ServiceIdentityName(id); ok != want {
 			t.Errorf("%q: got %v", id, ok)
 		}

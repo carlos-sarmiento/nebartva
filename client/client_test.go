@@ -96,15 +96,15 @@ func TestDecodeAuthorizationResponseFailsClosed(t *testing.T) {
 	if response, err := DecodeAuthorizationResponse(strings.NewReader(coverageDeny), 64*1024); err != nil || response.Allowed {
 		t.Fatalf("coverage deny=%#v error=%v", response, err)
 	}
-	principal := valid[:len(valid)-1] + `,"principal":{"agent_id":"ilekun.clover-laptop","runtime_id":"ilekun","session_fingerprint":"fingerprint","relay_id":"ilekun"}}`
-	if response, err := DecodeAuthorizationResponse(strings.NewReader(principal), 64*1024); err != nil || response.Principal == nil || response.Principal.AgentID != "ilekun.clover-laptop" || response.Principal.RelayID != "ilekun" {
+	principal := valid[:len(valid)-1] + `,"principal":{"agent_id":"ilekun.dev-laptop","runtime_id":"ilekun","session_fingerprint":"fingerprint","relay_id":"ilekun"}}`
+	if response, err := DecodeAuthorizationResponse(strings.NewReader(principal), 64*1024); err != nil || response.Principal == nil || response.Principal.AgentID != "ilekun.dev-laptop" || response.Principal.RelayID != "ilekun" {
 		t.Fatalf("principal response=%#v error=%v", response, err)
 	}
 	invalid := map[string]string{
-		"principal on deny":        `{"version":"nebartva.request-authorization.v1","allowed":false,"expires_at":null,"reason":"no_matching_grant","retry":false,"principal":{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":"f"}}`,
-		"principal bad agent":      valid[:len(valid)-1] + `,"principal":{"agent_id":"Fossil","runtime_id":"agent-host","session_fingerprint":"f"}}`,
-		"principal no fingerprint": valid[:len(valid)-1] + `,"principal":{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":""}}`,
-		"principal unknown field":  valid[:len(valid)-1] + `,"principal":{"agent_id":"fossil","runtime_id":"agent-host","session_fingerprint":"f","extra":1}}`,
+		"principal on deny":        `{"version":"nebartva.request-authorization.v1","allowed":false,"expires_at":null,"reason":"no_matching_grant","retry":false,"principal":{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":"f"}}`,
+		"principal bad agent":      valid[:len(valid)-1] + `,"principal":{"agent_id":"Agent-a","runtime_id":"agent-runtime","session_fingerprint":"f"}}`,
+		"principal no fingerprint": valid[:len(valid)-1] + `,"principal":{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":""}}`,
+		"principal unknown field":  valid[:len(valid)-1] + `,"principal":{"agent_id":"agent-a","runtime_id":"agent-runtime","session_fingerprint":"f","extra":1}}`,
 		"coverage scope mismatch":  `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"grant-1","scope":"session","expires_at":1787883600,"correlation_id":"correlation-1","retry":false,"covered_by":"agent","standing":false,"overridden":false}`,
 		"coverage standing expiry": `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"grant-1","scope":"agent","expires_at":1787883600,"correlation_id":"correlation-1","retry":false,"covered_by":"agent","standing":true,"overridden":false}`,
 		"coverage partial":         `{"version":"nebartva.request-authorization.v1","allowed":true,"grant_id":"grant-1","scope":"agent","expires_at":null,"correlation_id":"correlation-1","retry":false,"covered_by":"agent"}`,

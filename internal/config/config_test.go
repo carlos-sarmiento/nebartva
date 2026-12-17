@@ -224,17 +224,17 @@ func TestValidateServiceCallbackOrigin(t *testing.T) {
 }
 
 func TestDerivedCallbackURLs(t *testing.T) {
-	if got := ValidationCallbackURL("https://tray.example.test"); got != "https://tray.example.test/.well-known/nebartva/validate" {
+	if got := ValidationCallbackURL("https://viewer.example.test"); got != "https://viewer.example.test/.well-known/nebartva/validate" {
 		t.Fatalf("validation URL=%q", got)
 	}
-	if got := RevocationCallbackURL("https://tray.example.test:8443"); got != "https://tray.example.test:8443/.well-known/nebartva/revocations" {
+	if got := RevocationCallbackURL("https://viewer.example.test:8443"); got != "https://viewer.example.test:8443/.well-known/nebartva/revocations" {
 		t.Fatalf("revocation URL=%q", got)
 	}
 }
 
 func TestCallbackOriginFromLegacyURL(t *testing.T) {
 	for legacy, origin := range map[string]string{
-		"https://reviews.example.test/nebartva/validate":              "https://reviews.example.test",
+		"https://tickets.example.test/nebartva/validate":              "https://tickets.example.test",
 		"https://agents.example.test/browser-svc/api/grants/validate": "https://agents.example.test",
 		"https://browser-svc.example.test/api/grants/revoked":         "https://browser-svc.example.test",
 		"https://nebartva.example.test/v1/management/grants/validate": "https://nebartva.example.test",
@@ -259,8 +259,8 @@ func TestUpgradeLegacyCallbacks(t *testing.T) {
 	if upgraded, err := legacy.UpgradeLegacyCallbacks(); err != nil || !upgraded || legacy.CallbackOrigin != "https://axle.example.test" || legacy.LegacyValidationURL != "" || legacy.LegacyRevocationURL != "" {
 		t.Fatalf("upgraded=%v err=%v material=%#v", upgraded, err, legacy)
 	}
-	current := ServiceConfig{ID: "tray", CallbackOrigin: "https://tray.example.test"}
-	if upgraded, err := current.UpgradeLegacyCallbacks(); err != nil || upgraded || current.CallbackOrigin != "https://tray.example.test" {
+	current := ServiceConfig{ID: "viewer", CallbackOrigin: "https://viewer.example.test"}
+	if upgraded, err := current.UpgradeLegacyCallbacks(); err != nil || upgraded || current.CallbackOrigin != "https://viewer.example.test" {
 		t.Fatalf("current material changed: upgraded=%v err=%v material=%#v", upgraded, err, current)
 	}
 	broken := ServiceConfig{ID: "broken", LegacyValidationURL: "http://broken.example/validate"}

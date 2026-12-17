@@ -72,7 +72,7 @@ func TestMintVectorsRejectOtherAlgorithm(t *testing.T) {
 	file := readMintVectors(t, "vectors-mldsa65.json")
 	edPublic := func(name string) string { return nebartvamint.PublicKey(mintVectorKey(t, file, name, true).Public()) }
 	h := newIlekunHarness(t, func(cfg *config.Config) {
-		cfg.Agents[0].PublicKeys = []string{edPublic("fossil-agent")}
+		cfg.Agents[0].PublicKeys = []string{edPublic("agent-a-key")}
 		cfg.PrincipalIssuers[0].PublicKeys = []string{edPublic("ilekun-issuer")}
 		cfg.RequestAttestation.Signers[0].PublicKeys = []string{edPublic("host-key")}
 		cfg.RequestAttestation.Signers[1].PublicKeys = []string{edPublic("ilekun-signer"), edPublic("ilekun-relay")}
@@ -102,7 +102,7 @@ func TestMintVectorsRejectOtherAlgorithm(t *testing.T) {
 		return nebartvamint.PublicKey(mintVectorKey(t, legacy, name, false).Public())
 	}
 	h = newIlekunHarness(t, func(cfg *config.Config) {
-		cfg.Agents[0].PublicKeys = []string{mlPublic("fossil-agent")}
+		cfg.Agents[0].PublicKeys = []string{mlPublic("agent-a-key")}
 		cfg.PrincipalIssuers[0].PublicKeys = []string{mlPublic("ilekun-issuer")}
 	})
 	h.now = time.Unix(1788100000+5, 0).UTC()
@@ -130,7 +130,7 @@ func verifyMintVectors(t *testing.T, name string, ed bool) {
 		return nebartvamint.PublicKey(mintVectorKey(t, file, name, ed).Public())
 	}
 	h := newIlekunHarness(t, func(cfg *config.Config) {
-		cfg.Agents[0].PublicKeys = []string{vectorPublicKey("fossil-agent")}
+		cfg.Agents[0].PublicKeys = []string{vectorPublicKey("agent-a-key")}
 		cfg.PrincipalIssuers[0].PublicKeys = []string{vectorPublicKey("ilekun-issuer")}
 		cfg.RequestAttestation.Signers[0].PublicKeys = []string{vectorPublicKey("host-key")}
 		cfg.RequestAttestation.Signers[1].PublicKeys = []string{vectorPublicKey("ilekun-signer"), vectorPublicKey("ilekun-relay")}
@@ -139,19 +139,19 @@ func verifyMintVectors(t *testing.T, name string, ed bool) {
 	skew := h.authority.cfg().AttestationFutureClockSkew()
 
 	local, _, err := requestattestation.VerifyLocalAssertion(tokens["issuer-local-session"], h.authority.principals, h.now, skew)
-	if err != nil || local.AgentID != "ilekun.clover-laptop" || local.RuntimeID != "ilekun" {
+	if err != nil || local.AgentID != "ilekun.dev-laptop" || local.RuntimeID != "ilekun" {
 		t.Fatalf("issuer local session: %#v %v", local, err)
 	}
 	approval, approvalChannel, err := h.authority.VerifyApprovalSession(tokens["issuer-approval-session-operator"])
-	if err != nil || approval.AgentID != "ilekun.clover-laptop" || approvalChannel.Adapter != "operator" || approvalChannel.Target != "ui" {
+	if err != nil || approval.AgentID != "ilekun.dev-laptop" || approvalChannel.Adapter != "operator" || approvalChannel.Target != "ui" {
 		t.Fatalf("issuer approval session: %#v %#v %v", approval, approvalChannel, err)
 	}
 	legacy, err := h.authority.VerifyAgent(tokens["issuer-agent-session"])
-	if err != nil || legacy.AgentID != "ilekun.clover-laptop" || legacy.SessionFingerprint != approval.SessionFingerprint {
+	if err != nil || legacy.AgentID != "ilekun.dev-laptop" || legacy.SessionFingerprint != approval.SessionFingerprint {
 		t.Fatalf("issuer agent session: %#v %v", legacy, err)
 	}
 	agentLocal, _, err := requestattestation.VerifyLocalAssertion(tokens["agent-local-session"], h.authority.principals, h.now, skew)
-	if err != nil || agentLocal.AgentID != "fossil" || agentLocal.SessionID != "fossil-session-0001&<>" {
+	if err != nil || agentLocal.AgentID != "agent-a" || agentLocal.SessionID != "agent-a-session-0001&<>" {
 		t.Fatalf("agent local session: %#v %v", agentLocal, err)
 	}
 
@@ -168,31 +168,31 @@ func verifyMintVectors(t *testing.T, name string, ed bool) {
 	}
 	var attestation requestattestation.AttestationClaims
 	claimsOf("issuer-request-attestation", &attestation)
-	verified, err := h.authority.verifyBoundRequest(t.Context(), "gostore", tokens["issuer-request-attestation"], attestation.Request)
-	if err != nil || verified.Principal.AgentID != "ilekun.clover-laptop" || verified.Relay != nil {
+	verified, err := h.authority.verifyBoundRequest(t.Context(), "inventory", tokens["issuer-request-attestation"], attestation.Request)
+	if err != nil || verified.Principal.AgentID != "ilekun.dev-laptop" || verified.Relay != nil {
 		t.Fatalf("issuer request attestation: %#v %v", verified.Principal, err)
 	}
 	var inbound requestattestation.AttestationClaims
 	claimsOf("agent-inbound-attestation", &inbound)
 	verified, err = h.authority.verifyBoundRequest(t.Context(), "ilekun", tokens["agent-inbound-attestation"], inbound.Request)
-	if err != nil || verified.Principal.AgentID != "fossil" {
+	if err != nil || verified.Principal.AgentID != "agent-a" {
 		t.Fatalf("agent inbound attestation: %#v %v", verified.Principal, err)
 	}
 	var relayed requestattestation.RelayedAttestationClaims
 	claimsOf("relayed-attestation", &relayed)
 	// The relay's own service must consume the inbound attestation first.
-	if _, err := h.authority.verifyBoundRequest(t.Context(), "gostore", tokens["relayed-attestation"], relayed.Request); err == nil || err.Error() != RelayInboundUnconsumedReason {
+	if _, err := h.authority.verifyBoundRequest(t.Context(), "inventory", tokens["relayed-attestation"], relayed.Request); err == nil || err.Error() != RelayInboundUnconsumedReason {
 		t.Fatalf("relayed vector before inbound consumption: %v", err)
 	}
 	if authenticated, err := h.authority.AuthenticateAttested(t.Context(), h.services["ilekun"], requestattestation.AuthenticationRequest{Version: requestattestation.AuthenticationVersion, Attestation: tokens["agent-inbound-attestation"], Observed: inbound.Request}); err != nil || !authenticated.Authenticated {
 		t.Fatalf("inbound vector authentication: %#v %v", authenticated, err)
 	}
-	verified, err = h.authority.verifyBoundRequest(t.Context(), "gostore", tokens["relayed-attestation"], relayed.Request)
-	if err != nil || verified.Principal.AgentID != "fossil" || verified.Relay == nil || verified.ReplaySignerID() != "relay:ilekun" || verified.JTI() != "relayed-attestation-0001" {
+	verified, err = h.authority.verifyBoundRequest(t.Context(), "inventory", tokens["relayed-attestation"], relayed.Request)
+	if err != nil || verified.Principal.AgentID != "agent-a" || verified.Relay == nil || verified.ReplaySignerID() != "relay:ilekun" || verified.JTI() != "relayed-attestation-0001" {
 		t.Fatalf("relayed attestation: %#v %v", verified.Principal, err)
 	}
 	// The vectors are bound to their audiences.
-	if _, err := h.authority.verifyBoundRequest(t.Context(), "scribe", tokens["relayed-attestation"], relayed.Request); err == nil {
+	if _, err := h.authority.verifyBoundRequest(t.Context(), "wiki", tokens["relayed-attestation"], relayed.Request); err == nil {
 		t.Fatal("relayed vector accepted for another service")
 	}
 
@@ -210,7 +210,7 @@ func verifyMintVectors(t *testing.T, name string, ed bool) {
 	relayed = requestattestation.RelayedAttestationClaims{}
 	claimsOf("relayed-authority-attestation", &relayed)
 	caller, err := h.authority.AuthenticateAuthorityRequest(t.Context(), tokens["relayed-authority-attestation"], relayed.Request)
-	if err != nil || caller.Principal.AgentID != "fossil" || caller.RelayID != "ilekun" || caller.ApprovalChannel == nil || caller.ApprovalChannel.Target != "room-0001" {
+	if err != nil || caller.Principal.AgentID != "agent-a" || caller.RelayID != "ilekun" || caller.ApprovalChannel == nil || caller.ApprovalChannel.Target != "room-0001" {
 		t.Fatalf("relayed authority attestation: %#v %v", caller, err)
 	}
 	if _, err := nebartvamint.LocalSession(nil, nebartvamint.LocalSessionClaims{}); err == nil {

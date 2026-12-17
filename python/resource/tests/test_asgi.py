@@ -44,7 +44,7 @@ CONFIG = nr.load_config(
         "validation_token": VALIDATION_TOKEN,
     }
 )
-PRINCIPAL = {"agent_id": "fossil", "runtime_id": "agent-host", "session_fingerprint": "fp"}
+PRINCIPAL = {"agent_id": "agent-a", "runtime_id": "agent-runtime", "session_fingerprint": "fp"}
 ALLOW = {
     "version": nr.AUTHORIZATION_VERSION,
     "allowed": True,
@@ -65,7 +65,7 @@ DENY = {
 AUTHENTICATED = {
     "version": nr.AUTHENTICATION_VERSION,
     "authenticated": True,
-    "agent_id": "fossil",
+    "agent_id": "agent-a",
     "expires_at": 4102444800,
     "retry": False,
     "principal": PRINCIPAL,
@@ -151,7 +151,7 @@ class MountedAppTests(unittest.TestCase):
             {
                 **ALLOW,
                 "principal": {
-                    "agent_id": "service.binder",
+                    "agent_id": "service.notes",
                     "runtime_id": "service",
                     "session_fingerprint": "fp",
                 },
@@ -191,7 +191,7 @@ class MiddlewareTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response.json(),
-            {"body": body.decode(), "agent": "fossil", "kind": "authorization", "state": True},
+            {"body": body.decode(), "agent": "agent-a", "kind": "authorization", "state": True},
         )
         observed = authority.sent[0]["body"]["observed_request"]
         self.assertEqual(observed["path_query"], "/mcp?x=%2F")
@@ -300,7 +300,7 @@ class MiddlewareTests(unittest.TestCase):
         app = NebartvaMiddleware(starlette_app(), FakeAuthority().authorizer(), callbacks=callbacks)
         auth = {"authorization": "Bearer " + VALIDATION_TOKEN}
         body = {
-            "agent_id": "fossil",
+            "agent_id": "agent-a",
             "session_fingerprint": "fp",
             "type": "example.access",
             "payload": {"resource": "example"},
@@ -374,7 +374,7 @@ class FastAPITests(unittest.TestCase):
     def test_dependency_allows_and_body_still_parses(self) -> None:
         authority = FakeAuthority()
         response = call(self.app(authority), "POST", "/items", content=b'{"a":1}', headers=ATTESTED)
-        self.assertEqual(response.json(), {"agent": "fossil", "payload": {"a": 1}})
+        self.assertEqual(response.json(), {"agent": "agent-a", "payload": {"a": 1}})
         self.assertEqual(
             authority.sent[0]["body"]["observed_request"]["body_sha256"],
             nr.body_digest(b'{"a":1}'),

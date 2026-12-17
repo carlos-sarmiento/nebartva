@@ -119,7 +119,7 @@ func TestPrincipalIsOptIn(t *testing.T) {
 		t.Fatalf("principal request=%#v err=%v", request, err)
 	}
 	var response requestattestation.AuthorizationResponse
-	if err := strictDecode(fixture(t, "request-authorization-allow-principal.json"), &response); err != nil || response.Principal == nil || response.Principal.AgentID != "fossil" || response.Principal.RelayID != "ilekun" {
+	if err := strictDecode(fixture(t, "request-authorization-allow-principal.json"), &response); err != nil || response.Principal == nil || response.Principal.AgentID != "agent-a" || response.Principal.RelayID != "ilekun" {
 		t.Fatalf("principal response=%#v err=%v", response, err)
 	}
 	if _, present := fixtureObject(t, "request-authorization-request.json")["include_principal"]; present {

@@ -5,7 +5,7 @@ export const SERVICE_TOKEN = "synthetic-service-token-000000000000000";
 export const VALIDATION_TOKEN = "synthetic-validation-token-0000000000000";
 export const ATTESTATION = "synthetic.request.attestation";
 export const NOW = 1788100000;
-export const PRINCIPAL = { agent_id: "fossil", runtime_id: "agent-host", session_fingerprint: "synthetic-session-fingerprint" };
+export const PRINCIPAL = { agent_id: "agent-a", runtime_id: "agent-runtime", session_fingerprint: "synthetic-session-fingerprint" };
 
 export function config(overrides: Record<string, unknown> = {}): ResourceConfig {
   return loadConfig({
@@ -34,7 +34,7 @@ export function authenticated(extra: Record<string, unknown> = {}): Record<strin
   return {
     version: "nebartva.request-authentication.v1",
     authenticated: true,
-    agent_id: "fossil",
+    agent_id: "agent-a",
     expires_at: NOW + 30,
     retry: false,
     principal: PRINCIPAL,

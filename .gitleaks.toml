@@ -1,0 +1,18 @@
+# Secret scanning for this repository: gitleaks default rules plus the
+# synthetic test fixtures below. Each one was reviewed by hand. They hold
+# test-only keys, certificates, tokens and vectors that guard nothing; tests
+# and conformance vectors need the exact bytes, so they stay in the tree.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed synthetic test fixtures"
+paths = [
+  '''(^|/)conformance/resource/trust-store\.json$''',
+  '''(^|/)contracts/v1/nebartva-config\.yaml$''',
+  '''(^|/)frontend/e2e/fixtures\.ts$''',
+  '''(^|/)internal/requestattestation/testdata/service_attestation_[a-z]+\.json$''',
+  '''(^|/)pkg/nebartvamint/testdata/vectors\.json$''',
+  '''(^|/)pkg/nebartvamint/testdata/vectors-mldsa65\.json$''',
+  '''(^|/)typescript/resource/test/fixtures/localhost-key\.pem$''',
+]

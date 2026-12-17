@@ -33,7 +33,7 @@ func TestManagementAgentRegistrationLifecycle(t *testing.T) {
 		{map[string]any{"id": "Juniper!", "public_keys": []string{juniper}}, "invalid_id"},
 		{map[string]any{"id": "ikat.juniper", "public_keys": []string{juniper}}, "invalid_id"},
 		{map[string]any{"id": "juniper", "public_keys": []string{juniper}, "expected_etag": "x"}, "invalid_arguments"},
-		{map[string]any{"id": "fossil", "public_keys": []string{juniper}}, "agent_self_management"},
+		{map[string]any{"id": "agent-a", "public_keys": []string{juniper}}, "agent_self_management"},
 	} {
 		if result, failed := m.manage("create_agent", bad.args); !failed || result["error"] != bad.code {
 			t.Fatalf("create %v: want %s, got %v", bad.args, bad.code, result)
@@ -72,10 +72,10 @@ func TestManagementAgentRegistrationLifecycle(t *testing.T) {
 	if result, failed := m.manage("update_agent", map[string]any{"id": "juniper", "public_keys": []string{juniper, rotated}}); !failed || result["error"] != "invalid_arguments" && result["error"] != "expected_etag_required" {
 		t.Fatalf("edit without etag: %v", result)
 	}
-	if result, failed := m.manage("update_agent", map[string]any{"id": "fossil", "expected_etag": etag, "public_keys": []string{rotated}}); !failed || result["error"] != "agent_self_management" {
+	if result, failed := m.manage("update_agent", map[string]any{"id": "agent-a", "expected_etag": etag, "public_keys": []string{rotated}}); !failed || result["error"] != "agent_self_management" {
 		t.Fatalf("self rotation: %v", result)
 	}
-	if result, failed := m.manage("disable_agent", map[string]any{"id": "fossil", "expected_etag": etag}); !failed || result["error"] != "agent_self_management" {
+	if result, failed := m.manage("disable_agent", map[string]any{"id": "agent-a", "expected_etag": etag}); !failed || result["error"] != "agent_self_management" {
 		t.Fatalf("self disable: %v", result)
 	}
 	// Rotation overlap: both keys active, enabled preserved.
@@ -129,7 +129,7 @@ func TestManagementAgentRegistrationLifecycle(t *testing.T) {
 	}
 	events := map[string]int{}
 	for _, item := range page.Items {
-		if item["actor_type"] != "agent" || item["actor_id"] != "fossil" {
+		if item["actor_type"] != "agent" || item["actor_id"] != "agent-a" {
 			t.Fatalf("agent change not attributed to the calling agent: %v", item)
 		}
 		events[item["event_type"].(string)]++
@@ -155,19 +155,19 @@ func TestManagementAgentToolsDoNotTouchIssuerPrincipalsOrSigners(t *testing.T) {
 	}
 }
 
-// grantFor approves a standing agent-scoped grant for agentID on service gostore.
+// grantFor approves a standing agent-scoped grant for agentID on service inventory.
 func (m *attestedMCP) grantFor(agentID string, approve bool) {
 	m.t.Helper()
 	now := time.Now().UTC()
 	option := domain.Option{Scope: domain.ScopeAgent, Standing: true}
 	nonce := m.jti()
-	service, err := m.persistent.Service(m.t.Context(), "gostore")
+	service, err := m.persistent.Service(m.t.Context(), "inventory")
 	if err != nil {
 		m.t.Fatal(err)
 	}
 	principal := identity.Principal{AgentID: agentID, SessionFingerprint: identity.Fingerprint(m.server.config.FingerprintKey(), agentID+"-session")}
-	validation := domain.ValidationResponse{Valid: true, CanonicalType: "gostore.read", CanonicalPayload: json.RawMessage(`{}`), RequestedOption: option, Display: domain.Display{Title: "Test", Summary: "Test"}}
-	request, _, err := m.persistent.CreateRequest(m.t.Context(), store.CreateRequestParams{Principal: principal, Service: service, Origin: "agent", Channel: domain.Channel{Adapter: "operator", Target: "ui"}, Input: domain.GrantRequestInput{Purpose: "Rotation test " + nonce, ServiceID: "gostore", Type: "gostore.read"}, RawPayload: []byte(`{}`), Requested: option, CanonicalPayload: []byte(`{}`), Validation: validation, DecisionNonce: nonce, Now: now, LifetimeSeconds: 3600})
+	validation := domain.ValidationResponse{Valid: true, CanonicalType: "inventory.read", CanonicalPayload: json.RawMessage(`{}`), RequestedOption: option, Display: domain.Display{Title: "Test", Summary: "Test"}}
+	request, _, err := m.persistent.CreateRequest(m.t.Context(), store.CreateRequestParams{Principal: principal, Service: service, Origin: "agent", Channel: domain.Channel{Adapter: "operator", Target: "ui"}, Input: domain.GrantRequestInput{Purpose: "Rotation test " + nonce, ServiceID: "inventory", Type: "inventory.read"}, RawPayload: []byte(`{}`), Requested: option, CanonicalPayload: []byte(`{}`), Validation: validation, DecisionNonce: nonce, Now: now, LifetimeSeconds: 3600})
 	if err != nil {
 		m.t.Fatal(err)
 	}
@@ -239,7 +239,7 @@ func TestManagementAgentKeyAdditionRevokesTargetAccess(t *testing.T) {
 		t.Fatalf("pending request survived key addition: %v %v", pending.Items, err)
 	}
 	audit, err := m.authority.ManagementAudit(t.Context(), "audit", store.HistoryQuery{Limit: 100, Clauses: []store.HistoryClause{{Field: "event", Values: []string{"grant.revoked"}}}})
-	if err != nil || len(audit.Items) != 1 || audit.Items[0]["actor_id"] != "fossil" || audit.Items[0]["actor_type"] != "agent" {
+	if err != nil || len(audit.Items) != 1 || audit.Items[0]["actor_id"] != "agent-a" || audit.Items[0]["actor_type"] != "agent" {
 		t.Fatalf("revocation not audited under the manager: %v %v", audit.Items, err)
 	}
 

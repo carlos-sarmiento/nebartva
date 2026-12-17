@@ -3,7 +3,7 @@
 `@oripoto/nebartva-resource` implements the two jobs every Nebartva resource
 service performs: it authorizes each
 agent request online against the authority, and it answers the authority's
-grant callbacks. The core is framework-agnostic; adapters cover Hono (Almanac)
+grant callbacks. The core is framework-agnostic; adapters cover Hono
 and `node:http`. It runs on Node.js 22.12 or later and on Bun,
 uses only `fetch` and `node:crypto`, and has no runtime dependencies.
 

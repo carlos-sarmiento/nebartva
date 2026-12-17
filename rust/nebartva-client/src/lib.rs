@@ -995,16 +995,16 @@ mod tests {
             })
         };
         let valid = allow(serde_json::json!({
-            "agent_id": "ilekun.clover-laptop", "runtime_id": "ilekun",
+            "agent_id": "ilekun.dev-laptop", "runtime_id": "ilekun",
             "session_fingerprint": "fingerprint", "relay_id": "ilekun",
         }));
         let decoded =
             AuthorizationResponse::from_json(&serde_json::to_vec(&valid).unwrap()).unwrap();
         assert_eq!(
             decoded.principal.unwrap().agent_id,
-            "ilekun.clover-laptop".to_owned()
+            "ilekun.dev-laptop".to_owned()
         );
-        for agent in ["Fossil", "ilekun.a.b", "ilekun.", "ilekun.clover_laptop"] {
+        for agent in ["Agent-a", "ilekun.a.b", "ilekun.", "ilekun.dev_laptop"] {
             let invalid = allow(serde_json::json!({
                 "agent_id": agent, "runtime_id": "ilekun", "session_fingerprint": "f",
             }));
@@ -1015,7 +1015,7 @@ mod tests {
         let deny = serde_json::json!({
             "version": AUTHORIZATION_VERSION, "allowed": false, "expires_at": null,
             "reason": "no_matching_grant", "retry": false,
-            "principal": {"agent_id": "fossil", "runtime_id": "agent-host", "session_fingerprint": "f"},
+            "principal": {"agent_id": "agent-a", "runtime_id": "agent-runtime", "session_fingerprint": "f"},
         });
         assert!(AuthorizationResponse::from_json(&serde_json::to_vec(&deny).unwrap()).is_err());
     }

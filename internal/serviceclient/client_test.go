@@ -33,7 +33,7 @@ func TestValidateRejectionDetailsAreAllowlisted(t *testing.T) {
 		cfg := &config.Config{Requests: config.RequestConfig{MaximumPayloadBytes: 1024, MaximumPayloadDepth: 8}, Services: []config.ServiceConfig{{ID: "canary", CallbackOrigin: server.URL, ValidationCallbackToken: "callback-token-with-at-least-thirty-two-bytes"}}}
 		client := New(cfg)
 		client.http = server.Client()
-		_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeSession, TTLSeconds: int64Pointer(60)}})
+		_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeSession, TTLSeconds: int64Pointer(60)}})
 		server.Close()
 		if test.invalid {
 			if !errors.Is(err, ErrInvalid) {
@@ -68,7 +68,7 @@ func TestValidateUsesFixedAuthenticatedCallback(t *testing.T) {
 	client := New(cfg)
 	client.http = server.Client()
 	requested := domain.Option{Scope: domain.ScopeAgent, Standing: true}
-	validation, snapshot, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Requested: requested})
+	validation, snapshot, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "canary.read", Payload: json.RawMessage(`{"resource":"status"}`), Requested: requested})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,7 @@ func TestValidateRejectsUnknownAndSecretMarkedFields(t *testing.T) {
 	cfg := &config.Config{Requests: config.RequestConfig{MaximumPayloadBytes: 1024, MaximumPayloadDepth: 8, MaximumApprovalOptions: 8}, Services: []config.ServiceConfig{{ID: "canary", CallbackOrigin: server.URL, ValidationCallbackToken: "callback-token-with-at-least-thirty-two-bytes"}}}
 	client := New(cfg)
 	client.http = server.Client()
-	_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}})
+	_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}})
 	if err != ErrInvalid {
 		t.Fatalf("error = %v", err)
 	}
@@ -104,7 +104,7 @@ func TestValidateRejectsNoncanonicalAdditionalData(t *testing.T) {
 	cfg := &config.Config{Requests: config.RequestConfig{MaximumPayloadBytes: 1024, MaximumPayloadDepth: 8, MaximumApprovalOptions: 8}, Services: []config.ServiceConfig{{ID: "canary", CallbackOrigin: server.URL, ValidationCallbackToken: "callback-token-with-at-least-thirty-two-bytes"}}}
 	client := New(cfg)
 	client.http = server.Client()
-	_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}})
+	_, _, err := client.Validate(t.Context(), domain.Service{ID: "canary", CallbackOrigin: server.URL}, domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}})
 	if err != ErrInvalid {
 		t.Fatalf("error = %v", err)
 	}
@@ -122,7 +122,7 @@ func TestValidateRequiresMatchingCanonicalOrigin(t *testing.T) {
 		response.WriteHeader(http.StatusInternalServerError)
 	}))
 	defer server.Close()
-	request := domain.ValidationRequest{AgentID: "fossil", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}}
+	request := domain.ValidationRequest{AgentID: "agent-a", SessionFingerprint: "fp", Type: "x", Payload: json.RawMessage(`{}`), Requested: domain.Option{Scope: domain.ScopeAgent, Standing: true}}
 	for _, test := range []struct{ material, row string }{
 		{server.URL, "https://other.example.test"},
 		{server.URL + "/grants", server.URL + "/grants"},

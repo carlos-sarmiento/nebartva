@@ -48,7 +48,7 @@ test("technical principals never become bare UUID display names", () => {
   assert.equal(identityName(uuid), "Agent identity");
   assert.equal(identityName(`token:${uuid}`), "Token identity");
   assert.equal(identityName("research-assistant"), "Research assistant");
-  assert.equal(identityName("service.binder"), "Binder service");
+  assert.equal(identityName("service.notes"), "Notes service");
   assert.equal(identityName("service.pr-checks"), "Pr checks service");
   assert.equal(identityName(`human:${uuid}`), "User 11111111");
   assert.equal(ageTone(1799), "neutral");

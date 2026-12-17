@@ -12,7 +12,7 @@ import (
 func exposeSessionIDConfig() *config.Config {
 	return &config.Config{Identity: config.IdentityConfig{SessionFingerprintKey: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
 		Services: []config.ServiceConfig{
-			{ID: "binder", DisplayName: "Binder", Enabled: true, ServiceTokens: []config.Secret{"binder-token"}, CallbackOrigin: "https://binder.test", ValidationCallbackToken: "binder-callback"},
+			{ID: "notes", DisplayName: "Notes", Enabled: true, ServiceTokens: []config.Secret{"notes-token"}, CallbackOrigin: "https://notes.test", ValidationCallbackToken: "notes-callback"},
 			{ID: "other", DisplayName: "Other", Enabled: true, ServiceTokens: []config.Secret{"other-token"}, CallbackOrigin: "https://other.test", ValidationCallbackToken: "other-callback"},
 		},
 	}
@@ -52,22 +52,22 @@ func TestExposeSessionIDIsPersistedAuditedAndDurable(t *testing.T) {
 		}
 		return a.ExposeSessionID, b.ExposeSessionID, c.ExposeSessionID, d.ExposeSessionID
 	}
-	if a, b, c, d := state(persistent, "binder", "binder-token"); a || b || c || d {
+	if a, b, c, d := state(persistent, "notes", "notes-token"); a || b || c || d {
 		t.Fatalf("default exposes the session ID: %v %v %v %v", a, b, c, d)
 	}
 	audits := func(s *Store) int {
 		t.Helper()
 		var count int
-		if err := s.db.QueryRow(`SELECT COUNT(*) FROM audit_events WHERE event_type='service.session_id_exposure_changed' AND object_id='binder'`).Scan(&count); err != nil {
+		if err := s.db.QueryRow(`SELECT COUNT(*) FROM audit_events WHERE event_type='service.session_id_exposure_changed' AND object_id='notes'`).Scan(&count); err != nil {
 			t.Fatal(err)
 		}
 		return count
 	}
-	registration, err := persistent.ServiceRegistration(ctx, "binder")
+	registration, err := persistent.ServiceRegistration(ctx, "notes")
 	if err != nil {
 		t.Fatal(err)
 	}
-	material, err := persistent.ServiceMaterial(ctx, "binder")
+	material, err := persistent.ServiceMaterial(ctx, "notes")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestExposeSessionIDIsPersistedAuditedAndDurable(t *testing.T) {
 	if err := persistent.SaveServiceAs(ctx, material, false, "human", "carlos", registration.Revision, now); err != nil {
 		t.Fatal(err)
 	}
-	if a, b, c, d := state(persistent, "binder", "binder-token"); !a || !b || !c || !d {
+	if a, b, c, d := state(persistent, "notes", "notes-token"); !a || !b || !c || !d {
 		t.Fatalf("flag not saved: %v %v %v %v", a, b, c, d)
 	}
 	if a, _, _, _ := state(persistent, "other", "other-token"); a {
@@ -97,7 +97,7 @@ func TestExposeSessionIDIsPersistedAuditedAndDurable(t *testing.T) {
 	}
 	found := false
 	for _, row := range snapshot.Services {
-		if row["id"] == "binder" {
+		if row["id"] == "notes" {
 			found = row["expose_session_id"] == true
 		}
 	}
@@ -109,7 +109,7 @@ func TestExposeSessionIDIsPersistedAuditedAndDurable(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, item := range page.Items {
-		if want := item["id"] == "binder"; item["expose_session_id"] != want {
+		if want := item["id"] == "notes"; item["expose_session_id"] != want {
 			t.Fatalf("service listing flag: %#v", item)
 		}
 	}
@@ -124,14 +124,14 @@ func TestExposeSessionIDIsPersistedAuditedAndDurable(t *testing.T) {
 	if err := persistent.Bootstrap(ctx, exposeSessionIDConfig(), now.Add(time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	if a, b, c, d := state(persistent, "binder", "binder-token"); !a || !b || !c || !d {
+	if a, b, c, d := state(persistent, "notes", "notes-token"); !a || !b || !c || !d {
 		t.Fatalf("restart reset the flag: %v %v %v %v", a, b, c, d)
 	}
 	material.ExposeSessionID = false
 	if err := persistent.SaveServiceAs(ctx, material, false, "human", "carlos", 0, now); err != nil {
 		t.Fatal(err)
 	}
-	if a, b, c, d := state(persistent, "binder", "binder-token"); a || b || c || d {
+	if a, b, c, d := state(persistent, "notes", "notes-token"); a || b || c || d {
 		t.Fatalf("flag not cleared: %v %v %v %v", a, b, c, d)
 	}
 	if got := audits(persistent); got != 2 {
@@ -178,7 +178,7 @@ func TestSchemaTwelveAddsExposeSessionID(t *testing.T) {
 		if err := persistent.db.QueryRow(`SELECT COUNT(*) FROM services WHERE expose_session_id<>0`).Scan(&exposed); err != nil || exposed != 0 {
 			t.Fatalf("exposed=%d err=%v", exposed, err)
 		}
-		if _, err := persistent.db.Exec(`UPDATE services SET expose_session_id=2 WHERE id='binder'`); err == nil {
+		if _, err := persistent.db.Exec(`UPDATE services SET expose_session_id=2 WHERE id='notes'`); err == nil {
 			t.Fatal("flag accepts a non-boolean")
 		}
 		persistent.Close()

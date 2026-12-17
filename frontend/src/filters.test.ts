@@ -117,9 +117,9 @@ test("text matches capability, display text and ID, and kinds match overrides", 
   const titled = {
     ...base,
     id: "grant-77",
-    display: { title: "Read Almanac", summary: "Knowledge" },
+    display: { title: "Read Docs", summary: "Knowledge" },
   };
-  assert.equal(count([titled], text("almanac")), 1);
+  assert.equal(count([titled], text("docs")), 1);
   assert.equal(count([titled], text("knowledge"), text("read")), 1);
   assert.equal(count([titled], text("grant-77")), 1);
   assert.equal(count([titled], text("write")), 0);
@@ -167,7 +167,7 @@ test("registry filters match text and kinds", () => {
     ...extra,
   });
   const items = [
-    service("almanac"),
+    service("docs"),
     service("ssh", { enabled: false }),
     service("ha", { callback_healthy: false }),
     service("new", { callback_last_checked_at: undefined }),
@@ -180,34 +180,34 @@ test("registry filters match text and kinds", () => {
   assert.equal(ids([set("service", "in", "unhealthy", "unchecked")]), "ha,new");
   assert.equal(ids([set("service", "not", "enabled")]), "ssh");
   assert.equal(ids([text("ha.test")]), "ha");
-  assert.equal(ids([text("ALMA")]), "almanac");
+  assert.equal(ids([text("DOC")]), "docs");
   assert.equal(ids([text("https://ssh.test")]), "ssh");
 });
 test("callback origins are normalized to their canonical form", () => {
   assert.equal(
-    callbackOrigin("https://Tray.Example.test"),
-    "https://tray.example.test",
+    callbackOrigin("https://Viewer.Example.test"),
+    "https://viewer.example.test",
   );
   assert.equal(
-    callbackOrigin(" https://tray.example.test/ "),
-    "https://tray.example.test",
+    callbackOrigin(" https://viewer.example.test/ "),
+    "https://viewer.example.test",
   );
   assert.equal(
-    callbackOrigin("https://tray.example.test:443"),
-    "https://tray.example.test",
+    callbackOrigin("https://viewer.example.test:443"),
+    "https://viewer.example.test",
   );
   assert.equal(
-    callbackOrigin("https://tray.example.test:8443"),
-    "https://tray.example.test:8443",
+    callbackOrigin("https://viewer.example.test:8443"),
+    "https://viewer.example.test:8443",
   );
   for (const invalid of [
     "",
-    "tray.example.test",
-    "http://tray.example.test",
-    "https://tray.example.test/validate",
-    "https://tray.example.test/?x=1",
-    "https://tray.example.test/#x",
-    "https://user:pw@tray.example.test",
+    "viewer.example.test",
+    "http://viewer.example.test",
+    "https://viewer.example.test/validate",
+    "https://viewer.example.test/?x=1",
+    "https://viewer.example.test/#x",
+    "https://user:pw@viewer.example.test",
   ])
     assert.equal(callbackOrigin(invalid), null, invalid);
   assert.equal(
@@ -222,8 +222,8 @@ test("callback origins are normalized to their canonical form", () => {
 test("history filters become server parameters", () => {
   const params = historyParams(
     [
-      set("agent", "in", "fossil", "kiroku"),
-      set("agent", "not", "kiroku"),
+      set("agent", "in", "agent-a", "agent-b"),
+      set("agent", "not", "agent-b"),
       set("decision", "is", "deny"),
       text("no_matching"),
       time("created", "after", "1d"),
@@ -232,8 +232,8 @@ test("history filters become server parameters", () => {
     ],
     now,
   );
-  assert.deepEqual(params.getAll("agent"), ["fossil,kiroku"]);
-  assert.deepEqual(params.getAll("agent_not"), ["kiroku"]);
+  assert.deepEqual(params.getAll("agent"), ["agent-a,agent-b"]);
+  assert.deepEqual(params.getAll("agent_not"), ["agent-b"]);
   assert.deepEqual(params.getAll("decision"), ["deny"]);
   assert.deepEqual(params.getAll("q"), ["no_matching"]);
   // The tightest bound wins.

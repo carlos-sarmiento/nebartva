@@ -44,8 +44,8 @@ func TestServiceIdentityHTTPFlow(t *testing.T) {
 		Requests:           config.RequestConfig{Lifetime: 86400 * 1e9, MaximumPurposeBytes: 1000, MaximumPayloadBytes: 16384, MaximumPayloadDepth: 16, MaximumApprovalOptions: 8},
 		RequestAttestation: &config.RequestAttestationConfig{FutureClockSkew: 5 * 1e9, ReplayFingerprintKey: config.Secret(base64.RawURLEncoding.EncodeToString([]byte("replay-fingerprint-key-32-bytes!")))},
 		Services: []config.ServiceConfig{
-			{ID: "binder", DisplayName: "Binder", Enabled: true, ServiceTokens: []config.Secret{secret("binder")}, CallbackOrigin: validation.URL, ValidationCallbackToken: secret("binder-callback")},
-			{ID: "herald", DisplayName: "Herald", Enabled: true, ServiceTokens: []config.Secret{secret("herald")}, CallbackOrigin: validation.URL, ValidationCallbackToken: secret("herald-callback")},
+			{ID: "notes", DisplayName: "Notes", Enabled: true, ServiceTokens: []config.Secret{secret("notes")}, CallbackOrigin: validation.URL, ValidationCallbackToken: secret("notes-callback")},
+			{ID: "notifier", DisplayName: "Notifier", Enabled: true, ServiceTokens: []config.Secret{secret("notifier")}, CallbackOrigin: validation.URL, ValidationCallbackToken: secret("notifier-callback")},
 		},
 	}
 	persistent, err := store.Open(ctx, t.TempDir())
@@ -62,7 +62,7 @@ func TestServiceIdentityHTTPFlow(t *testing.T) {
 		t.Fatal(err)
 	}
 	handler := server.ServiceHandler()
-	seed := sha256.Sum256([]byte("binder http"))
+	seed := sha256.Sum256([]byte("notes http"))
 	key, _ := mldsa.NewPrivateKey(mldsa.MLDSA65(), seed[:])
 	jti := 0
 	send := func(method, path, token string, body []byte, sign bool) *httptest.ResponseRecorder {
@@ -82,7 +82,7 @@ func TestServiceIdentityHTTPFlow(t *testing.T) {
 			jti++
 			now := time.Now().Unix()
 			header, _ := json.Marshal(map[string]string{"alg": requestattestation.ServiceAlgorithm, "kid": requestattestation.ServiceKeyID(key.PublicKey()), "typ": requestattestation.ServiceAttestationType})
-			payload, _ := json.Marshal(requestattestation.ServiceClaims{Version: requestattestation.ServiceAttestationVersion, IdentityID: "service.binder", ServiceID: requestattestation.AuthorityServiceID, Request: binding, JTI: strings.Repeat("j", 22) + string(rune('a'+jti)), IssuedAt: now, ExpiresAt: now + 30})
+			payload, _ := json.Marshal(requestattestation.ServiceClaims{Version: requestattestation.ServiceAttestationVersion, IdentityID: "service.notes", ServiceID: requestattestation.AuthorityServiceID, Request: binding, JTI: strings.Repeat("j", 22) + string(rune('a'+jti)), IssuedAt: now, ExpiresAt: now + 30})
 			input := base64.RawURLEncoding.EncodeToString(header) + "." + base64.RawURLEncoding.EncodeToString(payload)
 			signature, err := key.Sign(nil, []byte(input), nil)
 			if err != nil {
@@ -99,38 +99,38 @@ func TestServiceIdentityHTTPFlow(t *testing.T) {
 	}
 	enroll, _ := json.Marshal(map[string]any{"public_keys": []string{base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes())}})
 
-	if out := send(http.MethodGet, "/v1/service-identity", secret("binder").Value(), nil, false); out.Code != http.StatusNotFound || !strings.Contains(out.Body.String(), "service_identity_not_enrolled") {
+	if out := send(http.MethodGet, "/v1/service-identity", secret("notes").Value(), nil, false); out.Code != http.StatusNotFound || !strings.Contains(out.Body.String(), "service_identity_not_enrolled") {
 		t.Fatalf("before enroll: %d %s", out.Code, out.Body.String())
 	}
 	if out := send(http.MethodPut, "/v1/service-identity", "", enroll, false); out.Code != http.StatusUnauthorized {
 		t.Fatalf("enroll without token: %d", out.Code)
 	}
-	if out := send(http.MethodPut, "/v1/service-identity", secret("binder").Value(), enroll, false); out.Code != http.StatusCreated {
+	if out := send(http.MethodPut, "/v1/service-identity", secret("notes").Value(), enroll, false); out.Code != http.StatusCreated {
 		t.Fatalf("enroll: %d %s", out.Code, out.Body.String())
 	}
-	if out := send(http.MethodPut, "/v1/service-identity", secret("binder").Value(), enroll, false); out.Code != http.StatusOK {
+	if out := send(http.MethodPut, "/v1/service-identity", secret("notes").Value(), enroll, false); out.Code != http.StatusOK {
 		t.Fatalf("re-enroll: %d %s", out.Code, out.Body.String())
 	}
-	if out := send(http.MethodGet, "/v1/service-identity", secret("binder").Value(), nil, false); out.Code != http.StatusOK || !strings.Contains(out.Body.String(), `"service.binder"`) {
+	if out := send(http.MethodGet, "/v1/service-identity", secret("notes").Value(), nil, false); out.Code != http.StatusOK || !strings.Contains(out.Body.String(), `"service.notes"`) {
 		t.Fatalf("read: %d %s", out.Code, out.Body.String())
 	}
 
-	grant := []byte(`{"purpose":"reminders","service":"herald","type":"herald.access","payload":{"resource":"herald"}}`)
-	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("binder").Value(), grant, false); out.Code != http.StatusUnauthorized || !strings.Contains(out.Body.String(), "request_attestation_invalid") {
+	grant := []byte(`{"purpose":"reminders","service":"notifier","type":"notifier.access","payload":{"resource":"notifier"}}`)
+	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("notes").Value(), grant, false); out.Code != http.StatusUnauthorized || !strings.Contains(out.Body.String(), "request_attestation_invalid") {
 		t.Fatalf("unsigned: %d %s", out.Code, out.Body.String())
 	}
-	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("herald").Value(), grant, true); out.Code != http.StatusForbidden || !strings.Contains(out.Body.String(), "service_identity_mismatch") {
+	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("notifier").Value(), grant, true); out.Code != http.StatusForbidden || !strings.Contains(out.Body.String(), "service_identity_mismatch") {
 		t.Fatalf("other service's token: %d %s", out.Code, out.Body.String())
 	}
-	timed := []byte(`{"purpose":"x","service":"herald","type":"herald.access","payload":{},"standing":false}`)
-	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("binder").Value(), timed, true); out.Code != http.StatusUnprocessableEntity || !strings.Contains(out.Body.String(), "service_identity_standing_only") {
+	timed := []byte(`{"purpose":"x","service":"notifier","type":"notifier.access","payload":{},"standing":false}`)
+	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("notes").Value(), timed, true); out.Code != http.StatusUnprocessableEntity || !strings.Contains(out.Body.String(), "service_identity_standing_only") {
 		t.Fatalf("timed: %d %s", out.Code, out.Body.String())
 	}
-	extra := []byte(`{"purpose":"x","service":"herald","type":"herald.access","payload":{},"surprise":1}`)
-	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("binder").Value(), extra, true); out.Code != http.StatusBadRequest {
+	extra := []byte(`{"purpose":"x","service":"notifier","type":"notifier.access","payload":{},"surprise":1}`)
+	if out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("notes").Value(), extra, true); out.Code != http.StatusBadRequest {
 		t.Fatalf("unknown field: %d %s", out.Code, out.Body.String())
 	}
-	out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("binder").Value(), grant, true)
+	out := send(http.MethodPost, "/v1/service-identity/grant-requests", secret("notes").Value(), grant, true)
 	if out.Code != http.StatusAccepted {
 		t.Fatalf("grant request: %d %s", out.Code, out.Body.String())
 	}
@@ -141,11 +141,11 @@ func TestServiceIdentityHTTPFlow(t *testing.T) {
 	if json.Unmarshal(out.Body.Bytes(), &created) != nil || created.RequestID == "" || created.State != "pending" {
 		t.Fatalf("grant request body %s", out.Body.String())
 	}
-	status := send(http.MethodGet, "/v1/service-identity/grant-requests/"+created.RequestID, secret("binder").Value(), nil, true)
+	status := send(http.MethodGet, "/v1/service-identity/grant-requests/"+created.RequestID, secret("notes").Value(), nil, true)
 	if status.Code != http.StatusOK || !strings.Contains(status.Body.String(), `"state":"pending"`) {
 		t.Fatalf("status: %d %s", status.Code, status.Body.String())
 	}
-	if missing := send(http.MethodGet, "/v1/service-identity/grant-requests/nope", secret("binder").Value(), nil, true); missing.Code != http.StatusNotFound {
+	if missing := send(http.MethodGet, "/v1/service-identity/grant-requests/nope", secret("notes").Value(), nil, true); missing.Code != http.StatusNotFound {
 		t.Fatalf("unknown request: %d %s", missing.Code, missing.Body.String())
 	}
 }

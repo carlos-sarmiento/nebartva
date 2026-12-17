@@ -148,7 +148,7 @@ func TestPolicyIsImportedValidatedAndAppliedLive(t *testing.T) {
 func TestAgentReferencedByASignerCannotBeDeleted(t *testing.T) {
 	ctx := t.Context()
 	a, _, _, _, _ := samplePolicyAuthority(t)
-	if err := a.DeleteAgent(ctx, "fossil", "operator"); !errors.Is(err, ErrAgentReferenced) {
+	if err := a.DeleteAgent(ctx, "agent-a", "operator"); !errors.Is(err, ErrAgentReferenced) {
 		t.Fatalf("referenced agent: %v", err)
 	}
 	view, _ := a.Policy(ctx)
@@ -158,7 +158,7 @@ func TestAgentReferencedByASignerCannotBeDeleted(t *testing.T) {
 	if _, err := a.SavePolicy(ctx, policy, view.Revision, "operator"); err != nil {
 		t.Fatal(err)
 	}
-	if err := a.DeleteAgent(ctx, "fossil", "operator"); errors.Is(err, ErrAgentReferenced) {
+	if err := a.DeleteAgent(ctx, "agent-a", "operator"); errors.Is(err, ErrAgentReferenced) {
 		t.Fatal("unreferenced agent still refused as referenced")
 	}
 }
