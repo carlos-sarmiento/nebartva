@@ -702,9 +702,11 @@ tools are listed by `tools/list` on that endpoint.
 
 Application code reads exactly one strict YAML file. Unknown fields and
 multiple YAML documents fail startup. Nebartva reads
-`/run/nebartva/config.yaml`; the file is credential-bearing runtime material
-and must be mode 0600, a regular file, and single-linked. Symlinks and files
-readable by group or others are rejected.
+`/run/nebartva/config.yaml`. The file is credential-bearing runtime material,
+but the authority reads it with ordinary filesystem permissions: it does not
+check the file's mode, type, or link count, and it follows symlinks. Whoever
+installs the file is responsible for keeping it readable only by the
+authority's user.
 
 Configuration contains:
 
@@ -784,9 +786,12 @@ The image runs the selected binary directly. By default, the authority reads
 `/run/nebartva/config.yaml`, the request signer reads
 `/run/nebartva-request-signer/config.yaml`, Canary reads
 `/run/nebartva-canary/config.yaml`, and the E2E service reads
-`/run/nebartva-e2e/config.yaml`. Mount a protected configuration file
-(mode 0600, a regular file, not a symlink) at the selected binary's path;
-Nebartva refuses to start otherwise.
+`/run/nebartva-e2e/config.yaml`. Mount a configuration file at the selected
+binary's path and keep it readable only by the user the binary runs as. The
+request signer, Canary, and the E2E service refuse to start when their file is
+a symlink, is not a regular file, has more than one link, or has any group or
+other permission bit set. The authority makes none of these checks on its own
+file.
 
 Configuration and credential changes activate through an ordinary container
 restart. There is no watcher, hot reload, secret materializer, or

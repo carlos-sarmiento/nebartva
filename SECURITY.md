@@ -45,8 +45,10 @@ Nebartva's guarantees hold only when it is deployed as documented:
 - The service listener, which serves service bearer-token routes, is never
   exposed publicly. Only resource services and the operator's own tooling reach
   it.
-- Configuration and key files are protected regular files (mode `0600`, not
-  symlinks), as the binaries require at startup.
+- Configuration and key files are readable only by the user each binary runs
+  as. The authority does not check this for its own configuration file: it
+  starts whatever the file's mode and follows symlinks, so whoever installs
+  that file must protect it.
 
 ## Known limitations
 
